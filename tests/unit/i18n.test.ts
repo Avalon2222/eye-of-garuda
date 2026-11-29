@@ -77,3 +77,13 @@ describe("FAQ, pintasan, dan tur", () => {
     expect(TOUR.length).toBeGreaterThan(2);
   });
 });
+
+describe("FAQ: kata kunci pendek", () => {
+  it("kunci_pendek: 'leo' dan 'geo' tidak terbaca di dalam kata lain", () => {
+    expect(jawabFaq("Kenapa Leonardo tidak muncul?", "id")?.lapisan).not.toBe("satelit");
+    expect(jawabFaq("Bagaimana kondisi geopolitik kawasan ini?", "id")?.lapisan).not.toBe("satelit");
+    expect(jawabFaq("satelit LEO apa saja yang tampil?", "id")?.lapisan).toBe("satelit");
+    expect(jawabFaq("what is GEO orbit", "en")?.lapisan).toBe("satelit");
+    expect(jawabFaq("pakai data ais dari mana?", "id")?.lapisan).toBe("kapal");
+  });
+});
