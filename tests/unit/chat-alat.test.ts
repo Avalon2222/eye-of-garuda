@@ -239,3 +239,14 @@ describe("koordinat dengan tanda derajat", () => {
     expect(selesaikanTempat(indeks, "-6.2° 106.8°")).toMatchObject({ lat: -6.2, lon: 106.8, asal: "koordinat" });
   });
 });
+
+describe("selesaikanTempat: koordinat dengan huruf belahan bumi", () => {
+  it("huruf_belahan: N/S/E/W dan LU/LS/BT/BB dibaca, S dan W/BB membalik tanda", () => {
+    expect(selesaikanTempat(indeks, "3.94°N, 108.39°E")).toMatchObject({ asal: "koordinat", lat: 3.94, lon: 108.39 });
+    expect(selesaikanTempat(indeks, "6.2 LS 106.8 BT")).toMatchObject({ asal: "koordinat", lat: -6.2, lon: 106.8 });
+    expect(selesaikanTempat(indeks, "12.4S 130.9E")).toMatchObject({ asal: "koordinat", lat: -12.4, lon: 130.9 });
+    expect(selesaikanTempat(indeks, "38.9n, 77.0w")).toMatchObject({ asal: "koordinat", lat: 38.9, lon: -77 });
+    // tanpa huruf tetap seperti dulu
+    expect(selesaikanTempat(indeks, "-6.2, 106.8")).toMatchObject({ asal: "koordinat", lat: -6.2, lon: 106.8 });
+  });
+});

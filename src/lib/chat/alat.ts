@@ -172,10 +172,12 @@ export function selesaikanTempat(indeks: ObjekPeta[], teks: string, opsi: { keta
   // tanda "+" di depan angka juga sah ("+3.9, 108.4"), seperti yang sering tersalin dari aplikasi peta.
   // Pemisahnya koma, titik koma, atau cukup spasi ("3.9 108.4").
   // Tanda derajat ("3.9°, 108.4°") juga sering ikut tersalin; dulu teks seperti itu dianggap nama tempat tak dikenal.
-  const k = mentah.match(/^\s*([+-]?\d{1,2}(?:\.\d+)?)°?(?:\s*[,;]\s*|\s+)([+-]?\d{1,3}(?:\.\d+)?)°?\s*$/);
+  // Huruf belahan bumi ("3.94°N, 108.39°E", "6.2 LS 106.8 BT") juga dikenali: S/LS dan W/BB membalik tandanya.
+  const k = mentah.match(/^\s*([+-]?\d{1,2}(?:\.\d+)?)°?\s*(N|S|LU|LS)?(?:\s*[,;]\s*|\s+)([+-]?\d{1,3}(?:\.\d+)?)°?\s*(E|W|BT|BB)?\s*$/i);
   if (k) {
-    const lat = Number(k[1]);
-    const lon = Number(k[2]);
+    const belahan = (nilai: number, huruf: string | undefined, negatif: RegExp) => (huruf && negatif.test(huruf) ? -Math.abs(nilai) : nilai);
+    const lat = belahan(Number(k[1]), k[2], /^(s|ls)$/i);
+    const lon = belahan(Number(k[3]), k[4], /^(w|bb)$/i);
     if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { nama: `${lat}, ${lon}`, lon, lat, asal: "koordinat" };
   }
   const n = normal(mentah);
