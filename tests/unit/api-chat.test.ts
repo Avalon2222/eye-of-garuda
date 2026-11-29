@@ -130,6 +130,14 @@ describe("POST /api/chat", () => {
     expect((await POST(kosong)).status).toBe(400);
   });
 
+  it("pertanyaan_spasi: pertanyaan yang hanya spasi ditolak 400 tanpa memanggil model", async () => {
+    pasangModel(() => sukses("jawaban ngawur"));
+    const res = await POST(permintaan("   \n\t "));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ galat: "bad_request" });
+    expect(vi.mocked(fetch).mock.calls.filter(([u]) => String(u).includes("api.groq.com"))).toHaveLength(0);
+  });
+
   it("IP yang sama dibatasi 30 permintaan per 10 menit", async () => {
     pasangModel(() => sukses("ok"));
     const kepala = { "x-forwarded-for": "203.0.113.99" };
