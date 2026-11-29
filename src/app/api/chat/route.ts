@@ -81,7 +81,9 @@ async function jawab(req: Request, kunci: string): Promise<NextResponse> {
   if (riwayat.length === 0 || riwayat[riwayat.length - 1].role !== "user") return galat("bad_request", 400);
 
   const mulai = Date.now();
-  const pertanyaan = riwayat[riwayat.length - 1].content;
+  const pertanyaan = riwayat[riwayat.length - 1].content.trim();
+  // Pertanyaan yang hanya spasi dulu tetap dikirim ke model (menghabiskan jatah dan kuota) dan dijawab ngawur.
+  if (!pertanyaan) return galat("bad_request", 400);
   const layar = typeof body.konteks === "string" ? body.konteks.slice(0, MAKS_LAYAR) : "";
   const indeks = await muatIndeks(new URL(req.url).origin);
   const fakta = indeks.length ? siapkanFakta(indeks, pertanyaan, lang) : null;
