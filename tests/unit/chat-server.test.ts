@@ -196,6 +196,13 @@ describe("tanyaModel", () => {
     expect(r.percobaan.map((p) => p.hasil)).toEqual(["kosong", "ok (tanpa alat)"]);
   });
 
+  it("think_terpotong: blok <think> tanpa penutup tidak bocor sebagai jawaban", async () => {
+    const { ambil } = apiPalsu([jawab("<think>Pengguna bertanya soal Natuna, saya perlu"), jawab("<think>masih menimbang</think>Jawaban ringkas.<think>lanjutan yang terpotong")]);
+    const r = await tanyaModel({ ...dasar, ambil });
+    expect(r.jawaban).toBe("Jawaban ringkas.");
+    expect(r.percobaan.map((p) => p.hasil)).toEqual(["kosong", "ok (tanpa alat)"]);
+  });
+
   it("putaran alat dibatasi supaya model tidak berputar terus", async () => {
     const terus = Array.from({ length: 3 }, () => panggilAlat("hitung", { lapisan: "tni" }));
     const { ambil, panggilan } = apiPalsu([...terus, jawab("selesai")]);
