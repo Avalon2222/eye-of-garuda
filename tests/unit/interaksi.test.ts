@@ -111,3 +111,13 @@ describe("pencarian: entri tanpa nama atau keterangan", () => {
     expect(skorCari("natuna", rusak)).toBe(0);
   });
 });
+
+describe("pencarian: kata kueri yang terpisah di nama", () => {
+  it("kata_terpisah: 'lanud ranai' menemukan 'Lanud Raden Sadjad (Ranai)' di bawah kecocokan berdampingan", () => {
+    const e: Pick<EntriCari, "nama" | "sub" | "lapisan"> = { nama: "Lanud Raden Sadjad (Ranai)", sub: "", lapisan: "tni" };
+    expect(skorCari("lanud ranai", e)).toBeGreaterThan(0);
+    expect(skorCari("lanud ranai", e)).toBeLessThan(skorCari("raden sadjad", e));
+    // kata yang tidak ada di nama tetap tidak cocok
+    expect(skorCari("lanud natuna", e)).toBe(0);
+  });
+});
