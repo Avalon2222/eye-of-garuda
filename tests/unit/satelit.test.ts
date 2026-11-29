@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { twoline2satrec } from "satellite.js";
 import { PelacakSatelit, kelasOrbit, kodeNegara, namaSatelit, type MetaSatelit, type SatAktif } from "@/lib/live/satelit";
 
@@ -55,5 +55,23 @@ describe("kelasOrbit dengan ketinggian tidak diketahui", () => {
     expect(kelasOrbit(550, 0.001, 53)).toBe("LEO");
     expect(kelasOrbit(20200, 0.01, 55)).toBe("MEO");
     expect(kelasOrbit(35786, 0.0002, 0.1)).toBe("GEO");
+  });
+});
+
+describe("muat katalog dengan balasan yang bukan katalog", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("katalog_rusak: balasan tanpa daftar satelit tidak disimpan dan dilaporkan jelas", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => (String(url).startsWith("https://") ? new Response("{}", { status: 200 }) : new Response("", { status: 404 }))),
+    );
+    const p = new PelacakSatelit();
+    await p.muat();
+    expect(p.katalog).toBeNull();
+    expect(p.jumlah).toBe(0);
+    expect(p.galat).toBe("HTTP 404");
+    // sumber utama dicoba dulu, lalu cadangan lokal
+    expect(vi.mocked(fetch).mock.calls).toHaveLength(2);
   });
 });
