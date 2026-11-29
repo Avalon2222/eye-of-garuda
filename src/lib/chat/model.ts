@@ -91,7 +91,12 @@ class GalatHttp extends Error {
 }
 
 function bersihkan(teks: string): string {
-  return teks.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+  // Blok <think> yang tidak sempat ditutup (jawaban terpotong batas token) dulu lolos utuh, sehingga
+  // penalaran mentah model tampil sebagai jawaban. Bagian itu dibuang; sisanya kosong berarti gagal.
+  return teks
+    .replace(/<think>[\s\S]*?<\/think>/g, "")
+    .replace(/<think>[\s\S]*$/, "")
+    .trim();
 }
 
 async function panggil(o: OpsiTanya, badan: Record<string, unknown>, sisaMs: number): Promise<BalasanApi> {
