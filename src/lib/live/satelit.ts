@@ -151,6 +151,9 @@ export class PelacakSatelit {
         const res = await fetch(url, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const k = (await res.json()) as KatalogSatelit;
+        // Balasan yang bukan katalog (halaman galat JSON, berkas kosong) dulu sudah disimpan sebagai katalog
+        // dan menghapus daftar satelit sebelum pengulangnya gagal di `for`, jadi cadangan pun tak menolong.
+        if (!k || !Array.isArray(k.satelit)) throw new Error("format katalog tidak dikenal");
         this.katalog = k;
         this.daftar = [];
         const now = Date.now();
