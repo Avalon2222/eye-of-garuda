@@ -48,10 +48,17 @@ export function skorCari(q: string, e: Pick<EntriCari, "nama" | "sub" | "lapisan
   if (!qq) return 0;
   const grup = GRUP_CARI[e.lapisan] ?? 1;
   if (n === qq || namaInti(n) === qq) return 1000 + grup;
+  const awalKata = (k: string) => new RegExp(`(^|[\\s(/-])${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(n);
   let cocok = 0;
   if (n.startsWith(qq)) cocok = 3;
-  else if (new RegExp(`(^|[\\s(/-])${qq.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(n)) cocok = 2;
+  else if (awalKata(qq)) cocok = 2;
   else if (n.includes(qq)) cocok = 1;
+  // "lanud ranai" harus menemukan "Lanud Raden Sadjad (Ranai)": tiap kata kueri ada di nama walau tidak
+  // berdampingan. Dulu kueri dua kata seperti itu hanya kena kalau kebetulan muncul di keterangan.
+  else {
+    const kata = qq.split(" ");
+    if (kata.length >= 2 && kata.every(awalKata)) cocok = 0.5;
+  }
   if (cocok) return 100 + grup * 10 + cocok;
   if (rapikan(e.sub).includes(qq)) return grup;
   return 0;
