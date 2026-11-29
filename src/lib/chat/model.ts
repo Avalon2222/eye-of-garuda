@@ -132,14 +132,16 @@ async function cobaModel(o: OpsiTanya, m: KonfigModel, lengkap: boolean, habis: 
       : { ...dasar, messages: pesan, max_tokens: o.maksToken ?? 900 };
     const data = await panggil(o, badan, sisa);
     const balasan = data.choices?.[0]?.message;
-    const panggilan = lengkap && !o.tanpaAlat && putaran < MAKS_PUTARAN_ALAT ? (balasan?.tool_calls ?? []) : [];
+    // Paling banyak 4 panggilan alat per putaran. Panggilan yang dibuang tidak boleh ikut tercatat di pesan
+    // asisten: API menolak riwayat yang memuat tool_call tanpa balasan, dan putaran berikutnya gagal 400.
+    const panggilan = (lengkap && !o.tanpaAlat && putaran < MAKS_PUTARAN_ALAT ? (balasan?.tool_calls ?? []) : []).slice(0, 4);
     if (panggilan.length === 0) {
       const teks = bersihkan(balasan?.content ?? "");
       if (!teks) throw new Error("kosong");
       return teks;
     }
     pesan.push({ role: "assistant", content: balasan?.content ?? null, tool_calls: panggilan });
-    for (const p of panggilan.slice(0, 4)) {
+    for (const p of panggilan) {
       let argumen: unknown = {};
       try {
         argumen = JSON.parse(p.function.arguments || "{}");

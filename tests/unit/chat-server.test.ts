@@ -203,6 +203,30 @@ describe("tanyaModel", () => {
     expect(r.percobaan.map((p) => p.hasil)).toEqual(["kosong", "ok (tanpa alat)"]);
   });
 
+  it("alat_berlebih: panggilan alat di luar batas tidak ikut tercatat tanpa balasan", async () => {
+    const banyak: Balasan = {
+      isi: {
+        choices: [
+          {
+            message: {
+              content: null,
+              tool_calls: Array.from({ length: 6 }, (_, i) => ({ id: `call_${i + 1}`, type: "function", function: { name: "hitung", arguments: JSON.stringify({ lapisan: "tni" }) } })),
+            },
+            finish_reason: "tool_calls",
+          },
+        ],
+      },
+    };
+    const { ambil, panggilan } = apiPalsu([banyak, jawab("selesai")]);
+    const r = await tanyaModel({ ...dasar, ambil });
+    expect(r.jawaban).toBe("selesai");
+    const pesanKedua = panggilan[1].badan.messages as PesanModel[];
+    const asisten = pesanKedua.find((m) => m.role === "assistant")!;
+    const balasanAlat = pesanKedua.filter((m) => m.role === "tool").map((m) => m.tool_call_id);
+    expect(asisten.tool_calls!.map((t) => t.id)).toEqual(balasanAlat);
+    expect(balasanAlat).toEqual(["call_1", "call_2", "call_3", "call_4"]);
+  });
+
   it("putaran alat dibatasi supaya model tidak berputar terus", async () => {
     const terus = Array.from({ length: 3 }, () => panggilAlat("hitung", { lapisan: "tni" }));
     const { ambil, panggilan } = apiPalsu([...terus, jawab("selesai")]);
