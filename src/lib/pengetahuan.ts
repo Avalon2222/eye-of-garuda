@@ -172,13 +172,32 @@ export const FAQ: Faq[] = [
   },
 ];
 
+/**
+ * Kata kunci pendek ("leo", "geo", "ais", "jet") harus berdiri sebagai kata utuh: dulu dicari sebagai potongan
+ * teks, sehingga "Leonardo" membuka FAQ satelit dan "geopolitik" membuka FAQ ZEE. Kata kunci yang lebih
+ * panjang tetap boleh jadi bagian kata supaya "satelitnya" atau "pangkalannya" masih dikenali.
+ */
+function adaKunci(teks: string, kunci: string): boolean {
+  if (kunci.length > 4) return teks.includes(kunci);
+  let dari = 0;
+  while (dari <= teks.length - kunci.length) {
+    const i = teks.indexOf(kunci, dari);
+    if (i < 0) return false;
+    const sebelum = i === 0 ? "" : teks[i - 1];
+    const sesudah = teks[i + kunci.length] ?? "";
+    if (!/[a-z0-9]/.test(sebelum) && !/[a-z0-9]/.test(sesudah)) return true;
+    dari = i + 1;
+  }
+  return false;
+}
+
 export function jawabFaq(q: string, lang: Lang): { teks: string; terbang?: string; lapisan?: string } | null {
   const s = q.toLowerCase();
   let terbaik: Faq | null = null;
   let nilai = 0;
   for (const f of FAQ) {
     // kata kunci panjang lebih spesifik: "submarine" menang atas "about"
-    const n = f.kunci.filter((k) => s.includes(k)).reduce((a, k) => a + k.length, 0);
+    const n = f.kunci.filter((k) => adaKunci(s, k)).reduce((a, k) => a + k.length, 0);
     if (n > nilai) {
       nilai = n;
       terbaik = f;
