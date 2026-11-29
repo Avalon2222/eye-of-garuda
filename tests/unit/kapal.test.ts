@@ -111,6 +111,18 @@ describe("gabungan snapshot dan live", () => {
     expect(p.jumlahLive).toBe(1);
   });
 
+  it("waktu_rusak: laporan dengan waktu yang tidak terbaca tidak menimpa posisi yang sah", async () => {
+    const sah = kapal({ mmsi: 525000001, lon: 105, lat: 0 });
+    const rusakSnapshot = kapal({ mmsi: 525000001, lon: 120, lat: 5, waktu: "tidak ada" });
+    const rusakLive = kapal({ mmsi: 525000001, lon: 130, lat: 8, waktu: "" });
+    pasangFetch({ "kapal.json": snapshot([sah, rusakSnapshot]), "/api/kapal": snapshot([rusakLive], T0 + MENIT) });
+    const p = new PelacakKapal();
+    await p.muat();
+    expect(p.cari(525000001)).toMatchObject({ lon: 105, lat: 0, sumber: "snapshot" });
+    await p.muatLive();
+    expect(p.cari(525000001)).toMatchObject({ lon: 105, lat: 0, sumber: "snapshot" });
+  });
+
   it("kapal yang hanya ada di snapshot tetap tampil saat live masuk", async () => {
     pasangFetch({ "kapal.json": snapshot([kapal({ mmsi: 525000001 }), kapal({ mmsi: 563000002 })]), "/api/kapal": snapshot([kapal({ mmsi: 533000003 })]) });
     const p = new PelacakKapal();

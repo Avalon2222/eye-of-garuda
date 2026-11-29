@@ -56,6 +56,18 @@ function koordinatSah(k: Pick<KapalSnapshot, "lat" | "lon">): boolean {
   return Number.isFinite(k.lat) && Number.isFinite(k.lon) && Math.abs(k.lat) <= 90 && Math.abs(k.lon) <= 180;
 }
 
+/**
+ * Benar kalau laporan `baru` tidak boleh menimpa laporan `lama`: waktunya lebih tua, atau waktunya rusak.
+ * Date.parse yang NaN dulu membuat pembandingan selalu salah, sehingga laporan tanpa waktu yang sah
+ * menimpa posisi yang masih benar.
+ */
+function lebihTua(baru: string, lama: string): boolean {
+  const tBaru = Date.parse(baru);
+  if (!Number.isFinite(tBaru)) return true;
+  const tLama = Date.parse(lama);
+  return Number.isFinite(tLama) && tLama > tBaru;
+}
+
 export class PelacakKapal {
   snapshot: SnapshotAis | null = null;
   live: SnapshotAis | null = null;
@@ -110,7 +122,7 @@ export class PelacakKapal {
       // Snapshot bisa memuat satu MMSI dua kali (dua laporan dalam jendela 30 menit). Yang dipakai laporan
       // terbaru, bukan yang kebetulan tertulis terakhir; kalau tidak, kapal bisa tampil di posisi lamanya.
       const lama = this.gabungan.get(k.mmsi);
-      if (lama && Date.parse(lama.waktu) > Date.parse(k.waktu)) continue;
+      if (lama && lebihTua(k.waktu, lama.waktu)) continue;
       this.gabungan.set(k.mmsi, { ...k, sumber: "snapshot" });
     }
     for (const k of this.live?.kapal ?? []) {
@@ -119,7 +131,7 @@ export class PelacakKapal {
       const lama = this.gabungan.get(k.mmsi);
       // Laporan live bisa lebih tua dari snapshot (cache rute live, kapal berhenti memancar); dulu posisi
       // basi itu menimpa posisi snapshot yang lebih baru dan kapal melompat mundur.
-      if (lama && Date.parse(lama.waktu) > Date.parse(k.waktu)) continue;
+      if (lama && lebihTua(k.waktu, lama.waktu)) continue;
       this.gabungan.set(k.mmsi, {
         ...(lama ?? {}),
         ...k,
