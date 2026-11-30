@@ -6,7 +6,7 @@ import type { GeoJSON } from "geojson";
 import { setVisibilitas, sinkronVisibilitas, setDataSource, sorotPilihan, pakaiCincin, ZOOM_SATUAN_BAWAH } from "@/lib/mapLayers";
 import { LAPISAN, LAPISAN_BAWAAN, type LayerId } from "@/lib/layers";
 import { bacaUrl, tampilanAwal, type Tampilan } from "@/lib/urlState";
-import { terjemah, bacaLangTersimpan, simpanLang, type Lang } from "@/lib/i18n";
+import { terjemah, bacaLangTersimpan, langTersimpan, simpanLang, type Lang } from "@/lib/i18n";
 import { TOUR } from "@/lib/tour";
 import { skenarioDariId } from "@/lib/skenario";
 import { bisaMerekam } from "@/lib/ekspor";
@@ -26,6 +26,7 @@ import SipriLegend from "./SipriLegend";
 import SkenarioOverlay, { SkenarioPicker } from "./SkenarioOverlay";
 import ChatWidget from "./ChatWidget";
 import Onboarding, { panduanSudahDilihat } from "./Onboarding";
+import PilihBahasa from "./PilihBahasa";
 import JadwalSatelit from "./JadwalSatelit";
 import PilihObjek from "./PilihObjek";
 import KontrolCakupan from "./konsol/KontrolCakupan";
@@ -60,6 +61,7 @@ export default function Console() {
   const [obrolan, setObrolan] = useState(false);
   const [sipriTerbuka, setSipriTerbuka] = useState(true);
   const [panduan, setPanduan] = useState(false);
+  const [pilihBahasa, setPilihBahasa] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const aktifRef = useTerbaru(aktif);
@@ -96,6 +98,7 @@ export default function Console() {
 
   useEffect(() => {
     if (kanvasRef.current) kanvasRef.current.lang = lang;
+    document.documentElement.lang = lang;
   }, [lang, kanvasRef]);
 
   // ---------- pilih entitas ----------
@@ -149,7 +152,15 @@ export default function Console() {
     };
   });
 
-  // boot selesai -> terbang ke tampilan awal / URL, lalu panduan singkat (sekali)
+  /** Panduan singkat cuma untuk kunjungan pertama, dan tidak menimpa panel detail dari tautan bersama. */
+  const mulaiPanduan = useCallback(
+    (tunda: number) => {
+      if (!panduanSudahDilihat() && !awalUrl.pilih) setTimeout(() => setPanduan(true), tunda);
+    },
+    [awalUrl],
+  );
+
+  // boot selesai -> terbang ke tampilan awal / URL, lalu pemilih bahasa (kalau belum pernah memilih) dan panduan singkat
   const selesaiBoot = useCallback(() => {
     if (!bootRef.current) return;
     setBoot(false);
@@ -160,8 +171,10 @@ export default function Console() {
     };
     if (m && petaSudahLoadRef.current) terbang();
     else petaSiapRef.current = terbang;
-    if (!panduanSudahDilihat() && !awalUrl.pilih) setTimeout(() => setPanduan(true), 2600);
-  }, [awalUrl, bootRef, mapRef, petaSudahLoadRef]);
+    // panduan menunggu pemilih bahasa ditutup, supaya langsung tampil dalam bahasa yang dipilih
+    if (langTersimpan() === null) setTimeout(() => setPilihBahasa(true), 900);
+    else mulaiPanduan(2600);
+  }, [awalUrl, bootRef, mapRef, petaSudahLoadRef, mulaiPanduan]);
 
   // ---------- aksi ----------
   const toggleLapisan = useCallback(
@@ -212,6 +225,18 @@ export default function Console() {
     });
   }, []);
 
+  /** Menutup pemilih bahasa. Tanpa pilihan (tombol tutup, Esc, waktu habis) bahasa yang sedang aktif yang disimpan. */
+  const selesaiPilihBahasa = useCallback(
+    (dipilih?: Lang) => {
+      const b = dipilih ?? langRef.current;
+      setLang(b);
+      simpanLang(b);
+      setPilihBahasa(false);
+      mulaiPanduan(500);
+    },
+    [langRef, mulaiPanduan],
+  );
+
   /** Reset: tampilan awal + lapisan bawaan (ramai tapi ringan), simulasi/briefing dihentikan. */
   const reset = useCallback(() => {
     if (sibuk()) {
@@ -244,10 +269,14 @@ export default function Console() {
 
   const { jadwal, setJadwal, lintasan, hitungLintasan, hitungJadwal, bukaJadwal } = useJadwalSatelit({ satelitRef, aktifRef, toggleLapisan });
 
+  // pemilih bahasa menepi dulu selama ada panel, obrolan, atau simulasi yang butuh tempatnya
+  const bahasaTampil = pilihBahasa && !boot && tour < 0 && simulasi === null && !panduan && panel === "none" && !obrolan && !pilihan && !pilihSkenario && !jadwal;
+
   useKeyboard({
     boot,
     panel,
     panduan,
+    pilihBahasa: bahasaTampil,
     pilihSkenario,
     jadwal,
     tersedia,
@@ -258,6 +287,7 @@ export default function Console() {
     setJadwal,
     toggleObrolan: () => setObrolan((o) => !o),
     selesaiBoot,
+    tutupPilihBahasa: () => selesaiPilihBahasa(),
     batalPilih: () => pilih(null),
     hentikanSimulasi: () => hentikanSimulasi("stop"),
     fullscreen,
@@ -468,6 +498,8 @@ export default function Console() {
           }}
         />
       )}
+
+      {bahasaTampil && <PilihBahasa lang={lang} naik={aktif.has("insiden") && insiden !== null} onPilih={selesaiPilihBahasa} onTutup={() => selesaiPilihBahasa()} />}
 
       {panduan && !boot && <Onboarding lang={lang} onSelesai={() => setPanduan(false)} />}
 
