@@ -4,6 +4,15 @@ Semua perubahan penting di Eye of Garuda dicatat di sini. Formatnya mengikuti
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versinya [Semantic Versioning](https://semver.org/).
 Tiap versi baru di `package.json` otomatis jadi tag + GitHub Release lewat workflow `rilis.yml`.
 
+## [Belum dirilis]
+
+### Ditambah
+- **Pemilih bahasa setelah layar boot.** Kunjungan pertama menampilkan kartu kecil English / Bahasa Indonesia yang
+  tidak menutup peta, menutup sendiri kalau didiamkan, dan pilihannya diingat di browser.
+
+### Diubah
+- Bahasa bawaan sekarang English. Tautan bersama menulis `lang=id` hanya untuk tampilan berbahasa Indonesia.
+
 ## [1.1.0] - 2026-11-12
 
 ### Ditambah

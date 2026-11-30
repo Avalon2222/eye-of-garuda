@@ -97,6 +97,9 @@ Rincian sumber, lisensi, dan batasan tiap lapisan ada di [`data/SUMBER_DATA.md`]
 | `R` | Kembali ke Indonesia |
 | `?` | Bantuan |
 
+Bahasa bawaannya English. Di kunjungan pertama, setelah layar boot, muncul kartu kecil untuk memilih English atau
+Bahasa Indonesia; pilihannya diingat di browser dan bisa diganti kapan saja lewat tombol bahasa atau `L`.
+
 Tombol bagikan menyalin tautan yang menyimpan posisi kamera, lapisan aktif, bahasa, dan entitas terpilih,
 misalnya `#v=3.9/108.9/6/-25/50&l=tni,asing,zee&sel=tni-64`.
 
