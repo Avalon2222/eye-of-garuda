@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { JAKARTA as MONAS, R_BUMI_KM, arahAwal, arahKompas, bungkusBujur, busur, formatJarak, formatKoordinat, jarakKm, kakiKeMeter, koordinatDesimal, knotKeKmJam, lingkaran, titikTujuan, urlOpenStreetMap } from "@/lib/geo";
+import { JAKARTA as MONAS, R_BUMI_KM, arahAwal, arahKompas, bungkusBujur, busur, formatJarak, formatKnot, formatKoordinat, jarakKm, kakiKeMeter, koordinatDesimal, knotKeKmJam, lingkaran, titikTujuan, urlOpenStreetMap } from "@/lib/geo";
 
 const JAKARTA: [number, number] = [106.8456, -6.2088];
 const SURABAYA: [number, number] = [112.7521, -7.2575];
@@ -231,5 +231,21 @@ describe("urlOpenStreetMap", () => {
     expect(urlOpenStreetMap(-251.8, 3.9, 25)).toContain("#map=19/3.90000/108.20000");
     expect(urlOpenStreetMap(108.2, 3.9, 0)).toContain("#map=1/");
     expect(urlOpenStreetMap(NaN, 3.9)).toBe("https://www.openstreetmap.org/");
+  });
+});
+
+describe("formatKnot", () => {
+  it("knot dan km/jam, desimal sesuai jenis objek", () => {
+    expect(formatKnot(12.5, "en")).toBe("12.5 kt (23 km/h)");
+    expect(formatKnot(12.5, "id")).toBe("12,5 kt (23 km/h)");
+    expect(formatKnot(452.4, "en", 0)).toBe("452 kt (838 km/h)");
+    expect(formatKnot(0, "id")).toBe("0,0 kt (0 km/h)");
+  });
+
+  it("nilai kosong atau tidak masuk akal disembunyikan", () => {
+    expect(formatKnot(null, "en")).toBe("");
+    expect(formatKnot("", "en")).toBe("");
+    expect(formatKnot(-1, "en")).toBe("");
+    expect(formatKnot("x", "id")).toBe("");
   });
 });
