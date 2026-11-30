@@ -9,9 +9,9 @@ const fontMono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500", "60
 
 export const metadata: Metadata = {
   metadataBase: new URL(URL_SITUS),
-  title: "Eye of Garuda — konsol pertahanan Indonesia",
+  title: "Eye of Garuda — Indonesia defense console",
   description:
-    "The archipelago never sleeps. Neither does the eye. Globe interaktif pertahanan Indonesia: markas TNI, pangkalan asing di kawasan, pulau terluar, ALKI, kabel bawah laut, pesawat militer live, satelit, kapal AIS, ZEE dan sembilan garis putus.",
+    "The archipelago never sleeps. Neither does the eye. An interactive globe of Indonesia's defense posture: TNI bases, foreign bases in the region, outer islands, archipelagic sea lanes, undersea cables, live military aircraft, satellites, AIS vessels, the EEZ and the nine-dash line.",
   keywords: ["Indonesia", "pertahanan", "defense", "OSINT", "globe", "MapLibre", "TNI", "Natuna", "ADS-B", "AIS", "satelit"],
   authors: [{ name: "Avalon2222", url: "https://github.com/Avalon2222" }],
   openGraph: {
@@ -20,7 +20,8 @@ export const metadata: Metadata = {
     url: URL_SITUS,
     siteName: "Eye of Garuda",
     type: "website",
-    locale: "id_ID",
+    locale: "en_US",
+    alternateLocale: ["id_ID"],
   },
   twitter: { card: "summary_large_image", title: "Eye of Garuda", description: "The archipelago never sleeps. Neither does the eye." },
 };
@@ -35,7 +36,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`h-full ${fontMono.variable}`}>
+    // bahasa bawaan English; Console menyesuaikan atribut lang begitu pengunjung ganti bahasa
+    <html lang="en" className={`h-full ${fontMono.variable}`}>
       <head>
         <link rel="preconnect" href="https://tiles.openfreemap.org" />
       </head>

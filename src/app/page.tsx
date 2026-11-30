@@ -4,10 +4,11 @@ export default function Halaman() {
   return (
     <>
       {/* judul + ringkasan ikut di HTML server, jadi mesin pencari dan pembaca layar tetap dapat isinya */}
-      <h1 className="sr-only">Eye of Garuda: konsol globe pertahanan Indonesia</h1>
+      <h1 className="sr-only">Eye of Garuda: Indonesia defense globe console</h1>
       <p className="sr-only">
-        Globe interaktif dari data publik: markas TNI, pangkalan asing di kawasan, pulau terluar, ALKI, kabel bawah
-        laut, pesawat militer live, satelit, kapal AIS, ZEE, dan simulasi War Room.
+        An interactive globe built from public data: TNI bases, foreign bases in the region, outer islands,
+        archipelagic sea lanes, undersea cables, live military aircraft, satellites, AIS vessels, the EEZ, and War Room
+        simulations. Available in English and Bahasa Indonesia.
       </p>
       <KonsolKlien />
     </>

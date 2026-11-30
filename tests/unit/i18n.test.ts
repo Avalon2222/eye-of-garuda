@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { KUNCI_KAMUS, formatAngka, terjemah } from "@/lib/i18n";
+import { BAHASA_BAWAAN, KUNCI_KAMUS, bacaLangTersimpan, formatAngka, langTersimpan, terjemah } from "@/lib/i18n";
 import { LAPISAN, LAPISAN_BAWAAN, lapisanDariId } from "@/lib/layers";
 import { FAQ, PINTASAN_TEKS, jawabFaq } from "@/lib/pengetahuan";
 import { TOUR } from "@/lib/tour";
@@ -28,6 +28,15 @@ describe("kamus antarmuka", () => {
     expect(terjemah("id", "scenario_autoclose", { n: 7 })).toBe("Menutup otomatis dalam 7 dtk");
     expect(terjemah("en", "scenario_autoclose", { n: 7 })).toBe("Closes automatically in 7 s");
     expect(terjemah("id", "tidak_ada" as never)).toBe("tidak_ada");
+  });
+});
+
+describe("bahasa bawaan", () => {
+  it("English sebelum pengunjung memilih sendiri", () => {
+    expect(BAHASA_BAWAAN).toBe("en");
+    // tanpa localStorage (server, atau penyimpanan diblokir) belum ada pilihan yang tersimpan
+    expect(langTersimpan()).toBeNull();
+    expect(bacaLangTersimpan()).toBe("en");
   });
 });
 

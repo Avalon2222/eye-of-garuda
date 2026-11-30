@@ -1,5 +1,6 @@
 /**
- * Kamus antarmuka dua bahasa (ID/EN). Bahasa aktif disimpan di URL (?lang=en) dan localStorage.
+ * Kamus antarmuka dua bahasa (EN/ID). Bawaannya English; pilihan pengunjung disimpan di localStorage,
+ * dan bahasa selain bawaan ikut ditulis di URL (lang=id).
  *
  * Glosarium (supaya mode Indonesia gak campur aduk):
  * - Label konsol = English di kedua bahasa. Termasuk: nama fitur (Search, Briefing, War Room, Garuda AI,
@@ -18,6 +19,9 @@ function konsol(teks: string): { id: string; en: string } {
 }
 
 export type Lang = "id" | "en";
+
+/** Bahasa yang dipakai sebelum pengunjung memilih sendiri. */
+export const BAHASA_BAWAAN: Lang = "en";
 
 type Kamus = Record<string, { id: string; en: string }>;
 
@@ -244,6 +248,8 @@ const KAMUS = {
   help_t: { id: "Mulai / hentikan briefing", en: "Start / stop briefing" },
   help_k: { id: "Cari entitas", en: "Search entities" },
   help_l: { id: "Ganti bahasa", en: "Switch language" },
+  lang_pick_title: konsol("Language"),
+  lang_pick_hint: { id: "Bisa diganti kapan saja lewat menu di atas.", en: "You can switch any time from the top menu." },
   help_s: { id: "Peta / citra satelit", en: "Map / satellite imagery" },
   help_g: { id: "Globe 3D / datar 2D", en: "3D globe / 2D flat" },
   help_d: { id: "Panel anggaran & alutsista", en: "Budget & equipment panel" },
@@ -353,15 +359,20 @@ export function formatAngka(n: unknown, lang: Lang, desimal = 0): string {
   return x.toLocaleString(lang === "id" ? "id-ID" : "en-US", { minimumFractionDigits: desimal, maximumFractionDigits: desimal });
 }
 
-export function bacaLangTersimpan(): Lang {
-  if (typeof window === "undefined") return "id";
+/** Bahasa yang pernah dipilih pengunjung, atau null kalau belum pernah memilih. */
+export function langTersimpan(): Lang | null {
+  if (typeof window === "undefined") return null;
   try {
     const v = window.localStorage.getItem("eog-lang");
     if (v === "en" || v === "id") return v;
   } catch {
     /* localStorage bisa diblokir */
   }
-  return "id";
+  return null;
+}
+
+export function bacaLangTersimpan(): Lang {
+  return langTersimpan() ?? BAHASA_BAWAAN;
 }
 
 export function simpanLang(lang: Lang): void {
