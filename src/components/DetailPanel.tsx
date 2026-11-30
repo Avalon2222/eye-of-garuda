@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { X, ExternalLink, Crosshair, Copy, Check } from "lucide-react";
+import { X, ExternalLink, Crosshair, Copy, Check, MapPin } from "lucide-react";
 import { lapisanDariId, type LayerId } from "@/lib/layers";
 import { terjemah, type Lang, type KunciKamus } from "@/lib/i18n";
-import { JAKARTA, arahAwal, arahKompas, formatJarak, formatKoordinat, jarakKm, koordinatDesimal } from "@/lib/geo";
+import { JAKARTA, arahAwal, arahKompas, formatJarak, formatKoordinat, jarakKm, koordinatDesimal, urlOpenStreetMap } from "@/lib/geo";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 import { formatEpochTle } from "@/lib/waktu";
 import type { Pilihan } from "@/lib/types";
@@ -332,6 +332,16 @@ export default function DetailPanel({ lang, pilihan, onTutup, onTerbang }: Props
         <button className="tombol-hud flex-1 justify-center" onClick={() => onTerbang(pilihan.lon, pilihan.lat)}>
           <Crosshair size={13} /> {terjemah(lang, "detail_fly")}
         </button>
+        <a
+          className="tombol-hud justify-center"
+          href={urlOpenStreetMap(pilihan.lon, pilihan.lat)}
+          target="_blank"
+          rel="noreferrer"
+          title={terjemah(lang, "detail_open_osm")}
+          aria-label={terjemah(lang, "detail_open_osm")}
+        >
+          <MapPin size={13} />
+        </a>
         {d.url && (
           <a className="tombol-hud flex-1 justify-center" href={d.url} target="_blank" rel="noreferrer">
             <ExternalLink size={13} /> {terjemah(lang, "open_source")}
