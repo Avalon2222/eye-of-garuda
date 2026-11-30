@@ -77,3 +77,40 @@ export function cariEntri(q: string, indeks: EntriCari[], maks = 14): EntriCari[
     .slice(0, maks)
     .map((x) => x.e);
 }
+
+export interface PotonganSorot {
+  teks: string;
+  cocok: boolean;
+}
+
+/**
+ * Pecah `teks` menjadi potongan biasa dan potongan yang cocok dengan kata-kata kueri, untuk ditebalkan di
+ * hasil pencarian. Tidak peka huruf besar; rentang yang tumpang tindih digabung.
+ */
+export function potongSorot(teks: string | null | undefined, q: string): PotonganSorot[] {
+  const asli = String(teks ?? "");
+  const kecil = asli.toLowerCase();
+  const kata = q.toLowerCase().split(/\s+/).filter(Boolean);
+  // Beberapa huruf (mis. "İ") berubah panjang saat dikecilkan; indeksnya tidak bisa dipakai lagi.
+  if (!asli || !kata.length || kecil.length !== asli.length) return asli ? [{ teks: asli, cocok: false }] : [];
+  const rentang: [number, number][] = [];
+  for (const k of kata) {
+    for (let i = kecil.indexOf(k); i !== -1; i = kecil.indexOf(k, i + k.length)) rentang.push([i, i + k.length]);
+  }
+  rentang.sort((a, b) => a[0] - b[0]);
+  const gabung: [number, number][] = [];
+  for (const r of rentang) {
+    const akhir = gabung[gabung.length - 1];
+    if (akhir && r[0] <= akhir[1]) akhir[1] = Math.max(akhir[1], r[1]);
+    else gabung.push([...r]);
+  }
+  const hasil: PotonganSorot[] = [];
+  let pos = 0;
+  for (const [a, b] of gabung) {
+    if (a > pos) hasil.push({ teks: asli.slice(pos, a), cocok: false });
+    hasil.push({ teks: asli.slice(a, b), cocok: true });
+    pos = b;
+  }
+  if (pos < asli.length) hasil.push({ teks: asli.slice(pos), cocok: false });
+  return hasil;
+}

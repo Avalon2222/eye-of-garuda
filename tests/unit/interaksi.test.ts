@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cariEntri, skorCari, type EntriCari } from "@/lib/cari";
+import { cariEntri, potongSorot, skorCari, type EntriCari } from "@/lib/cari";
 import { urutkanCalon, type CalonKlik } from "@/lib/klik";
 import { lapisanDariTombol, LAPISAN } from "@/lib/layers";
 import { formatEpochTle, tanggalEpochTle } from "@/lib/waktu";
@@ -119,5 +119,26 @@ describe("pencarian: kata kueri yang terpisah di nama", () => {
     expect(skorCari("lanud ranai", e)).toBeLessThan(skorCari("raden sadjad", e));
     // kata yang tidak ada di nama tetap tidak cocok
     expect(skorCari("lanud natuna", e)).toBe(0);
+  });
+});
+
+describe("pencarian: sorot kata yang cocok", () => {
+  const sorot = (teks: string, q: string) =>
+    potongSorot(teks, q)
+      .map((p) => (p.cocok ? `[${p.teks}]` : p.teks))
+      .join("");
+
+  it("menandai setiap kata kueri tanpa peduli huruf besar", () => {
+    expect(sorot("Lanud Raden Sadjad (Ranai)", "lanud RANAI")).toBe("[Lanud] Raden Sadjad ([Ranai])");
+    expect(sorot("Natuna Natuna", "natuna")).toBe("[Natuna] [Natuna]");
+  });
+
+  it("rentang yang tumpang tindih digabung jadi satu", () => {
+    expect(sorot("Batam", "bat tam")).toBe("[Batam]");
+  });
+
+  it("kueri kosong atau teks kosong aman", () => {
+    expect(potongSorot("Ranai", "  ")).toEqual([{ teks: "Ranai", cocok: false }]);
+    expect(potongSorot(null, "ranai")).toEqual([]);
   });
 });
