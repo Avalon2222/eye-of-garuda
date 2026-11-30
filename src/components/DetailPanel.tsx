@@ -3,7 +3,7 @@
 import { X, ExternalLink, Crosshair } from "lucide-react";
 import { lapisanDariId, type LayerId } from "@/lib/layers";
 import { terjemah, type Lang, type KunciKamus } from "@/lib/i18n";
-import { formatKoordinat } from "@/lib/geo";
+import { JAKARTA, formatJarak, formatKoordinat, jarakKm } from "@/lib/geo";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 import { formatEpochTle } from "@/lib/waktu";
 import type { Pilihan } from "@/lib/types";
@@ -295,6 +295,10 @@ export default function DetailPanel({ lang, pilihan, onTutup, onTerbang }: Props
           <div className="grid grid-cols-[96px_1fr] gap-2 text-[11.5px]">
             <dt className="text-dim">{terjemah(lang, "detail_coords")}</dt>
             <dd className="tabular-nums text-text">{formatKoordinat(pilihan.lon, pilihan.lat)}</dd>
+          </div>
+          <div className="grid grid-cols-[96px_1fr] gap-2 text-[11.5px]">
+            <dt className="text-dim">{terjemah(lang, "detail_from_jakarta")}</dt>
+            <dd className="tabular-nums text-text">{formatJarak(jarakKm(...JAKARTA, pilihan.lon, pilihan.lat), lang)}</dd>
           </div>
         </dl>
         {d.catatan && <p className="mt-3 border-l-2 border-warn/60 pl-2 text-[10.5px] leading-snug text-muted">{terjemah(lang, d.catatan)}</p>}

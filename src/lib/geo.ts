@@ -111,3 +111,14 @@ export function formatKoordinat(lon: number, lat: number): string {
   const ew = lon >= 0 || Number(lo) === 0 ? "E" : "W";
   return `${la}°${ns} ${lo}°${ew}`;
 }
+
+/** Monas, titik acuan "jarak dari Jakarta" di panel detail. */
+export const JAKARTA: [number, number] = [106.8272, -6.1754];
+
+/** Jarak dalam km dan mil laut (nmi), mis. "1.234 km · 666 nmi". Mil laut dipakai di dunia pelayaran dan penerbangan. */
+export function formatJarak(km: number, lang: "id" | "en"): string {
+  if (!Number.isFinite(km) || km < 0) return "-";
+  const lokal = lang === "id" ? "id-ID" : "en-US";
+  const angka = (n: number) => n.toLocaleString(lokal, { maximumFractionDigits: n < 10 ? 1 : 0 });
+  return `${angka(km)} km · ${angka(km / 1.852)} nmi`;
+}

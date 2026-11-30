@@ -150,6 +150,7 @@ const KAMUS = {
   detail_cables: { id: "Kabel", en: "Cables" },
   detail_coords: { id: "Koordinat", en: "Coordinates" },
   detail_fly: { id: "Terbang ke sini", en: "Fly here" },
+  detail_from_jakarta: { id: "Dari Jakarta", en: "From Jakarta" },
   // live
   aircraft_caveat: {
     id: "Hanya pesawat militer yang memancarkan ADS-B. Banyak jet tempur terbang gelap.",

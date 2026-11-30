@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { R_BUMI_KM, bungkusBujur, busur, formatKoordinat, jarakKm, kakiKeMeter, knotKeKmJam, lingkaran, titikTujuan } from "@/lib/geo";
+import { JAKARTA as MONAS, R_BUMI_KM, bungkusBujur, busur, formatJarak, formatKoordinat, jarakKm, kakiKeMeter, knotKeKmJam, lingkaran, titikTujuan } from "@/lib/geo";
 
 const JAKARTA: [number, number] = [106.8456, -6.2088];
 const SURABAYA: [number, number] = [112.7521, -7.2575];
@@ -167,5 +167,23 @@ describe("lingkaran dengan radius rusak", () => {
         expect(lat).toBeCloseTo(-5, 6);
       }
     }
+  });
+});
+
+describe("formatJarak", () => {
+  it("menampilkan km dan mil laut dengan pemisah ribuan sesuai bahasa", () => {
+    expect(formatJarak(1852, "id")).toBe("1.852 km · 1.000 nmi");
+    expect(formatJarak(1852, "en")).toBe("1,852 km · 1,000 nmi");
+  });
+
+  it("jarak pendek memakai satu desimal, nilai tidak sah jadi strip", () => {
+    expect(formatJarak(3.7, "en")).toBe("3.7 km · 2 nmi");
+    expect(formatJarak(0, "id")).toBe("0 km · 0 nmi");
+    expect(formatJarak(NaN, "id")).toBe("-");
+    expect(formatJarak(-1, "en")).toBe("-");
+  });
+
+  it("Monas ke Surabaya sekitar 660 km", () => {
+    expect(jarakKm(...MONAS, ...SURABAYA)).toBeGreaterThan(650);
   });
 });
