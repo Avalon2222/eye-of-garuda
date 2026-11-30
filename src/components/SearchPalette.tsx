@@ -5,7 +5,7 @@ import { Search, CornerDownLeft } from "lucide-react";
 import { lapisanDariId } from "@/lib/layers";
 import { terjemah, type Lang } from "@/lib/i18n";
 import { useFokusPanel } from "@/lib/useFokusPanel";
-import { cariEntri, type EntriCari } from "@/lib/cari";
+import { cariEntri, potongSorot, type EntriCari } from "@/lib/cari";
 
 export type { EntriCari };
 
@@ -74,7 +74,17 @@ export default function SearchPalette({ lang, indeks, onPilih, onTutup }: Props)
                 >
                   <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: def?.warna }} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12.5px] text-text">{e.nama}</span>
+                    <span className="block truncate text-[12.5px] text-text">
+                      {potongSorot(e.nama, q).map((p, j) =>
+                        p.cocok ? (
+                          <mark key={j} className="bg-transparent font-semibold text-accent">
+                            {p.teks}
+                          </mark>
+                        ) : (
+                          <span key={j}>{p.teks}</span>
+                        ),
+                      )}
+                    </span>
                     <span className="block truncate text-[10.5px] text-muted">
                       {def?.nama[lang]} · {e.sub}
                     </span>
