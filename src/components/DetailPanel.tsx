@@ -1,9 +1,10 @@
 "use client";
 
-import { X, ExternalLink, Crosshair } from "lucide-react";
+import { useState } from "react";
+import { X, ExternalLink, Crosshair, Copy, Check } from "lucide-react";
 import { lapisanDariId, type LayerId } from "@/lib/layers";
 import { terjemah, type Lang, type KunciKamus } from "@/lib/i18n";
-import { JAKARTA, arahAwal, arahKompas, formatJarak, formatKoordinat, jarakKm } from "@/lib/geo";
+import { JAKARTA, arahAwal, arahKompas, formatJarak, formatKoordinat, jarakKm, koordinatDesimal } from "@/lib/geo";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 import { formatEpochTle } from "@/lib/waktu";
 import type { Pilihan } from "@/lib/types";
@@ -268,6 +269,16 @@ export default function DetailPanel({ lang, pilihan, onTutup, onTerbang }: Props
   const d = barisUntuk(pilihan, lang);
   const panel = useFokusPanel<HTMLElement>({ sopan: true });
   const kmJakarta = jarakKm(...JAKARTA, pilihan.lon, pilihan.lat);
+  const [disalin, setDisalin] = useState(false);
+  const salinKoordinat = async () => {
+    try {
+      await navigator.clipboard.writeText(koordinatDesimal(pilihan.lon, pilihan.lat));
+      setDisalin(true);
+      setTimeout(() => setDisalin(false), 1600);
+    } catch {
+      // Clipboard bisa ditolak (iframe, izin browser); koordinat tetap terlihat di panel.
+    }
+  };
   return (
     <section ref={panel} role="dialog" aria-label={`${def?.nama[lang] ?? ""}: ${d.judul}`} tabIndex={-1} className="glass braket geser-kanan pointer-events-auto absolute right-2 top-[120px] z-20 flex max-h-[calc(100%-180px)] w-[calc(100%-16px)] flex-col sm:right-3 sm:top-[132px] sm:w-[340px] max-sm:top-auto max-sm:bottom-[88px] max-sm:max-h-[48vh] outline-none">
       <div className="flex items-start gap-3 border-b border-white/10 px-3 py-2.5">
@@ -295,7 +306,17 @@ export default function DetailPanel({ lang, pilihan, onTutup, onTerbang }: Props
             ))}
           <div className="grid grid-cols-[96px_1fr] gap-2 text-[11.5px]">
             <dt className="text-dim">{terjemah(lang, "detail_coords")}</dt>
-            <dd className="tabular-nums text-text">{formatKoordinat(pilihan.lon, pilihan.lat)}</dd>
+            <dd className="flex items-center gap-1.5 tabular-nums text-text">
+              {formatKoordinat(pilihan.lon, pilihan.lat)}
+              <button
+                className="text-dim hover:text-accent"
+                onClick={salinKoordinat}
+                title={terjemah(lang, disalin ? "detail_coords_copied" : "detail_copy_coords")}
+                aria-label={terjemah(lang, disalin ? "detail_coords_copied" : "detail_copy_coords")}
+              >
+                {disalin ? <Check size={12} /> : <Copy size={12} />}
+              </button>
+            </dd>
           </div>
           <div className="grid grid-cols-[96px_1fr] gap-2 text-[11.5px]">
             <dt className="text-dim">{terjemah(lang, "detail_from_jakarta")}</dt>

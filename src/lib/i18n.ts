@@ -151,6 +151,8 @@ const KAMUS = {
   detail_coords: { id: "Koordinat", en: "Coordinates" },
   detail_fly: { id: "Terbang ke sini", en: "Fly here" },
   detail_from_jakarta: { id: "Dari Jakarta", en: "From Jakarta" },
+  detail_copy_coords: { id: "Salin koordinat", en: "Copy coordinates" },
+  detail_coords_copied: { id: "Koordinat disalin", en: "Coordinates copied" },
   // live
   aircraft_caveat: {
     id: "Hanya pesawat militer yang memancarkan ADS-B. Banyak jet tempur terbang gelap.",
