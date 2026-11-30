@@ -3,7 +3,7 @@
 import { X, ExternalLink, Crosshair } from "lucide-react";
 import { lapisanDariId, type LayerId } from "@/lib/layers";
 import { terjemah, type Lang, type KunciKamus } from "@/lib/i18n";
-import { JAKARTA, formatJarak, formatKoordinat, jarakKm } from "@/lib/geo";
+import { JAKARTA, arahAwal, arahKompas, formatJarak, formatKoordinat, jarakKm } from "@/lib/geo";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 import { formatEpochTle } from "@/lib/waktu";
 import type { Pilihan } from "@/lib/types";
@@ -267,6 +267,7 @@ export default function DetailPanel({ lang, pilihan, onTutup, onTerbang }: Props
   const def = lapisanDariId(pilihan.lapisan);
   const d = barisUntuk(pilihan, lang);
   const panel = useFokusPanel<HTMLElement>({ sopan: true });
+  const kmJakarta = jarakKm(...JAKARTA, pilihan.lon, pilihan.lat);
   return (
     <section ref={panel} role="dialog" aria-label={`${def?.nama[lang] ?? ""}: ${d.judul}`} tabIndex={-1} className="glass braket geser-kanan pointer-events-auto absolute right-2 top-[120px] z-20 flex max-h-[calc(100%-180px)] w-[calc(100%-16px)] flex-col sm:right-3 sm:top-[132px] sm:w-[340px] max-sm:top-auto max-sm:bottom-[88px] max-sm:max-h-[48vh] outline-none">
       <div className="flex items-start gap-3 border-b border-white/10 px-3 py-2.5">
@@ -298,7 +299,10 @@ export default function DetailPanel({ lang, pilihan, onTutup, onTerbang }: Props
           </div>
           <div className="grid grid-cols-[96px_1fr] gap-2 text-[11.5px]">
             <dt className="text-dim">{terjemah(lang, "detail_from_jakarta")}</dt>
-            <dd className="tabular-nums text-text">{formatJarak(jarakKm(...JAKARTA, pilihan.lon, pilihan.lat), lang)}</dd>
+            <dd className="tabular-nums text-text">
+              {formatJarak(kmJakarta, lang)}
+              {kmJakarta >= 1 && ` · ${arahKompas(arahAwal(...JAKARTA, pilihan.lon, pilihan.lat), lang)}`}
+            </dd>
           </div>
         </dl>
         {d.catatan && <p className="mt-3 border-l-2 border-warn/60 pl-2 text-[10.5px] leading-snug text-muted">{terjemah(lang, d.catatan)}</p>}
