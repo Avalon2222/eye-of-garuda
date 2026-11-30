@@ -173,7 +173,7 @@ function barisUntuk(p: Pilihan, lang: Lang): { judul: string; sub: string; baris
           [t("speed"), kec],
           [t("orbit_period"), periode],
           [t("inclination"), pr.inklinasi != null ? `${s(pr.inklinasi)}°` : ""],
-          [t("apogee_perigee"), pr.apogee != null ? `${formatAngka(pr.apogee, lang)} / ${formatAngka(pr.perigee, lang)} km` : ""],
+          [t("apogee_perigee"), formatAngka(pr.apogee, lang) && formatAngka(pr.perigee, lang) ? `${formatAngka(pr.apogee, lang)} / ${formatAngka(pr.perigee, lang)} km` : ""],
           [t("eccentricity"), s(pr.eksentrisitas)],
           [t("launched"), s(pr.diluncurkan)],
           [t("tle_epoch"), pr.epoch ? formatEpochTle(s(pr.epoch), lang) : ""],
@@ -227,7 +227,8 @@ function barisUntuk(p: Pilihan, lang: Lang): { judul: string; sub: string; baris
         url,
       };
     case "bandara": {
-      const kelas = s(pr.kelas) === "besar" ? t("airport_large") : s(pr.kelas) === "sedang" ? t("airport_medium") : t("airport_military");
+      // Kelas yang kosong atau tidak dikenal disembunyikan; dulu semuanya jatuh ke "lapangan udara militer".
+      const kelas = s(pr.kelas) === "besar" ? t("airport_large") : s(pr.kelas) === "sedang" ? t("airport_medium") : s(pr.kelas) === "militer" ? t("airport_military") : "";
       return {
         judul: s(pr.nama),
         sub: `${[s(pr.iata), s(pr.icao)].filter(Boolean).join(" / ")}${pr.iata || pr.icao ? " · " : ""}${s(pr.negara)}`,
