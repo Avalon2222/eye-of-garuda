@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { JAKARTA as MONAS, R_BUMI_KM, arahAwal, arahKompas, bungkusBujur, busur, formatJarak, formatKoordinat, jarakKm, kakiKeMeter, knotKeKmJam, lingkaran, titikTujuan } from "@/lib/geo";
+import { JAKARTA as MONAS, R_BUMI_KM, arahAwal, arahKompas, bungkusBujur, busur, formatJarak, formatKoordinat, jarakKm, kakiKeMeter, koordinatDesimal, knotKeKmJam, lingkaran, titikTujuan } from "@/lib/geo";
 
 const JAKARTA: [number, number] = [106.8456, -6.2088];
 const SURABAYA: [number, number] = [112.7521, -7.2575];
@@ -208,5 +208,16 @@ describe("arahAwal dan arahKompas", () => {
     expect(arahKompas(-45, "en")).toBe("NW");
     expect(arahKompas(359, "en")).toBe("N");
     expect(arahKompas(NaN, "en")).toBe("-");
+  });
+});
+
+describe("koordinatDesimal", () => {
+  it("urutan lat, lon dengan lima desimal", () => {
+    expect(koordinatDesimal(106.8272, -6.1754)).toBe("-6.17540, 106.82720");
+  });
+
+  it("bujur dari salinan dunia dibungkus, nol negatif tidak tampil", () => {
+    expect(koordinatDesimal(466.8272, -0.000001)).toBe("0.00000, 106.82720");
+    expect(koordinatDesimal(NaN, 1)).toBe("");
   });
 });

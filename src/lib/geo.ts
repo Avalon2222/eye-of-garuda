@@ -142,3 +142,13 @@ export function arahKompas(derajat: number, lang: "id" | "en"): string {
   const i = Math.round((((derajat % 360) + 360) % 360) / 45) % 8;
   return MATA_ANGIN[lang][i];
 }
+
+/** Koordinat desimal "lat, lon" (5 angka di belakang koma, sekitar 1 m) untuk ditempel ke Google Maps atau GIS. */
+export function koordinatDesimal(lon: number, lat: number): string {
+  if (!Number.isFinite(lon) || !Number.isFinite(lat)) return "";
+  const bulat = (n: number) => {
+    const t = n.toFixed(5);
+    return Number(t) === 0 ? "0.00000" : t; // jangan tampil "-0.00000"
+  };
+  return `${bulat(lat)}, ${bulat(bungkusBujur(lon))}`;
+}
