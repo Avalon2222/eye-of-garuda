@@ -382,6 +382,27 @@ button {
     transform: none;
   }
 }
+/* garis waktu kartu pemilih bahasa: berhenti selama kartunya disentuh kursor atau fokus keyboard */
+.pilih-bahasa-waktu {
+  transform-origin: left;
+  animation: pilih-bahasa-waktu linear forwards;
+}
+.pilih-bahasa:focus-within .pilih-bahasa-waktu {
+  animation-play-state: paused;
+}
+@media (hover: hover) {
+  .pilih-bahasa:hover .pilih-bahasa-waktu {
+    animation-play-state: paused;
+  }
+}
+@keyframes pilih-bahasa-waktu {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
 .geser-kanan {
   animation: geser-kanan 260ms ease-out both;
 }
