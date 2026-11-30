@@ -161,3 +161,16 @@ export function urlOpenStreetMap(lon: number, lat: number, zoom = 12): string {
   const lo = bungkusBujur(lon).toFixed(5);
   return `https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=${z}/${la}/${lo}`;
 }
+
+/**
+ * Kecepatan dalam knot plus km/jam, mis. "12.5 kt (23 km/h)". `desimal` knot: 1 untuk kapal (lambat),
+ * 0 untuk pesawat. Nilai kosong, bukan angka, atau negatif jadi string kosong.
+ */
+export function formatKnot(knot: unknown, lang: "id" | "en", desimal = 1): string {
+  if (knot == null || knot === "") return "";
+  const kt = Number(knot);
+  if (!Number.isFinite(kt) || kt < 0) return "";
+  const lokal = lang === "id" ? "id-ID" : "en-US";
+  const f = (n: number, d: number) => n.toLocaleString(lokal, { minimumFractionDigits: d, maximumFractionDigits: d });
+  return `${f(kt, desimal)} kt (${f(knotKeKmJam(kt), 0)} km/h)`;
+}

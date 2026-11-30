@@ -4,7 +4,7 @@ import { useState } from "react";
 import { X, ExternalLink, Crosshair, Copy, Check, MapPin } from "lucide-react";
 import { lapisanDariId, type LayerId } from "@/lib/layers";
 import { formatAngka, terjemah, type Lang, type KunciKamus } from "@/lib/i18n";
-import { JAKARTA, arahAwal, arahKompas, formatJarak, formatKoordinat, jarakKm, koordinatDesimal, urlOpenStreetMap } from "@/lib/geo";
+import { JAKARTA, arahAwal, arahKompas, formatJarak, formatKoordinat, formatKnot, jarakKm, koordinatDesimal, urlOpenStreetMap } from "@/lib/geo";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 import { formatEpochTle } from "@/lib/waktu";
 import type { Pilihan } from "@/lib/types";
@@ -94,7 +94,7 @@ function barisUntuk(p: Pilihan, lang: Lang): { judul: string; sub: string; baris
       };
     case "pesawat": {
       const alt = pr.alt != null ? `${formatAngka(pr.alt, lang)} ft (${formatAngka(Number(pr.alt) * 0.3048, lang)} m)` : "";
-      const gs = pr.gs != null ? `${Math.round(Number(pr.gs))} kt (${Math.round(Number(pr.gs) * 1.852)} km/h)` : "";
+      const gs = formatKnot(pr.gs, lang, 0);
       const umur = pr.dilihat ? Math.max(0, Math.round((Date.now() - Number(pr.dilihat)) / 1000)) : null;
       const kategori = NAMA_KATEGORI_PESAWAT[(s(pr.kategori) || "lain") as KategoriPesawat]?.[lang] ?? "";
       const negara = lang === "en" ? s(pr.negara_en) : s(pr.negara_id);
@@ -121,7 +121,7 @@ function barisUntuk(p: Pilihan, lang: Lang): { judul: string; sub: string; baris
       };
     }
     case "kapal": {
-      const sog = pr.sog != null ? `${Number(pr.sog).toFixed(1)} kt` : "";
+      const sog = formatKnot(pr.sog, lang, 1);
       return {
         judul: s(pr.label) || s(pr.nama),
         sub: `${s(pr.kelas)}${s(pr.sumber) === "live" ? " · LIVE" : ""}${pr.tersanksi ? " · " + t("sanctioned") : ""}`,
