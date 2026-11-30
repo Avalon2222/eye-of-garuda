@@ -152,3 +152,12 @@ export function koordinatDesimal(lon: number, lat: number): string {
   };
   return `${bulat(lat)}, ${bulat(bungkusBujur(lon))}`;
 }
+
+/** Tautan OpenStreetMap dengan penanda di titik ini. Zoom dibatasi 1..19 (rentang tile OSM). */
+export function urlOpenStreetMap(lon: number, lat: number, zoom = 12): string {
+  if (!Number.isFinite(lon) || !Number.isFinite(lat)) return "https://www.openstreetmap.org/";
+  const z = Number.isFinite(zoom) ? Math.min(19, Math.max(1, Math.round(zoom))) : 12;
+  const la = lat.toFixed(5);
+  const lo = bungkusBujur(lon).toFixed(5);
+  return `https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=${z}/${la}/${lo}`;
+}

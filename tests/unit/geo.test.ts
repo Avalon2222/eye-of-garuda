@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { JAKARTA as MONAS, R_BUMI_KM, arahAwal, arahKompas, bungkusBujur, busur, formatJarak, formatKoordinat, jarakKm, kakiKeMeter, koordinatDesimal, knotKeKmJam, lingkaran, titikTujuan } from "@/lib/geo";
+import { JAKARTA as MONAS, R_BUMI_KM, arahAwal, arahKompas, bungkusBujur, busur, formatJarak, formatKoordinat, jarakKm, kakiKeMeter, koordinatDesimal, knotKeKmJam, lingkaran, titikTujuan, urlOpenStreetMap } from "@/lib/geo";
 
 const JAKARTA: [number, number] = [106.8456, -6.2088];
 const SURABAYA: [number, number] = [112.7521, -7.2575];
@@ -219,5 +219,17 @@ describe("koordinatDesimal", () => {
   it("bujur dari salinan dunia dibungkus, nol negatif tidak tampil", () => {
     expect(koordinatDesimal(466.8272, -0.000001)).toBe("0.00000, 106.82720");
     expect(koordinatDesimal(NaN, 1)).toBe("");
+  });
+});
+
+describe("urlOpenStreetMap", () => {
+  it("penanda dan pusat peta di titik yang sama", () => {
+    expect(urlOpenStreetMap(108.2, 3.9)).toBe("https://www.openstreetmap.org/?mlat=3.90000&mlon=108.20000#map=12/3.90000/108.20000");
+  });
+
+  it("zoom dibatasi dan bujur dibungkus", () => {
+    expect(urlOpenStreetMap(-251.8, 3.9, 25)).toContain("#map=19/3.90000/108.20000");
+    expect(urlOpenStreetMap(108.2, 3.9, 0)).toContain("#map=1/");
+    expect(urlOpenStreetMap(NaN, 3.9)).toBe("https://www.openstreetmap.org/");
   });
 });
