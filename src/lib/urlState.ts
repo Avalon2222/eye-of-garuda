@@ -3,7 +3,7 @@
  *   #v=lat/lon/zoom/bearing/pitch&l=tni,asing&lang=en&sat=1&2d=1&sel=tni-12
  */
 
-import type { Lang } from "./i18n";
+import { BAHASA_BAWAAN, type Lang } from "./i18n";
 import { LAPISAN, type LayerId } from "./layers";
 
 const ID_LAPISAN = new Set<string>(LAPISAN.map((l) => l.id));
@@ -100,7 +100,7 @@ export function tulisUrl(s: Required<Omit<StatusUrl, "pilih">> & { pilih?: strin
   const t = s.tampilan;
   p.set("v", [t.lat.toFixed(3), t.lon.toFixed(3), t.zoom.toFixed(2), Math.round(t.bearing), Math.round(t.pitch)].join("/"));
   p.set("l", s.lapisan.join(","));
-  if (s.lang !== "id") p.set("lang", s.lang);
+  if (s.lang !== BAHASA_BAWAAN) p.set("lang", s.lang);
   if (s.sat) p.set("sat", "1");
   if (s.datar) p.set("2d", "1");
   if (s.pilih) p.set("sel", s.pilih);

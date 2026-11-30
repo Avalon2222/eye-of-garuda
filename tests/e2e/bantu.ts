@@ -9,15 +9,21 @@ export function pantauCsp(page: Page): string[] {
   return pelanggaran;
 }
 
-/** Buka konsol, lewati layar boot, dan tandai panduan sudah dilihat supaya tidak menutupi tombol. */
-export async function bukaKonsol(page: Page, jalur = "/") {
-  await page.addInitScript(() => {
+/**
+ * Buka konsol, lewati layar boot, dan tandai panduan sudah dilihat supaya tidak menutupi tombol.
+ * Bahasa bawaan tes Indonesia (sudah "dipilih", jadi pemilih bahasa tidak muncul); `lang: null`
+ * meniru kunjungan pertama yang belum pernah memilih bahasa.
+ */
+export async function bukaKonsol(page: Page, jalur = "/", { lang = "id" }: { lang?: "id" | "en" | null } = {}) {
+  await page.addInitScript((bahasa) => {
     try {
       window.localStorage.setItem("eog-panduan-v1", "1");
+      // jangan timpa pilihan yang dibuat di tengah tes saat halaman dimuat ulang
+      if (bahasa && !window.localStorage.getItem("eog-lang")) window.localStorage.setItem("eog-lang", bahasa);
     } catch {
       /* penyimpanan diblokir: abaikan */
     }
-  });
+  }, lang);
   await page.goto(jalur);
   // layar boot bisa selesai sendiri sebelum sempat diklik, jadi kliknya boleh gagal
   const lewati = page.getByRole("button", { name: /Lewati|Skip/ });
