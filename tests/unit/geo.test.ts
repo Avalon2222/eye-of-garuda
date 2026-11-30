@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { JAKARTA as MONAS, R_BUMI_KM, bungkusBujur, busur, formatJarak, formatKoordinat, jarakKm, kakiKeMeter, knotKeKmJam, lingkaran, titikTujuan } from "@/lib/geo";
+import { JAKARTA as MONAS, R_BUMI_KM, arahAwal, arahKompas, bungkusBujur, busur, formatJarak, formatKoordinat, jarakKm, kakiKeMeter, knotKeKmJam, lingkaran, titikTujuan } from "@/lib/geo";
 
 const JAKARTA: [number, number] = [106.8456, -6.2088];
 const SURABAYA: [number, number] = [112.7521, -7.2575];
@@ -185,5 +185,28 @@ describe("formatJarak", () => {
 
   it("Monas ke Surabaya sekitar 660 km", () => {
     expect(jarakKm(...MONAS, ...SURABAYA)).toBeGreaterThan(650);
+  });
+});
+
+describe("arahAwal dan arahKompas", () => {
+  it("arah dasar di khatulistiwa", () => {
+    expect(arahAwal(100, 0, 100, 1)).toBeCloseTo(0, 6);
+    expect(arahAwal(100, 0, 101, 0)).toBeCloseTo(90, 6);
+    expect(arahAwal(100, 1, 100, 0)).toBeCloseTo(180, 6);
+    expect(arahAwal(101, 0, 100, 0)).toBeCloseTo(270, 6);
+  });
+
+  it("Surabaya ada di timur Jakarta, Natuna di utara", () => {
+    expect(arahKompas(arahAwal(...JAKARTA, ...SURABAYA), "id")).toBe("T");
+    expect(arahKompas(arahAwal(...JAKARTA, 108.2, 3.9), "en")).toBe("N");
+  });
+
+  it("dibulatkan ke delapan arah dan aman untuk sudut di luar 0..360", () => {
+    expect(arahKompas(22, "id")).toBe("U");
+    expect(arahKompas(23, "id")).toBe("TL");
+    expect(arahKompas(135, "id")).toBe("Tg");
+    expect(arahKompas(-45, "en")).toBe("NW");
+    expect(arahKompas(359, "en")).toBe("N");
+    expect(arahKompas(NaN, "en")).toBe("-");
   });
 });

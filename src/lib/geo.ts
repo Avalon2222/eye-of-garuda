@@ -122,3 +122,23 @@ export function formatJarak(km: number, lang: "id" | "en"): string {
   const angka = (n: number) => n.toLocaleString(lokal, { maximumFractionDigits: n < 10 ? 1 : 0 });
   return `${angka(km)} km · ${angka(km / 1.852)} nmi`;
 }
+
+/** Arah awal (initial bearing) great-circle dari titik 1 ke titik 2, 0..360 derajat searah jarum jam dari utara. */
+export function arahAwal(lon1: number, lat1: number, lon2: number, lat2: number): number {
+  const la1 = lat1 * RAD, la2 = lat2 * RAD, dLon = (lon2 - lon1) * RAD;
+  const y = Math.sin(dLon) * Math.cos(la2);
+  const x = Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dLon);
+  return ((Math.atan2(y, x) * DEG) % 360 + 360) % 360;
+}
+
+const MATA_ANGIN = {
+  id: ["U", "TL", "T", "Tg", "S", "BD", "B", "BL"],
+  en: ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+};
+
+/** Delapan arah mata angin dari derajat: 0 = U/N, 45 = TL/NE, 135 = Tg/SE, dst. */
+export function arahKompas(derajat: number, lang: "id" | "en"): string {
+  if (!Number.isFinite(derajat)) return "-";
+  const i = Math.round((((derajat % 360) + 360) % 360) / 45) % 8;
+  return MATA_ANGIN[lang][i];
+}
