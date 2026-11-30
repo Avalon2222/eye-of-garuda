@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { KUNCI_KAMUS, terjemah } from "@/lib/i18n";
+import { KUNCI_KAMUS, formatAngka, terjemah } from "@/lib/i18n";
 import { LAPISAN, LAPISAN_BAWAAN, lapisanDariId } from "@/lib/layers";
 import { FAQ, PINTASAN_TEKS, jawabFaq } from "@/lib/pengetahuan";
 import { TOUR } from "@/lib/tour";
@@ -85,5 +85,21 @@ describe("FAQ: kata kunci pendek", () => {
     expect(jawabFaq("satelit LEO apa saja yang tampil?", "id")?.lapisan).toBe("satelit");
     expect(jawabFaq("what is GEO orbit", "en")?.lapisan).toBe("satelit");
     expect(jawabFaq("pakai data ais dari mana?", "id")?.lapisan).toBe("kapal");
+  });
+});
+
+describe("formatAngka", () => {
+  it("pemisah ribuan dan desimal mengikuti bahasa", () => {
+    expect(formatAngka(35786, "id")).toBe("35.786");
+    expect(formatAngka(35786, "en")).toBe("35,786");
+    expect(formatAngka(7.6612, "id", 2)).toBe("7,66");
+    expect(formatAngka("98.7", "en", 1)).toBe("98.7");
+  });
+
+  it("nilai kosong atau bukan angka jadi string kosong", () => {
+    expect(formatAngka(null, "id")).toBe("");
+    expect(formatAngka("", "en")).toBe("");
+    expect(formatAngka("abc", "en")).toBe("");
+    expect(formatAngka(0, "id")).toBe("0");
   });
 });

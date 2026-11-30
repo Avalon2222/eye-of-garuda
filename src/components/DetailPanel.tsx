@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { X, ExternalLink, Crosshair, Copy, Check, MapPin } from "lucide-react";
 import { lapisanDariId, type LayerId } from "@/lib/layers";
-import { terjemah, type Lang, type KunciKamus } from "@/lib/i18n";
+import { formatAngka, terjemah, type Lang, type KunciKamus } from "@/lib/i18n";
 import { JAKARTA, arahAwal, arahKompas, formatJarak, formatKoordinat, jarakKm, koordinatDesimal, urlOpenStreetMap } from "@/lib/geo";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 import { formatEpochTle } from "@/lib/waktu";
@@ -85,7 +85,7 @@ function barisUntuk(p: Pilihan, lang: Lang): { judul: string; sub: string; baris
           [t("detail_category"), s(pr.kategori)],
           [t("detail_status"), s(pr.status)],
           [t("detail_rfs"), s(pr.rfs)],
-          [t("detail_length"), pr.panjang_km ? `${Number(pr.panjang_km).toLocaleString("en-US")} km` : ""],
+          [t("detail_length"), pr.panjang_km ? `${formatAngka(pr.panjang_km, lang)} km` : ""],
           [t("detail_owner"), s(pr.pemilik)],
           [t("detail_landings"), s(pr.n_landing)],
           [t("source"), "TeleGeography Submarine Cable Map"],
@@ -93,7 +93,7 @@ function barisUntuk(p: Pilihan, lang: Lang): { judul: string; sub: string; baris
         url,
       };
     case "pesawat": {
-      const alt = pr.alt != null ? `${Number(pr.alt).toLocaleString("en-US")} ft (${Math.round(Number(pr.alt) * 0.3048).toLocaleString("en-US")} m)` : "";
+      const alt = pr.alt != null ? `${formatAngka(pr.alt, lang)} ft (${formatAngka(Number(pr.alt) * 0.3048, lang)} m)` : "";
       const gs = pr.gs != null ? `${Math.round(Number(pr.gs))} kt (${Math.round(Number(pr.gs) * 1.852)} km/h)` : "";
       const umur = pr.dilihat ? Math.max(0, Math.round((Date.now() - Number(pr.dilihat)) / 1000)) : null;
       const kategori = NAMA_KATEGORI_PESAWAT[(s(pr.kategori) || "lain") as KategoriPesawat]?.[lang] ?? "";
@@ -158,8 +158,8 @@ function barisUntuk(p: Pilihan, lang: Lang): { judul: string; sub: string; baris
     case "satelit": {
       const kelas = s(pr.kelas_orbit);
       const kelasTeks = kelas === "LEO" ? t("orbit_leo") : kelas === "MEO" ? t("orbit_meo") : kelas === "GEO" ? t("orbit_geo") : kelas === "HEO" ? t("orbit_heo") : "";
-      const kec = pr.kecepatan != null ? `${Number(pr.kecepatan).toFixed(2)} km/s (${Math.round(Number(pr.kecepatan) * 3600).toLocaleString("en-US")} km/h)` : "";
-      const periode = pr.periode_menit != null ? `${Number(pr.periode_menit).toFixed(1)} ${t("unit_min")}` : "";
+      const kec = pr.kecepatan != null ? `${formatAngka(pr.kecepatan, lang, 2)} km/s (${formatAngka(Number(pr.kecepatan) * 3600, lang)} km/h)` : "";
+      const periode = pr.periode_menit != null ? `${formatAngka(pr.periode_menit, lang, 1)} ${t("unit_min")}` : "";
       return {
         judul: s(pr.nama),
         sub: `${kelas ? kelas + " · " : ""}${s(pr.kelompok)} · ${s(pr.negara)}`,
@@ -169,11 +169,11 @@ function barisUntuk(p: Pilihan, lang: Lang): { judul: string; sub: string; baris
           [t("detail_operator"), s(pr.operator)],
           [t("mission"), s(pr.misi)],
           [t("orbit_class"), kelasTeks],
-          [t("orbit_alt"), pr.alt != null ? `${Number(pr.alt).toLocaleString("en-US")} km` : ""],
+          [t("orbit_alt"), pr.alt != null ? `${formatAngka(pr.alt, lang)} km` : ""],
           [t("speed"), kec],
           [t("orbit_period"), periode],
           [t("inclination"), pr.inklinasi != null ? `${s(pr.inklinasi)}°` : ""],
-          [t("apogee_perigee"), pr.apogee != null ? `${Number(pr.apogee).toLocaleString("en-US")} / ${Number(pr.perigee).toLocaleString("en-US")} km` : ""],
+          [t("apogee_perigee"), pr.apogee != null ? `${formatAngka(pr.apogee, lang)} / ${formatAngka(pr.perigee, lang)} km` : ""],
           [t("eccentricity"), s(pr.eksentrisitas)],
           [t("launched"), s(pr.diluncurkan)],
           [t("tle_epoch"), pr.epoch ? formatEpochTle(s(pr.epoch), lang) : ""],

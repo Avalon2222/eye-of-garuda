@@ -342,6 +342,17 @@ export function terjemah(lang: Lang, kunci: KunciKamus, ganti?: Record<string, s
   return teks;
 }
 
+/**
+ * Angka dengan pemisah ribuan sesuai bahasa aktif: "12.345" (ID) atau "12,345" (EN). Nilai kosong atau
+ * bukan angka jadi string kosong, supaya baris detailnya ikut disembunyikan.
+ */
+export function formatAngka(n: unknown, lang: Lang, desimal = 0): string {
+  if (n == null || n === "") return "";
+  const x = Number(n);
+  if (!Number.isFinite(x)) return "";
+  return x.toLocaleString(lang === "id" ? "id-ID" : "en-US", { minimumFractionDigits: desimal, maximumFractionDigits: desimal });
+}
+
 export function bacaLangTersimpan(): Lang {
   if (typeof window === "undefined") return "id";
   try {
