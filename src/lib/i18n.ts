@@ -341,6 +341,7 @@ const KAMUS = {
   data_col_equipment: { id: "Alutsista", en: "Equipment" },
   data_col_qty: { id: "Jumlah", en: "Qty" },
   data_col_status: { id: "Status", en: "Status" },
+  data_download_csv: { id: "Unduh CSV", en: "Download CSV" },
   data_sources: { id: "Sumber: Kemenkeu/Nota Keuangan, SIPRI, IISS, Wikipedia. Lihat data/SUMBER_DATA.md.", en: "Sources: MoF budget notes, SIPRI, IISS, Wikipedia. See data/SUMBER_DATA.md." },
   // tentang
   about_text: {
