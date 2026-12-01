@@ -93,3 +93,38 @@ export function nilaiKawasan(d: BarisKawasan, kunci: KunciKawasan): number {
 export function urutKawasan<T extends BarisKawasan>(data: T[], kunci: KunciKawasan): T[] {
   return [...data].sort((a, b) => nilaiKawasan(b, kunci) - nilaiKawasan(a, kunci) || a.negara.localeCompare(b.negara));
 }
+
+export interface BarisAlutsista {
+  matra: string;
+  nama: string;
+  jumlah: number | null;
+  status: string;
+}
+
+export interface RingkasMatra {
+  matra: string;
+  jenis: number;
+  aktif: number;
+  pengadaan: number;
+}
+
+/**
+ * Per matra: jumlah jenis alutsista, unit aktif, dan unit yang masih dipesan/dibangun.
+ * Status yang diawali "aktif" dihitung aktif; selain itu masuk pengadaan. Jumlah kosong dihitung 0.
+ * Urutan AD, AL, AU lalu matra lain menurut abjad.
+ */
+export function ringkasMatra(data: BarisAlutsista[]): RingkasMatra[] {
+  const peta = new Map<string, RingkasMatra>();
+  for (const a of data) {
+    const m = (a.matra || "").trim() || "?";
+    const r = peta.get(m) ?? { matra: m, jenis: 0, aktif: 0, pengadaan: 0 };
+    const n = a.jumlah != null && Number.isFinite(a.jumlah) ? a.jumlah : 0;
+    r.jenis += 1;
+    if ((a.status || "").trim().toLowerCase().startsWith("aktif")) r.aktif += n;
+    else r.pengadaan += n;
+    peta.set(m, r);
+  }
+  const urutan = ["AD", "AL", "AU"];
+  const posisi = (m: string) => (urutan.includes(m) ? urutan.indexOf(m) : urutan.length);
+  return [...peta.values()].sort((a, b) => posisi(a.matra) - posisi(b.matra) || a.matra.localeCompare(b.matra));
+}
