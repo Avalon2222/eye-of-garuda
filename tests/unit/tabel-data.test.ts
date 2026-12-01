@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { belanjaPerPersonel, cagrAnggaran, lonjakanTerbesar, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan } from "@/lib/tabelData";
+import { belanjaPerPersonel, cagrAnggaran, keCsv, lonjakanTerbesar, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan } from "@/lib/tabelData";
 
 describe("perubahan anggaran per tahun", () => {
   it("dibandingkan dengan tahun tepat sebelumnya, tahun bolong tidak", () => {
@@ -125,5 +125,24 @@ describe("saring alutsista per matra", () => {
     expect(saringAlutsista(data, null)).toHaveLength(3);
     expect(saringAlutsista(data, "AL").map((a) => a.nama)).toEqual(["Scorpene"]);
     expect(saringAlutsista(data, "ud")).toEqual([]);
+  });
+});
+
+describe("ekspor CSV", () => {
+  it("kolom sesuai urutan, sel berkoma/berkutip dibungkus, nilai kosong jadi sel kosong", () => {
+    const csv = keCsv(
+      [
+        { matra: "AU", nama: 'Su-27/30 "Flanker"', jumlah: null, status: "dipesan 2022, kirim 2026" },
+        { matra: "AD", nama: "Leopard 2", jumlah: 103, status: "aktif" },
+      ],
+      ["nama", "jumlah", "status"],
+    );
+    expect(csv.startsWith("\ufeff")).toBe(true);
+    expect(csv.slice(1).split("\n")).toEqual([
+      "nama,jumlah,status",
+      '"Su-27/30 ""Flanker""",,"dipesan 2022, kirim 2026"',
+      "Leopard 2,103,aktif",
+      "",
+    ]);
   });
 });

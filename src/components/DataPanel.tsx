@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { Download, X } from "lucide-react";
+import { unduhTeks } from "@/lib/ekspor";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
-import { belanjaPerPersonel, cagrAnggaran, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
+import { belanjaPerPersonel, cagrAnggaran, keCsv, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 
 interface Tabel {
@@ -184,6 +185,22 @@ export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () =
                   ))}
                 </tbody>
               </table>
+              <div className="mt-3 flex flex-wrap gap-2 text-[10px]">
+                <button
+                  type="button"
+                  className="flex items-center gap-1 border border-white/10 px-2 py-1 text-muted hover:text-text"
+                  onClick={() => unduhTeks(keCsv(t.anggaran_indonesia, ["tahun", "rp_triliun", "persen_pdb", "keyakinan", "catatan", "sumber"]), "anggaran_pertahanan_indonesia.csv", "text/csv")}
+                >
+                  <Download size={12} /> {terjemah(lang, "data_download_csv")}: {terjemah(lang, "data_budget_title")}
+                </button>
+                <button
+                  type="button"
+                  className="flex items-center gap-1 border border-white/10 px-2 py-1 text-muted hover:text-text"
+                  onClick={() => unduhTeks(keCsv(saringAlutsista(t.alutsista, matra), ["matra", "nama", "jumlah", "status", "sumber"]), "alutsista.csv", "text/csv")}
+                >
+                  <Download size={12} /> {terjemah(lang, "data_download_csv")}: {terjemah(lang, "data_equipment_title")}
+                </button>
+              </div>
               <p className="mt-3 text-[9.5px] text-dim">{terjemah(lang, "data_sources")}</p>
             </>
           )}

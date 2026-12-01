@@ -135,3 +135,18 @@ export function saringAlutsista<T extends BarisAlutsista>(data: T[], matra: stri
   const m = matra.trim().toUpperCase();
   return data.filter((a) => (a.matra || "").trim().toUpperCase() === m);
 }
+
+/**
+ * Baris objek jadi teks CSV dengan kolom sesuai urutan `kolom`. Sel yang memuat koma, kutip, atau baris baru
+ * dibungkus kutip ganda; nilai kosong (null/undefined/NaN) jadi sel kosong. Diawali BOM supaya Excel
+ * membaca huruf non-ASCII dengan benar.
+ */
+export function keCsv<T extends object>(baris: T[], kolom: (keyof T & string)[]): string {
+  const sel = (v: unknown): string => {
+    if (v == null || (typeof v === "number" && !Number.isFinite(v))) return "";
+    const s = String(v);
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const isi = baris.map((b) => kolom.map((k) => sel(b[k])).join(","));
+  return "﻿" + [kolom.join(","), ...isi].join("\n") + "\n";
+}
