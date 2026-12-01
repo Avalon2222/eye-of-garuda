@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cagrAnggaran, lonjakanTerbesar, perubahanTahunan, peringkatKawasan } from "@/lib/tabelData";
+import { cagrAnggaran, lonjakanTerbesar, perubahanTahunan, peringkatKawasan, urutKawasan } from "@/lib/tabelData";
 
 describe("perubahan anggaran per tahun", () => {
   it("dibandingkan dengan tahun tepat sebelumnya, tahun bolong tidak", () => {
@@ -63,5 +63,20 @@ describe("peringkat kawasan", () => {
 
   it("negara yang tidak ada menghasilkan null", () => {
     expect(peringkatKawasan(kawasan, "Brunei")).toBeNull();
+  });
+});
+
+describe("urutan kawasan", () => {
+  const kawasan = [
+    { negara: "Indonesia", usd_miliar: 10.6, persen_pdb: 0.8 },
+    { negara: "Singapura", usd_miliar: 14.9, persen_pdb: 2.8 },
+    { negara: "Malaysia", usd_miliar: 4.2, persen_pdb: 0.8 },
+    { negara: "Brunei", usd_miliar: Number.NaN, persen_pdb: 2.9 },
+  ];
+
+  it("menurut nilai USD atau % PDB, seri diurut nama, nilai kosong di belakang", () => {
+    expect(urutKawasan(kawasan, "usd").map((d) => d.negara)).toEqual(["Singapura", "Indonesia", "Malaysia", "Brunei"]);
+    expect(urutKawasan(kawasan, "pdb").map((d) => d.negara)).toEqual(["Brunei", "Singapura", "Indonesia", "Malaysia"]);
+    expect(kawasan[0].negara).toBe("Indonesia");      // data asli tidak diubah
   });
 });
