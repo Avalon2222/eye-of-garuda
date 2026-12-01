@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import { terjemah, type Lang } from "@/lib/i18n";
+import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
+import { lonjakanTerbesar, perubahanTahunan } from "@/lib/tabelData";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 
 interface Tabel {
@@ -11,8 +12,13 @@ interface Tabel {
   alutsista: { matra: string; nama: string; jumlah: number; status: string; sumber: string }[];
 }
 
+function persenBertanda(n: number, lang: Lang): string {
+  return `${n > 0 ? "+" : ""}${formatAngka(n, lang, 1)}%`;
+}
+
 function BarVertikal({ data, lang }: { data: Tabel["anggaran_indonesia"]; lang: Lang }) {
   const maks = Math.max(...data.map((d) => d.rp_triliun));
+  const yoy = new Map(perubahanTahunan(data).map((p) => [p.tahun, p.persen]));
   const W = 560, H = 170, pad = 28;
   const lebar = (W - pad * 2) / data.length;
   return (
@@ -22,6 +28,13 @@ function BarVertikal({ data, lang }: { data: Tabel["anggaran_indonesia"]; lang: 
         const x = pad + i * lebar + 4;
         return (
           <g key={d.tahun}>
+            <title>
+              {(() => {
+                const p = yoy.get(d.tahun);
+                const nilai = `${d.tahun}: Rp ${formatAngka(d.rp_triliun, lang, 1)} T`;
+                return p == null ? nilai : `${nilai} · ${terjemah(lang, "data_budget_yoy", { pct: persenBertanda(p, lang), tahun: d.tahun - 1 })}`;
+              })()}
+            </title>
             <rect x={x} y={H - 24 - h} width={lebar - 8} height={h} fill={d.keyakinan === "rendah" ? "rgba(251,191,36,0.55)" : "rgba(255,90,60,0.75)"} />
             <text x={x + (lebar - 8) / 2} y={H - 28 - h} textAnchor="middle" fontSize="9" fill="#e5e7eb">
               {d.rp_triliun.toFixed(0)}
@@ -37,6 +50,16 @@ function BarVertikal({ data, lang }: { data: Tabel["anggaran_indonesia"]; lang: 
       </text>
     </svg>
   );
+}
+
+function RingkasLonjakan({ data, lang }: { data: Tabel["anggaran_indonesia"]; lang: Lang }) {
+  const { naik, turun } = lonjakanTerbesar(data);
+  if (!naik && !turun) return null;
+  const bagian = [
+    naik && naik.persen != null ? terjemah(lang, "data_budget_jump", { tahun: naik.tahun, pct: persenBertanda(naik.persen, lang) }) : "",
+    turun && turun.persen != null ? terjemah(lang, "data_budget_drop", { tahun: turun.tahun, pct: persenBertanda(turun.persen, lang) }) : "",
+  ].filter(Boolean);
+  return <div className="text-[10px] text-muted">{bagian.join(" · ")}</div>;
 }
 
 function BarHorizontal({ data, lang }: { data: Tabel["anggaran_kawasan"]; lang: Lang }) {
@@ -85,6 +108,7 @@ export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () =
             <>
               <div className="label-kecil mb-1">{terjemah(lang, "data_budget_title")}</div>
               <BarVertikal data={t.anggaran_indonesia} lang={lang} />
+              <RingkasLonjakan data={t.anggaran_indonesia} lang={lang} />
               <div className="label-kecil mb-2 mt-4">{terjemah(lang, "data_region_title")}</div>
               <BarHorizontal data={t.anggaran_kawasan} lang={lang} />
               <div className="label-kecil mb-2 mt-4">{terjemah(lang, "data_equipment_title")}</div>
