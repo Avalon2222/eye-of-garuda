@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cagrAnggaran, lonjakanTerbesar, perubahanTahunan } from "@/lib/tabelData";
+import { cagrAnggaran, lonjakanTerbesar, perubahanTahunan, peringkatKawasan } from "@/lib/tabelData";
 
 describe("perubahan anggaran per tahun", () => {
   it("dibandingkan dengan tahun tepat sebelumnya, tahun bolong tidak", () => {
@@ -45,5 +45,23 @@ describe("CAGR anggaran", () => {
 
   it("kurang dari dua tahun yang sah menghasilkan null", () => {
     expect(cagrAnggaran([{ tahun: 2020, rp_triliun: 100 }, { tahun: 2021, rp_triliun: 0 }])).toBeNull();
+  });
+});
+
+describe("peringkat kawasan", () => {
+  const kawasan = [
+    { negara: "Singapura", usd_miliar: 14.9, persen_pdb: 2.8 },
+    { negara: "Indonesia", usd_miliar: 10.6, persen_pdb: 0.8 },
+    { negara: "Thailand", usd_miliar: 5.9, persen_pdb: 1.1 },
+    { negara: "Malaysia", usd_miliar: 4.2, persen_pdb: 0.8 },
+  ];
+
+  it("nominal tinggi tapi % PDB rendah, nilai seri berbagi peringkat", () => {
+    expect(peringkatKawasan(kawasan, "Indonesia")).toEqual({ usd: 2, pdb: 3, dari: 4 });
+    expect(peringkatKawasan(kawasan, "Malaysia")?.pdb).toBe(3);
+  });
+
+  it("negara yang tidak ada menghasilkan null", () => {
+    expect(peringkatKawasan(kawasan, "Brunei")).toBeNull();
   });
 });
