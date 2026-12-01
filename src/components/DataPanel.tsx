@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
-import { lonjakanTerbesar, perubahanTahunan } from "@/lib/tabelData";
+import { cagrAnggaran, lonjakanTerbesar, perubahanTahunan } from "@/lib/tabelData";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 
 interface Tabel {
@@ -54,12 +54,17 @@ function BarVertikal({ data, lang }: { data: Tabel["anggaran_indonesia"]; lang: 
 
 function RingkasLonjakan({ data, lang }: { data: Tabel["anggaran_indonesia"]; lang: Lang }) {
   const { naik, turun } = lonjakanTerbesar(data);
-  if (!naik && !turun) return null;
   const bagian = [
     naik && naik.persen != null ? terjemah(lang, "data_budget_jump", { tahun: naik.tahun, pct: persenBertanda(naik.persen, lang) }) : "",
     turun && turun.persen != null ? terjemah(lang, "data_budget_drop", { tahun: turun.tahun, pct: persenBertanda(turun.persen, lang) }) : "",
   ].filter(Boolean);
-  return <div className="text-[10px] text-muted">{bagian.join(" · ")}</div>;
+  const cagr = cagrAnggaran(data);
+  return (
+    <div className="space-y-0.5 text-[10px] text-muted">
+      {bagian.length > 0 && <div>{bagian.join(" · ")}</div>}
+      {cagr && <div>{terjemah(lang, "data_budget_cagr", { pct: `${formatAngka(cagr.persen, lang, 1)}%`, dari: cagr.dari, sampai: cagr.sampai })}</div>}
+    </div>
+  );
 }
 
 function BarHorizontal({ data, lang }: { data: Tabel["anggaran_kawasan"]; lang: Lang }) {
