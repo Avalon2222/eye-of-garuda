@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
-import { cagrAnggaran, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
+import { belanjaPerPersonel, cagrAnggaran, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 
 interface Tabel {
@@ -76,7 +76,7 @@ function BarHorizontal({ data, lang }: { data: Tabel["anggaran_kawasan"]; lang: 
     <div className="space-y-1">
       <div className="mb-1 flex items-center gap-1 text-[10px] text-dim" role="group" aria-label={terjemah(lang, "data_sort_by")}>
         <span className="mr-1">{terjemah(lang, "data_sort_by")}</span>
-        {(["usd", "pdb"] as const).map((k) => (
+        {(["usd", "pdb", "personel"] as const).map((k) => (
           <button
             key={k}
             type="button"
@@ -84,7 +84,7 @@ function BarHorizontal({ data, lang }: { data: Tabel["anggaran_kawasan"]; lang: 
             onClick={() => setKunci(k)}
             className={`border px-1.5 py-0.5 ${kunci === k ? "border-accent/60 text-text" : "border-white/10 text-muted hover:text-text"}`}
           >
-            {terjemah(lang, k === "usd" ? "data_sort_usd" : "data_sort_gdp")}
+            {terjemah(lang, k === "usd" ? "data_sort_usd" : k === "pdb" ? "data_sort_gdp" : "data_sort_personnel")}
           </button>
         ))}
       </div>
@@ -94,10 +94,19 @@ function BarHorizontal({ data, lang }: { data: Tabel["anggaran_kawasan"]; lang: 
           <div className="h-3 bg-white/5">
             <div className="h-full" style={{ width: `${(nilaiKawasan(d, kunci) / maks) * 100}%`, background: d.negara === "Indonesia" ? "#ff5a3c" : "#3b82f6", opacity: d.keyakinan === "rendah" ? 0.5 : 0.85 }} />
           </div>
-          <span className="whitespace-nowrap text-right tabular-nums text-text">
-            ${d.usd_miliar}
-            <span className="text-dim">B</span> <span className="inline-block w-[34px] text-dim">{d.persen_pdb}%</span>
-          </span>
+          {kunci === "personel" ? (
+            <span className="whitespace-nowrap text-right tabular-nums text-text">
+              {(() => {
+                const v = belanjaPerPersonel(d);
+                return v == null ? "–" : terjemah(lang, "data_per_personnel", { n: formatAngka(v, lang) });
+              })()}
+            </span>
+          ) : (
+            <span className="whitespace-nowrap text-right tabular-nums text-text">
+              ${d.usd_miliar}
+              <span className="text-dim">B</span> <span className="inline-block w-[34px] text-dim">{d.persen_pdb}%</span>
+            </span>
+          )}
         </div>
       ))}
       {peringkat && <div className="pt-1 text-[10px] text-muted">{terjemah(lang, "data_region_rank", peringkat)}</div>}
