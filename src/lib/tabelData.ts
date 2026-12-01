@@ -32,3 +32,19 @@ export function lonjakanTerbesar(data: BarisAnggaran[]): { naik: PerubahanTahun 
   const turun = ada.filter((p) => p.persen < 0).sort((a, b) => a.persen - b.persen || a.tahun - b.tahun)[0] ?? null;
   return { naik, turun };
 }
+
+/**
+ * Pertumbuhan majemuk per tahun (CAGR, persen) dari tahun pertama ke tahun terakhir yang datanya cukup yakin.
+ * Tahun berkeyakinan "rendah" (usulan yang belum disahkan) tidak dipakai sebagai titik akhir.
+ */
+export function cagrAnggaran(data: BarisAnggaran[]): { dari: number; sampai: number; persen: number } | null {
+  const sah = data
+    .filter((d) => d.keyakinan !== "rendah" && Number.isFinite(d.tahun) && d.rp_triliun > 0)
+    .sort((a, b) => a.tahun - b.tahun);
+  if (sah.length < 2) return null;
+  const awal = sah[0];
+  const akhir = sah[sah.length - 1];
+  const tahun = akhir.tahun - awal.tahun;
+  if (tahun <= 0) return null;
+  return { dari: awal.tahun, sampai: akhir.tahun, persen: ((akhir.rp_triliun / awal.rp_triliun) ** (1 / tahun) - 1) * 100 };
+}
