@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cagrAnggaran, lonjakanTerbesar, perubahanTahunan, peringkatKawasan, urutKawasan } from "@/lib/tabelData";
+import { belanjaPerPersonel, cagrAnggaran, lonjakanTerbesar, perubahanTahunan, peringkatKawasan, urutKawasan } from "@/lib/tabelData";
 
 describe("perubahan anggaran per tahun", () => {
   it("dibandingkan dengan tahun tepat sebelumnya, tahun bolong tidak", () => {
@@ -78,5 +78,22 @@ describe("urutan kawasan", () => {
     expect(urutKawasan(kawasan, "usd").map((d) => d.negara)).toEqual(["Singapura", "Indonesia", "Malaysia", "Brunei"]);
     expect(urutKawasan(kawasan, "pdb").map((d) => d.negara)).toEqual(["Brunei", "Singapura", "Indonesia", "Malaysia"]);
     expect(kawasan[0].negara).toBe("Indonesia");      // data asli tidak diubah
+  });
+});
+
+describe("belanja per personel", () => {
+  it("USD miliar per ribu personel jadi ribu USD per orang", () => {
+    expect(belanjaPerPersonel({ negara: "Singapura", usd_miliar: 14.9, persen_pdb: 2.8, personel_ribu: 51 })).toBeCloseTo(292.16, 1);
+    expect(belanjaPerPersonel({ negara: "X", usd_miliar: 1, persen_pdb: 1, personel_ribu: 0 })).toBeNull();
+    expect(belanjaPerPersonel({ negara: "Y", usd_miliar: 1, persen_pdb: 1 })).toBeNull();
+  });
+
+  it("bisa dipakai untuk mengurutkan kawasan", () => {
+    const kawasan = [
+      { negara: "Indonesia", usd_miliar: 10.6, persen_pdb: 0.8, personel_ribu: 400 },
+      { negara: "Singapura", usd_miliar: 14.9, persen_pdb: 2.8, personel_ribu: 51 },
+      { negara: "Tanpa data", usd_miliar: 3, persen_pdb: 1 },
+    ];
+    expect(urutKawasan(kawasan, "personel").map((d) => d.negara)).toEqual(["Singapura", "Indonesia", "Tanpa data"]);
   });
 });

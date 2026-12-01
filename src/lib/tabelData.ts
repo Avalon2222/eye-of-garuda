@@ -71,12 +71,22 @@ export function peringkatKawasan(data: BarisKawasan[], negara: string): { usd: n
   };
 }
 
-export type KunciKawasan = "usd" | "pdb";
+export type KunciKawasan = "usd" | "pdb" | "personel";
+
+/**
+ * Belanja per personel aktif dalam ribu USD per orang (USD miliar / ribu personel x 1.000).
+ * Null kalau jumlah personelnya kosong atau nol.
+ */
+export function belanjaPerPersonel(d: BarisKawasan): number | null {
+  const p = d.personel_ribu;
+  if (p == null || !Number.isFinite(p) || p <= 0 || !Number.isFinite(d.usd_miliar)) return null;
+  return (d.usd_miliar / p) * 1000;
+}
 
 /** Nilai yang dipakai untuk mengurutkan dan menggambar batang kawasan. */
 export function nilaiKawasan(d: BarisKawasan, kunci: KunciKawasan): number {
-  const v = kunci === "usd" ? d.usd_miliar : d.persen_pdb;
-  return Number.isFinite(v) ? v : 0;
+  const v = kunci === "usd" ? d.usd_miliar : kunci === "pdb" ? d.persen_pdb : belanjaPerPersonel(d);
+  return v != null && Number.isFinite(v) ? v : 0;
 }
 
 /** Negara diurutkan dari nilai terbesar menurut `kunci`; seri menurut nama supaya urutannya stabil. */

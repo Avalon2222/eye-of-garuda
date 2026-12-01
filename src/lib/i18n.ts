@@ -332,6 +332,8 @@ const KAMUS = {
   data_sort_by: { id: "Urutkan menurut", en: "Sort by" },
   data_sort_usd: { id: "Nilai (USD)", en: "Amount (USD)" },
   data_sort_gdp: { id: "% PDB", en: "% of GDP" },
+  data_sort_personnel: { id: "Per personel", en: "Per soldier" },
+  data_per_personnel: { id: "${n} rb/personel", en: "${n}k/soldier" },
   data_equipment_title: konsol("Major equipment (estimates)"),
   data_col_branch: { id: "Matra", en: "Branch" },
   data_col_equipment: { id: "Alutsista", en: "Equipment" },
