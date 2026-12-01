@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
-import { cagrAnggaran, lonjakanTerbesar, perubahanTahunan } from "@/lib/tabelData";
+import { cagrAnggaran, lonjakanTerbesar, perubahanTahunan, peringkatKawasan } from "@/lib/tabelData";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 
 interface Tabel {
@@ -70,6 +70,7 @@ function RingkasLonjakan({ data, lang }: { data: Tabel["anggaran_indonesia"]; la
 function BarHorizontal({ data, lang }: { data: Tabel["anggaran_kawasan"]; lang: Lang }) {
   const urut = [...data].sort((a, b) => b.usd_miliar - a.usd_miliar);
   const maks = urut[0]?.usd_miliar ?? 1;
+  const peringkat = peringkatKawasan(data, "Indonesia");
   return (
     <div className="space-y-1">
       {urut.map((d) => (
@@ -84,6 +85,7 @@ function BarHorizontal({ data, lang }: { data: Tabel["anggaran_kawasan"]; lang: 
           </span>
         </div>
       ))}
+      {peringkat && <div className="pt-1 text-[10px] text-muted">{terjemah(lang, "data_region_rank", peringkat)}</div>}
       <div className="pt-1 text-[9.5px] text-dim">{terjemah(lang, "data_region_note")}</div>
     </div>
   );

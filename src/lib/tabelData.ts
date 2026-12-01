@@ -48,3 +48,25 @@ export function cagrAnggaran(data: BarisAnggaran[]): { dari: number; sampai: num
   if (tahun <= 0) return null;
   return { dari: awal.tahun, sampai: akhir.tahun, persen: ((akhir.rp_triliun / awal.rp_triliun) ** (1 / tahun) - 1) * 100 };
 }
+
+export interface BarisKawasan {
+  negara: string;
+  usd_miliar: number;
+  persen_pdb: number;
+  personel_ribu?: number;
+}
+
+/**
+ * Peringkat satu negara di kawasan menurut belanja (USD) dan % PDB, 1 = tertinggi. Nilai yang sama berbagi
+ * peringkat (1, 2, 2, 4). Null kalau negaranya tidak ada atau nilainya kosong.
+ */
+export function peringkatKawasan(data: BarisKawasan[], negara: string): { usd: number; pdb: number; dari: number } | null {
+  const target = data.find((d) => d.negara === negara);
+  if (!target || !Number.isFinite(target.usd_miliar) || !Number.isFinite(target.persen_pdb)) return null;
+  const sah = data.filter((d) => Number.isFinite(d.usd_miliar) && Number.isFinite(d.persen_pdb));
+  return {
+    usd: 1 + sah.filter((d) => d.usd_miliar > target.usd_miliar).length,
+    pdb: 1 + sah.filter((d) => d.persen_pdb > target.persen_pdb).length,
+    dari: sah.length,
+  };
+}

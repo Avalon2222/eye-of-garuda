@@ -328,6 +328,7 @@ const KAMUS = {
   data_budget_cagr: { id: "Rata-rata tumbuh {pct} per tahun ({dari}–{sampai}, tanpa usulan RAPBN)", en: "Average growth {pct} a year ({dari}–{sampai}, excluding the draft budget)" },
   data_region_title: konsol("Regional comparison"),
   data_region_note: { id: "Belanja militer 2024, USD miliar · % PDB. SIPRI Milex 2024, dibulatkan.", en: "Military spending 2024, USD billion · % GDP. SIPRI Milex 2024, rounded." },
+  data_region_rank: { id: "Indonesia: peringkat {usd} dari {dari} menurut nilai, peringkat {pdb} menurut % PDB.", en: "Indonesia: #{usd} of {dari} by amount, #{pdb} by % of GDP." },
   data_equipment_title: konsol("Major equipment (estimates)"),
   data_col_branch: { id: "Matra", en: "Branch" },
   data_col_equipment: { id: "Alutsista", en: "Equipment" },
