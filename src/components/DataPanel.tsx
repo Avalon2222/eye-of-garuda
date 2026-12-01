@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
-import { belanjaPerPersonel, cagrAnggaran, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
+import { belanjaPerPersonel, cagrAnggaran, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, ringkasMatra, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 
 interface Tabel {
@@ -143,6 +143,14 @@ export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () =
               <div className="label-kecil mb-2 mt-4">{terjemah(lang, "data_region_title")}</div>
               <BarHorizontal data={t.anggaran_kawasan} lang={lang} />
               <div className="label-kecil mb-2 mt-4">{terjemah(lang, "data_equipment_title")}</div>
+              <div className="mb-2 grid gap-1 sm:grid-cols-3">
+                {ringkasMatra(t.alutsista).map((r) => (
+                  <div key={r.matra} className="border border-white/10 px-2 py-1 text-[10px] text-muted">
+                    <span className="mr-1 text-text">{r.matra}</span>
+                    {terjemah(lang, "data_branch_summary", { jenis: r.jenis, aktif: formatAngka(r.aktif, lang), pengadaan: formatAngka(r.pengadaan, lang) })}
+                  </div>
+                ))}
+              </div>
               <table className="w-full text-[11px]">
                 <thead className="text-dim">
                   <tr>

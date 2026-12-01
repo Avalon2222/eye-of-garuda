@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { belanjaPerPersonel, cagrAnggaran, lonjakanTerbesar, perubahanTahunan, peringkatKawasan, urutKawasan } from "@/lib/tabelData";
+import { belanjaPerPersonel, cagrAnggaran, lonjakanTerbesar, perubahanTahunan, peringkatKawasan, ringkasMatra, urutKawasan } from "@/lib/tabelData";
 
 describe("perubahan anggaran per tahun", () => {
   it("dibandingkan dengan tahun tepat sebelumnya, tahun bolong tidak", () => {
@@ -95,5 +95,21 @@ describe("belanja per personel", () => {
       { negara: "Tanpa data", usd_miliar: 3, persen_pdb: 1 },
     ];
     expect(urutKawasan(kawasan, "personel").map((d) => d.negara)).toEqual(["Singapura", "Indonesia", "Tanpa data"]);
+  });
+});
+
+describe("ringkasan alutsista per matra", () => {
+  it("aktif vs pengadaan, jumlah kosong dihitung 0, urutan AD-AL-AU", () => {
+    const r = ringkasMatra([
+      { matra: "AU", nama: "Rafale", jumlah: 42, status: "dipesan 2022; pengiriman mulai 2026" },
+      { matra: "AU", nama: "F-16", jumlah: 33, status: "aktif" },
+      { matra: "AU", nama: "Su-27/30", jumlah: null, status: "aktif" },
+      { matra: "AL", nama: "Scorpene", jumlah: 2, status: "dibangun" },
+      { matra: "AD", nama: "Leopard 2", jumlah: 103, status: " Aktif" },
+    ]);
+    expect(r.map((x) => x.matra)).toEqual(["AD", "AL", "AU"]);
+    expect(r[2]).toEqual({ matra: "AU", jenis: 3, aktif: 33, pengadaan: 42 });
+    expect(r[0].aktif).toBe(103);
+    expect(r[1]).toEqual({ matra: "AL", jenis: 1, aktif: 0, pengadaan: 2 });
   });
 });
