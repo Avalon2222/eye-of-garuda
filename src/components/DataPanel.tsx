@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
-import { belanjaPerPersonel, cagrAnggaran, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, ringkasMatra, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
+import { belanjaPerPersonel, cagrAnggaran, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 
 interface Tabel {
@@ -117,6 +117,7 @@ function BarHorizontal({ data, lang }: { data: Tabel["anggaran_kawasan"]; lang: 
 
 export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () => void }) {
   const [t, setT] = useState<Tabel | null>(null);
+  const [matra, setMatra] = useState<string | null>(null);
   const panel = useFokusPanel<HTMLDivElement>({ jebak: true });
   useEffect(() => {
     fetch("/data/tabel.json")
@@ -145,10 +146,17 @@ export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () =
               <div className="label-kecil mb-2 mt-4">{terjemah(lang, "data_equipment_title")}</div>
               <div className="mb-2 grid gap-1 sm:grid-cols-3">
                 {ringkasMatra(t.alutsista).map((r) => (
-                  <div key={r.matra} className="border border-white/10 px-2 py-1 text-[10px] text-muted">
+                  <button
+                    key={r.matra}
+                    type="button"
+                    aria-pressed={matra === r.matra}
+                    title={terjemah(lang, "data_branch_filter")}
+                    onClick={() => setMatra((m) => (m === r.matra ? null : r.matra))}
+                    className={`border px-2 py-1 text-left text-[10px] text-muted ${matra === r.matra ? "border-accent/60" : "border-white/10 hover:border-white/25"}`}
+                  >
                     <span className="mr-1 text-text">{r.matra}</span>
                     {terjemah(lang, "data_branch_summary", { jenis: r.jenis, aktif: formatAngka(r.aktif, lang), pengadaan: formatAngka(r.pengadaan, lang) })}
-                  </div>
+                  </button>
                 ))}
               </div>
               <table className="w-full text-[11px]">
@@ -161,7 +169,7 @@ export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () =
                   </tr>
                 </thead>
                 <tbody>
-                  {t.alutsista.map((a) => (
+                  {saringAlutsista(t.alutsista, matra).map((a) => (
                     <tr key={a.nama} className="border-t border-white/5">
                       <td className="hidden py-1 pr-3 align-top text-muted sm:table-cell">{a.matra}</td>
                       <td className="py-1 pr-3 align-top text-text">

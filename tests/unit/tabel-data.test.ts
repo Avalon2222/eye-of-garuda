@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { belanjaPerPersonel, cagrAnggaran, lonjakanTerbesar, perubahanTahunan, peringkatKawasan, ringkasMatra, urutKawasan } from "@/lib/tabelData";
+import { belanjaPerPersonel, cagrAnggaran, lonjakanTerbesar, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan } from "@/lib/tabelData";
 
 describe("perubahan anggaran per tahun", () => {
   it("dibandingkan dengan tahun tepat sebelumnya, tahun bolong tidak", () => {
@@ -111,5 +111,19 @@ describe("ringkasan alutsista per matra", () => {
     expect(r[2]).toEqual({ matra: "AU", jenis: 3, aktif: 33, pengadaan: 42 });
     expect(r[0].aktif).toBe(103);
     expect(r[1]).toEqual({ matra: "AL", jenis: 1, aktif: 0, pengadaan: 2 });
+  });
+});
+
+describe("saring alutsista per matra", () => {
+  const data = [
+    { matra: "AD", nama: "Leopard 2", jumlah: 103, status: "aktif" },
+    { matra: "al ", nama: "Scorpene", jumlah: 2, status: "dibangun" },
+    { matra: "AU", nama: "Rafale", jumlah: 42, status: "dipesan" },
+  ];
+
+  it("null berarti semua, matra lain disaring tanpa peduli huruf dan spasi", () => {
+    expect(saringAlutsista(data, null)).toHaveLength(3);
+    expect(saringAlutsista(data, "AL").map((a) => a.nama)).toEqual(["Scorpene"]);
+    expect(saringAlutsista(data, "ud")).toEqual([]);
   });
 });
