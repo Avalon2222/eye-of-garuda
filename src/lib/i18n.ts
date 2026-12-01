@@ -336,6 +336,7 @@ const KAMUS = {
   data_per_personnel: { id: "${n} rb/personel", en: "${n}k/soldier" },
   data_equipment_title: konsol("Major equipment (estimates)"),
   data_branch_summary: { id: "{jenis} jenis · {aktif} unit aktif · {pengadaan} dipesan/dibangun", en: "{jenis} types · {aktif} active units · {pengadaan} on order/in build" },
+  data_branch_filter: { id: "Klik matra untuk menyaring tabel, klik lagi untuk semua", en: "Click a branch to filter the table, click again for all" },
   data_col_branch: { id: "Matra", en: "Branch" },
   data_col_equipment: { id: "Alutsista", en: "Equipment" },
   data_col_qty: { id: "Jumlah", en: "Qty" },

@@ -128,3 +128,10 @@ export function ringkasMatra(data: BarisAlutsista[]): RingkasMatra[] {
   const posisi = (m: string) => (urutan.includes(m) ? urutan.indexOf(m) : urutan.length);
   return [...peta.values()].sort((a, b) => posisi(a.matra) - posisi(b.matra) || a.matra.localeCompare(b.matra));
 }
+
+/** Alutsista satu matra saja; matra null berarti semua. Pencocokan tidak peka huruf besar-kecil dan spasi tepi. */
+export function saringAlutsista<T extends BarisAlutsista>(data: T[], matra: string | null): T[] {
+  if (!matra) return data;
+  const m = matra.trim().toUpperCase();
+  return data.filter((a) => (a.matra || "").trim().toUpperCase() === m);
+}
