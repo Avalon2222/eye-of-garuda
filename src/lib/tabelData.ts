@@ -70,3 +70,16 @@ export function peringkatKawasan(data: BarisKawasan[], negara: string): { usd: n
     dari: sah.length,
   };
 }
+
+export type KunciKawasan = "usd" | "pdb";
+
+/** Nilai yang dipakai untuk mengurutkan dan menggambar batang kawasan. */
+export function nilaiKawasan(d: BarisKawasan, kunci: KunciKawasan): number {
+  const v = kunci === "usd" ? d.usd_miliar : d.persen_pdb;
+  return Number.isFinite(v) ? v : 0;
+}
+
+/** Negara diurutkan dari nilai terbesar menurut `kunci`; seri menurut nama supaya urutannya stabil. */
+export function urutKawasan<T extends BarisKawasan>(data: T[], kunci: KunciKawasan): T[] {
+  return [...data].sort((a, b) => nilaiKawasan(b, kunci) - nilaiKawasan(a, kunci) || a.negara.localeCompare(b.negara));
+}

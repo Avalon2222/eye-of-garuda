@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
-import { cagrAnggaran, lonjakanTerbesar, perubahanTahunan, peringkatKawasan } from "@/lib/tabelData";
+import { cagrAnggaran, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 
 interface Tabel {
@@ -68,16 +68,31 @@ function RingkasLonjakan({ data, lang }: { data: Tabel["anggaran_indonesia"]; la
 }
 
 function BarHorizontal({ data, lang }: { data: Tabel["anggaran_kawasan"]; lang: Lang }) {
-  const urut = [...data].sort((a, b) => b.usd_miliar - a.usd_miliar);
-  const maks = urut[0]?.usd_miliar ?? 1;
+  const [kunci, setKunci] = useState<KunciKawasan>("usd");
+  const urut = urutKawasan(data, kunci);
+  const maks = (urut.length > 0 ? nilaiKawasan(urut[0], kunci) : 0) || 1;
   const peringkat = peringkatKawasan(data, "Indonesia");
   return (
     <div className="space-y-1">
+      <div className="mb-1 flex items-center gap-1 text-[10px] text-dim" role="group" aria-label={terjemah(lang, "data_sort_by")}>
+        <span className="mr-1">{terjemah(lang, "data_sort_by")}</span>
+        {(["usd", "pdb"] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={kunci === k}
+            onClick={() => setKunci(k)}
+            className={`border px-1.5 py-0.5 ${kunci === k ? "border-accent/60 text-text" : "border-white/10 text-muted hover:text-text"}`}
+          >
+            {terjemah(lang, k === "usd" ? "data_sort_usd" : "data_sort_gdp")}
+          </button>
+        ))}
+      </div>
       {urut.map((d) => (
         <div key={d.negara} className="grid grid-cols-[76px_1fr_auto] items-center gap-2 text-[11px] sm:grid-cols-[92px_1fr_auto]">
           <span className={d.negara === "Indonesia" ? "text-accent" : "text-muted"}>{d.negara}</span>
           <div className="h-3 bg-white/5">
-            <div className="h-full" style={{ width: `${(d.usd_miliar / maks) * 100}%`, background: d.negara === "Indonesia" ? "#ff5a3c" : "#3b82f6", opacity: d.keyakinan === "rendah" ? 0.5 : 0.85 }} />
+            <div className="h-full" style={{ width: `${(nilaiKawasan(d, kunci) / maks) * 100}%`, background: d.negara === "Indonesia" ? "#ff5a3c" : "#3b82f6", opacity: d.keyakinan === "rendah" ? 0.5 : 0.85 }} />
           </div>
           <span className="whitespace-nowrap text-right tabular-nums text-text">
             ${d.usd_miliar}
