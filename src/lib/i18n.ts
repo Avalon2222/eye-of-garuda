@@ -387,6 +387,10 @@ const KAMUS = {
   data_share_budget: { id: "Anggaran pertahanan Indonesia {tahun}: Rp {rp} T ({pdb}% PDB).", en: "Indonesia's defense budget {tahun}: Rp {rp} T ({pdb}% of GDP)." },
   data_share_growth: { id: "Rata-rata tumbuh {pct}/tahun sejak {dari}.", en: "Average growth {pct}/year since {dari}." },
   data_share_rank: { id: "Di kawasan: peringkat {usd} dari {dari} menurut nilai, {pdb} menurut % PDB.", en: "Regionally: #{usd} of {dari} by amount, #{pdb} by % of GDP." },
+  data_share_title: { id: "Teks ringkas untuk dibagikan", en: "Short text to share" },
+  data_share_note: { id: "Maks. 280 karakter, siap ditempel ke unggahan media sosial.", en: "Max 280 characters, ready to paste into a social post." },
+  data_share_copy: { id: "Salin", en: "Copy" },
+  data_share_copied: { id: "Tersalin", en: "Copied" },
   ships_live_note: { id: "Live via aisstream.io, diperbarui tiap menit; sisanya dari snapshot 30 menit.", en: "Live via aisstream.io, refreshed every minute; the rest from the 30-minute snapshot." },
 } satisfies Kamus;
 

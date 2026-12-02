@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, X } from "lucide-react";
+import { Check, ClipboardCopy, Download, X } from "lucide-react";
 import { unduhTeks } from "@/lib/ekspor";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
-import { cekKualitasSemua, laporanMarkdown, namaBerkasLaporan, ringkasKualitas } from "@/lib/laporanData";
+import { cekKualitasSemua, laporanMarkdown, namaBerkasLaporan, ringkasKualitas, teksBagikan } from "@/lib/laporanData";
 import { belanjaPerPersonel, cagrAnggaran, keCsv, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 
@@ -120,6 +120,16 @@ function BarHorizontal({ data, lang }: { data: Tabel["anggaran_kawasan"]; lang: 
 export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () => void }) {
   const [t, setT] = useState<Tabel | null>(null);
   const [matra, setMatra] = useState<string | null>(null);
+  const [disalin, setDisalin] = useState(false);
+  const salinTeks = async (teks: string) => {
+    try {
+      await navigator.clipboard.writeText(teks);
+      setDisalin(true);
+      setTimeout(() => setDisalin(false), 1600);
+    } catch {
+      setDisalin(false);
+    }
+  };
   const panel = useFokusPanel<HTMLDivElement>({ jebak: true });
   useEffect(() => {
     fetch("/data/tabel.json")
@@ -230,6 +240,18 @@ export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () =
                   </>
                 );
               })()}
+              <div className="label-kecil mb-1 mt-4">{terjemah(lang, "data_share_title")}</div>
+              <p className="mb-2 text-[10px] text-muted">{terjemah(lang, "data_share_note")}</p>
+              <div className="flex items-start gap-2">
+                <p className="flex-1 border border-white/10 bg-black/30 p-2 text-[11px] text-text">{teksBagikan(t, lang)}</p>
+                <button
+                  type="button"
+                  className="flex items-center gap-1 border border-white/10 px-2 py-1 text-[10px] text-muted hover:text-text"
+                  onClick={() => salinTeks(teksBagikan(t, lang))}
+                >
+                  {disalin ? <Check size={12} /> : <ClipboardCopy size={12} />} {terjemah(lang, disalin ? "data_share_copied" : "data_share_copy")}
+                </button>
+              </div>
               <p className="mt-3 text-[9.5px] text-dim">{terjemah(lang, "data_sources")}</p>
             </>
           )}
