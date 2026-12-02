@@ -370,6 +370,10 @@ const KAMUS = {
   data_q_branch_unknown: { id: "Matra tidak dikenal", en: "Unknown branch" },
   data_q_status_unknown: { id: "Status tidak dikenal", en: "Unknown status" },
   data_q_equipment_source: { id: "Alutsista tanpa sumber", en: "Equipment without a source" },
+  data_q_title: { id: "Cek kualitas data", en: "Data quality check" },
+  data_q_note: { id: "Pemeriksaan otomatis atas tabel di panel ini: tahun bolong, nilai di luar rentang, baris ganda, sumber kosong. Baris bertanda perlu dicek sebelum angkanya dikutip.", en: "Automatic checks on the tables in this panel: missing years, out-of-range values, duplicate rows, empty sources. Flagged rows deserve a look before the numbers are quoted." },
+  data_q_ok: { id: "Semua {total} pemeriksaan lolos", en: "All {total} checks passed" },
+  data_q_attention: { id: "{n} dari {total} pemeriksaan perlu perhatian", en: "{n} of {total} checks need attention" },
   ships_live_note: { id: "Live via aisstream.io, diperbarui tiap menit; sisanya dari snapshot 30 menit.", en: "Live via aisstream.io, refreshed every minute; the rest from the 30-minute snapshot." },
 } satisfies Kamus;
 

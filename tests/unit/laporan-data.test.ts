@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { KUNCI_KAMUS } from "@/lib/i18n";
-import { cekKualitasAlutsista, cekKualitasAnggaran, cekKualitasKawasan } from "@/lib/laporanData";
+import { cekKualitasAlutsista, cekKualitasAnggaran, cekKualitasKawasan, cekKualitasSemua, ringkasKualitas, type TabelData } from "@/lib/laporanData";
 import { bacaData } from "./bantu";
 
-const tabel = bacaData<{ anggaran_indonesia: Parameters<typeof cekKualitasAnggaran>[0]; anggaran_kawasan: Parameters<typeof cekKualitasKawasan>[0]; alutsista: Parameters<typeof cekKualitasAlutsista>[0] }>("tabel.json");
+const tabel = bacaData<TabelData>("tabel.json");
 const nilai = (daftar: { kunci: string; nilai: number }[], kunci: string) => daftar.find((p) => p.kunci === kunci)?.nilai;
 
 describe("cek kualitas anggaran Indonesia", () => {
@@ -83,5 +83,15 @@ describe("cek kualitas alutsista", () => {
     expect(nilai(hasil, "data_q_branch_unknown")).toBe(1);
     expect(nilai(hasil, "data_q_status_unknown")).toBe(1);
     expect(nilai(hasil, "data_q_equipment_source")).toBe(1);
+  });
+});
+
+
+describe("ringkasan kualitas", () => {
+  it("menggabungkan ketiga tabel dan menghitung yang perlu perhatian", () => {
+    const semua = cekKualitasSemua(tabel);
+    expect(semua).toHaveLength(21);
+    expect(ringkasKualitas(semua)).toEqual({ total: 21, perhatian: 1 });
+    expect(ringkasKualitas([])).toEqual({ total: 0, perhatian: 0 });
   });
 });

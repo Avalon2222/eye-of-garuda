@@ -111,3 +111,20 @@ export function cekKualitasAlutsista(data: BarisAlutsistaLengkap[]): Pemeriksaan
     { kunci: "data_q_equipment_source", nilai: n.sumber, perhatian: n.sumber > 0 },
   ];
 }
+
+
+export interface TabelData {
+  anggaran_indonesia: BarisAnggaranLengkap[];
+  anggaran_kawasan: BarisKawasanLengkap[];
+  alutsista: BarisAlutsistaLengkap[];
+}
+
+/** Semua pemeriksaan ketiga tabel dalam satu daftar. */
+export function cekKualitasSemua(t: TabelData): Pemeriksaan[] {
+  return [...cekKualitasAnggaran(t.anggaran_indonesia), ...cekKualitasKawasan(t.anggaran_kawasan), ...cekKualitasAlutsista(t.alutsista)];
+}
+
+/** Jumlah pemeriksaan dan berapa yang perlu perhatian. */
+export function ringkasKualitas(semua: Pemeriksaan[]): { total: number; perhatian: number } {
+  return { total: semua.length, perhatian: semua.filter((p) => p.perhatian).length };
+}

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
 import { unduhTeks } from "@/lib/ekspor";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
+import { cekKualitasSemua, ringkasKualitas } from "@/lib/laporanData";
 import { belanjaPerPersonel, cagrAnggaran, keCsv, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 
@@ -201,6 +202,27 @@ export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () =
                   <Download size={12} /> {terjemah(lang, "data_download_csv")}: {terjemah(lang, "data_equipment_title")}
                 </button>
               </div>
+              <div className="label-kecil mb-1 mt-4">{terjemah(lang, "data_q_title")}</div>
+              {(() => {
+                const semua = cekKualitasSemua(t);
+                const { total, perhatian } = ringkasKualitas(semua);
+                return (
+                  <>
+                    <p className="mb-2 text-[10px] text-muted">{terjemah(lang, "data_q_note")}</p>
+                    <p className={`mb-2 text-[11px] ${perhatian ? "text-amber-300" : "text-emerald-300"}`}>
+                      {perhatian ? terjemah(lang, "data_q_attention", { n: perhatian, total }) : terjemah(lang, "data_q_ok", { total })}
+                    </p>
+                    <ul className="grid gap-x-4 text-[10.5px] sm:grid-cols-2">
+                      {semua.map((p) => (
+                        <li key={p.kunci} className={`flex justify-between border-t border-white/5 py-0.5 ${p.perhatian ? "text-amber-300" : "text-muted"}`}>
+                          <span>{terjemah(lang, p.kunci)}</span>
+                          <span className="tabular-nums">{p.nilai}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                );
+              })()}
               <p className="mt-3 text-[9.5px] text-dim">{terjemah(lang, "data_sources")}</p>
             </>
           )}
