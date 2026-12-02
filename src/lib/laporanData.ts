@@ -4,8 +4,9 @@
  * supaya UI bisa menerjemahkannya.
  */
 
-import type { KunciKamus } from "./i18n";
-import type { BarisAlutsista, BarisAnggaran, BarisKawasan } from "./tabelData";
+import { formatAngka, terjemah, type KunciKamus, type Lang } from "./i18n";
+import { URL_SITUS } from "./situs";
+import { cagrAnggaran, lonjakanTerbesar, peringkatKawasan, ringkasMatra, type BarisAlutsista, type BarisAnggaran, type BarisKawasan } from "./tabelData";
 
 export interface Pemeriksaan {
   /** Kunci kamus untuk label pemeriksaan. */
@@ -127,4 +128,59 @@ export function cekKualitasSemua(t: TabelData): Pemeriksaan[] {
 /** Jumlah pemeriksaan dan berapa yang perlu perhatian. */
 export function ringkasKualitas(semua: Pemeriksaan[]): { total: number; perhatian: number } {
   return { total: semua.length, perhatian: semua.filter((p) => p.perhatian).length };
+}
+
+
+function persenBertanda(n: number, lang: Lang): string {
+  return `${n > 0 ? "+" : ""}${formatAngka(n, lang, 1)}%`;
+}
+
+function tanggalIso(tanggal: Date): string {
+  return tanggal.toISOString().slice(0, 10);
+}
+
+/** Baris anggaran terbaru yang bukan usulan (keyakinan "rendah"); kalau semuanya usulan, tahun terakhir. */
+export function anggaranTerkini(data: BarisAnggaranLengkap[]): BarisAnggaranLengkap | null {
+  const urut = data.filter((d) => Number.isFinite(d.tahun) && Number.isFinite(d.rp_triliun)).sort((a, b) => b.tahun - a.tahun);
+  return urut.find((d) => (d.keyakinan ?? "").toLowerCase() !== "rendah") ?? urut[0] ?? null;
+}
+
+/** Laporan Markdown dalam bahasa `lang`: anggaran per tahun, lonjakan dan CAGR, kawasan, alutsista per matra, hasil cek kualitas. */
+export function laporanMarkdown(t: TabelData, lang: Lang, tanggal: Date = new Date()): string {
+  const tr = (k: KunciKamus, ganti?: Record<string, string | number>) => terjemah(lang, k, ganti);
+  const baris: string[] = [`# ${tr("report_title")}`, "", `${tr("report_generated")}: ${tanggalIso(tanggal)} · ${URL_SITUS}`, ""];
+
+  baris.push(`## ${tr("data_budget_title")}`, "", `| ${tr("report_col_year")} | ${tr("report_col_budget")} | ${tr("report_col_gdp")} | ${tr("report_col_confidence")} |`, "|---|---|---|---|");
+  for (const d of [...t.anggaran_indonesia].sort((a, b) => a.tahun - b.tahun)) {
+    baris.push(`| ${d.tahun} | ${formatAngka(d.rp_triliun, lang, 1)} | ${formatAngka(d.persen_pdb, lang, 1)} | ${d.keyakinan ?? ""} |`);
+  }
+  const { naik, turun } = lonjakanTerbesar(t.anggaran_indonesia);
+  const catatan: string[] = [];
+  if (naik?.persen != null) catatan.push(tr("data_budget_jump", { tahun: naik.tahun, pct: persenBertanda(naik.persen, lang) }));
+  if (turun?.persen != null) catatan.push(tr("data_budget_drop", { tahun: turun.tahun, pct: persenBertanda(turun.persen, lang) }));
+  const cagr = cagrAnggaran(t.anggaran_indonesia);
+  if (cagr) catatan.push(tr("data_budget_cagr", { pct: persenBertanda(cagr.persen, lang), dari: cagr.dari, sampai: cagr.sampai }));
+  if (catatan.length) baris.push("", ...catatan.map((c) => `- ${c}`));
+
+  baris.push("", `## ${tr("data_region_title")}`, "", tr("data_region_note"), "", `| ${tr("report_col_country")} | ${tr("report_col_usd")} | ${tr("report_col_gdp")} | ${tr("report_col_personnel")} |`, "|---|---|---|---|");
+  for (const d of [...t.anggaran_kawasan].sort((a, b) => b.usd_miliar - a.usd_miliar)) {
+    baris.push(`| ${d.negara} | ${formatAngka(d.usd_miliar, lang, 1)} | ${formatAngka(d.persen_pdb, lang, 1)} | ${formatAngka(d.personel_ribu, lang)} |`);
+  }
+  const peringkat = peringkatKawasan(t.anggaran_kawasan, "Indonesia");
+  if (peringkat) baris.push("", tr("data_region_rank", peringkat));
+
+  baris.push("", `## ${tr("data_equipment_title")}`, "");
+  for (const r of ringkasMatra(t.alutsista)) {
+    baris.push(`- **${r.matra}**: ${tr("data_branch_summary", { jenis: r.jenis, aktif: formatAngka(r.aktif, lang), pengadaan: formatAngka(r.pengadaan, lang) })}`);
+  }
+  baris.push("", `| ${tr("data_col_branch")} | ${tr("data_col_equipment")} | ${tr("data_col_qty")} | ${tr("data_col_status")} |`, "|---|---|---|---|");
+  for (const a of t.alutsista) baris.push(`| ${a.matra} | ${a.nama} | ${a.jumlah ?? "–"} | ${a.status} |`);
+
+  const semua = cekKualitasSemua(t);
+  const { total, perhatian } = ringkasKualitas(semua);
+  baris.push("", `## ${tr("data_q_title")}`, "");
+  if (perhatian === 0) baris.push(tr("data_q_ok", { total }));
+  else baris.push(tr("data_q_attention", { n: perhatian, total }), "", ...semua.filter((p) => p.perhatian).map((p) => `- ${tr(p.kunci)}: ${p.nilai}`));
+  baris.push("", `_${tr("data_sources")}_`, "");
+  return baris.join("\n");
 }
