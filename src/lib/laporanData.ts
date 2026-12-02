@@ -5,7 +5,7 @@
  */
 
 import type { KunciKamus } from "./i18n";
-import type { BarisAnggaran } from "./tabelData";
+import type { BarisAnggaran, BarisKawasan } from "./tabelData";
 
 export interface Pemeriksaan {
   /** Kunci kamus untuk label pemeriksaan. */
@@ -50,5 +50,35 @@ export function cekKualitasAnggaran(data: BarisAnggaranLengkap[]): Pemeriksaan[]
     { kunci: "data_q_budget_gdp", nilai: n.pdb, perhatian: n.pdb > 0 },
     { kunci: "data_q_budget_confidence", nilai: n.keyakinan, perhatian: n.keyakinan > 0 },
     { kunci: "data_q_budget_source", nilai: n.sumber, perhatian: n.sumber > 0 },
+  ];
+}
+
+
+export interface BarisKawasanLengkap extends BarisKawasan {
+  keyakinan?: string;
+  sumber?: string;
+}
+
+/** Kualitas tabel kawasan: negara ganda, belanja/% PDB di luar akal, personel kosong, Indonesia hilang, sumber kosong. */
+export function cekKualitasKawasan(data: BarisKawasanLengkap[]): Pemeriksaan[] {
+  const nama = data.map((d) => (d.negara ?? "").trim().toLowerCase());
+  const n = {
+    ganda: nama.length - new Set(nama).size,
+    usd: hitung(data, (d) => bukanAngka(d.usd_miliar) || d.usd_miliar <= 0),
+    pdb: hitung(data, (d) => bukanAngka(d.persen_pdb) || d.persen_pdb <= 0 || d.persen_pdb > 10),
+    personel: hitung(data, (d) => bukanAngka(d.personel_ribu) || Number(d.personel_ribu) <= 0),
+    indonesia: nama.includes("indonesia") ? 0 : 1,
+    keyakinan: hitung(data, (d) => !KEYAKINAN.includes((d.keyakinan ?? "").trim().toLowerCase())),
+    sumber: hitung(data, (d) => kosong(d.sumber)),
+  };
+  return [
+    { kunci: "data_q_region_rows", nilai: data.length, perhatian: data.length === 0 },
+    { kunci: "data_q_country_dup", nilai: n.ganda, perhatian: n.ganda > 0 },
+    { kunci: "data_q_usd_nonpos", nilai: n.usd, perhatian: n.usd > 0 },
+    { kunci: "data_q_region_gdp", nilai: n.pdb, perhatian: n.pdb > 0 },
+    { kunci: "data_q_personnel_empty", nilai: n.personel, perhatian: n.personel > 0 },
+    { kunci: "data_q_indonesia_missing", nilai: n.indonesia, perhatian: n.indonesia > 0 },
+    { kunci: "data_q_region_confidence", nilai: n.keyakinan, perhatian: n.keyakinan > 0 },
+    { kunci: "data_q_region_source", nilai: n.sumber, perhatian: n.sumber > 0 },
   ];
 }
