@@ -374,6 +374,15 @@ const KAMUS = {
   data_q_note: { id: "Pemeriksaan otomatis atas tabel di panel ini: tahun bolong, nilai di luar rentang, baris ganda, sumber kosong. Baris bertanda perlu dicek sebelum angkanya dikutip.", en: "Automatic checks on the tables in this panel: missing years, out-of-range values, duplicate rows, empty sources. Flagged rows deserve a look before the numbers are quoted." },
   data_q_ok: { id: "Semua {total} pemeriksaan lolos", en: "All {total} checks passed" },
   data_q_attention: { id: "{n} dari {total} pemeriksaan perlu perhatian", en: "{n} of {total} checks need attention" },
+  report_title: { id: "Eye of Garuda: data pertahanan Indonesia", en: "Eye of Garuda: Indonesia defense data" },
+  report_generated: { id: "Dibuat", en: "Generated" },
+  report_col_year: { id: "Tahun", en: "Year" },
+  report_col_budget: { id: "Rp triliun", en: "Rp trillion" },
+  report_col_gdp: { id: "% PDB", en: "% GDP" },
+  report_col_confidence: { id: "Keyakinan", en: "Confidence" },
+  report_col_country: { id: "Negara", en: "Country" },
+  report_col_usd: { id: "USD miliar", en: "USD billion" },
+  report_col_personnel: { id: "Personel (ribu)", en: "Personnel (thousand)" },
   ships_live_note: { id: "Live via aisstream.io, diperbarui tiap menit; sisanya dari snapshot 30 menit.", en: "Live via aisstream.io, refreshed every minute; the rest from the 30-minute snapshot." },
 } satisfies Kamus;
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { KUNCI_KAMUS } from "@/lib/i18n";
-import { cekKualitasAlutsista, cekKualitasAnggaran, cekKualitasKawasan, cekKualitasSemua, ringkasKualitas, type TabelData } from "@/lib/laporanData";
+import { KUNCI_KAMUS, terjemah } from "@/lib/i18n";
+import { anggaranTerkini, cekKualitasAlutsista, cekKualitasAnggaran, cekKualitasKawasan, cekKualitasSemua, laporanMarkdown, ringkasKualitas, type TabelData } from "@/lib/laporanData";
 import { bacaData } from "./bantu";
 
 const tabel = bacaData<TabelData>("tabel.json");
@@ -93,5 +93,32 @@ describe("ringkasan kualitas", () => {
     expect(semua).toHaveLength(21);
     expect(ringkasKualitas(semua)).toEqual({ total: 21, perhatian: 1 });
     expect(ringkasKualitas([])).toEqual({ total: 0, perhatian: 0 });
+  });
+});
+
+
+describe("laporan Markdown", () => {
+  it("memuat judul, tabel anggaran, catatan CAGR, peringkat kawasan, matra, dan hasil cek dalam dua bahasa", () => {
+    const tanggal = new Date("2026-12-02T03:00:00Z");
+    const id = laporanMarkdown(tabel, "id", tanggal);
+    expect(id.startsWith(`# ${terjemah("id", "report_title")}`)).toBe(true);
+    expect(id).toContain("Dibuat: 2026-12-02 · https://eye-of-garuda.vercel.app");
+    expect(id).toContain("| 2015 | 102,3 | 0,9 | sedang |");
+    expect(id).toContain("- Rata-rata tumbuh +");
+    expect(id).toContain("Indonesia: peringkat ");
+    expect(id).toContain("- **AD**: 3 jenis");
+    expect(id).toContain("1 dari 21 pemeriksaan perlu perhatian");
+    expect(id).toContain("- Jumlah kosong: 1");
+    const en = laporanMarkdown(tabel, "en", tanggal);
+    expect(en).toContain("Generated: 2026-12-02");
+    expect(en).toContain("| 2015 | 102.3 | 0.9 | sedang |");
+    expect(en).toContain("1 of 21 checks need attention");
+    expect(en).toContain("- Missing quantity: 1");
+  });
+
+  it("anggaran terkini melewati usulan RAPBN", () => {
+    expect(anggaranTerkini(tabel.anggaran_indonesia)?.keyakinan).not.toBe("rendah");
+    expect(anggaranTerkini([{ tahun: 2026, rp_triliun: 1, keyakinan: "rendah" }])?.tahun).toBe(2026);
+    expect(anggaranTerkini([])).toBeNull();
   });
 });
