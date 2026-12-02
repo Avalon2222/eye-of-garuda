@@ -184,3 +184,9 @@ export function laporanMarkdown(t: TabelData, lang: Lang, tanggal: Date = new Da
   baris.push("", `_${tr("data_sources")}_`, "");
   return baris.join("\n");
 }
+
+
+/** Nama berkas laporan menurut bahasa dan tanggal, mis. laporan-data-eye-of-garuda-2026-12-02.md. */
+export function namaBerkasLaporan(lang: Lang, tanggal: Date = new Date()): string {
+  return `${lang === "id" ? "laporan-data-eye-of-garuda" : "eye-of-garuda-data-report"}-${tanggalIso(tanggal)}.md`;
+}
