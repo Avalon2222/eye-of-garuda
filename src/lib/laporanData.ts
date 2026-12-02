@@ -5,7 +5,7 @@
  */
 
 import type { KunciKamus } from "./i18n";
-import type { BarisAnggaran, BarisKawasan } from "./tabelData";
+import type { BarisAlutsista, BarisAnggaran, BarisKawasan } from "./tabelData";
 
 export interface Pemeriksaan {
   /** Kunci kamus untuk label pemeriksaan. */
@@ -80,5 +80,34 @@ export function cekKualitasKawasan(data: BarisKawasanLengkap[]): Pemeriksaan[] {
     { kunci: "data_q_indonesia_missing", nilai: n.indonesia, perhatian: n.indonesia > 0 },
     { kunci: "data_q_region_confidence", nilai: n.keyakinan, perhatian: n.keyakinan > 0 },
     { kunci: "data_q_region_source", nilai: n.sumber, perhatian: n.sumber > 0 },
+  ];
+}
+
+
+export const MATRA = ["AD", "AL", "AU"];
+/** Awalan status alutsista yang dikenal: aktif, dipesan, dibangun, direncanakan. */
+export const AWALAN_STATUS = ["aktif", "dipesan", "dibangun", "direncanakan"];
+
+export interface BarisAlutsistaLengkap extends BarisAlutsista {
+  sumber?: string;
+}
+
+/** Kualitas tabel alutsista: nama ganda dalam satu matra, jumlah kosong, matra atau status di luar daftar, sumber kosong. */
+export function cekKualitasAlutsista(data: BarisAlutsistaLengkap[]): Pemeriksaan[] {
+  const kunciBaris = data.map((d) => `${(d.matra ?? "").trim().toUpperCase()}|${(d.nama ?? "").trim().toLowerCase()}`);
+  const n = {
+    ganda: kunciBaris.length - new Set(kunciBaris).size,
+    jumlah: hitung(data, (d) => bukanAngka(d.jumlah) || Number(d.jumlah) < 0),
+    matra: hitung(data, (d) => !MATRA.includes((d.matra ?? "").trim().toUpperCase())),
+    status: hitung(data, (d) => !AWALAN_STATUS.some((a) => (d.status ?? "").trim().toLowerCase().startsWith(a))),
+    sumber: hitung(data, (d) => kosong(d.sumber)),
+  };
+  return [
+    { kunci: "data_q_equipment_rows", nilai: data.length, perhatian: data.length === 0 },
+    { kunci: "data_q_equipment_dup", nilai: n.ganda, perhatian: n.ganda > 0 },
+    { kunci: "data_q_qty_empty", nilai: n.jumlah, perhatian: n.jumlah > 0 },
+    { kunci: "data_q_branch_unknown", nilai: n.matra, perhatian: n.matra > 0 },
+    { kunci: "data_q_status_unknown", nilai: n.status, perhatian: n.status > 0 },
+    { kunci: "data_q_equipment_source", nilai: n.sumber, perhatian: n.sumber > 0 },
   ];
 }

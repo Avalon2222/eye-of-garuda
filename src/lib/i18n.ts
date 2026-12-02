@@ -364,6 +364,12 @@ const KAMUS = {
   data_q_indonesia_missing: { id: "Indonesia tidak ada di tabel", en: "Indonesia missing from the table" },
   data_q_region_confidence: { id: "Keyakinan kawasan tidak dikenal", en: "Unknown regional confidence label" },
   data_q_region_source: { id: "Baris kawasan tanpa sumber", en: "Regional rows without a source" },
+  data_q_equipment_rows: { id: "Jenis alutsista", en: "Equipment types" },
+  data_q_equipment_dup: { id: "Alutsista ganda dalam satu matra", en: "Duplicate equipment within a branch" },
+  data_q_qty_empty: { id: "Jumlah kosong", en: "Missing quantity" },
+  data_q_branch_unknown: { id: "Matra tidak dikenal", en: "Unknown branch" },
+  data_q_status_unknown: { id: "Status tidak dikenal", en: "Unknown status" },
+  data_q_equipment_source: { id: "Alutsista tanpa sumber", en: "Equipment without a source" },
   ships_live_note: { id: "Live via aisstream.io, diperbarui tiap menit; sisanya dari snapshot 30 menit.", en: "Live via aisstream.io, refreshed every minute; the rest from the 30-minute snapshot." },
 } satisfies Kamus;
 
