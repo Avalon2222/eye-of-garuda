@@ -348,6 +348,14 @@ const KAMUS = {
     id: "Konsol globe interaktif untuk melihat postur pertahanan Indonesia dari luar angkasa: markas TNI, pangkalan asing di kawasan, pulau terluar, ALKI, kabel bawah laut, pesawat dan helikopter militer yang memancarkan ADS-B, satelit strategis (militer, pengintai, dan milik Indonesia), kapal dari AIS, pangkalan kapal selam, serta analisis ZEE, radius tempur, impor senjata SIPRI, lini masa insiden, dan tiga simulasi War Room. Semua dari data publik; koordinat adalah perkiraan.",
     en: "An interactive globe console for Indonesia's defense posture seen from orbit: TNI bases, foreign bases in the region, outer islands, sea lanes, undersea cables, military aircraft and helicopters broadcasting ADS-B, strategic satellites (military, imaging and Indonesian), AIS vessels, submarine home ports, plus EEZ, combat-radius, SIPRI arms-import and incident-timeline analysis, and three War Room simulations. Public data only; coordinates are approximate.",
   },
+  // panel Data & budget: cek kualitas, laporan, teks bagikan
+  data_q_budget_rows: { id: "Baris anggaran", en: "Budget rows" },
+  data_q_year_dup: { id: "Tahun ganda", en: "Duplicate years" },
+  data_q_year_gap: { id: "Tahun bolong", en: "Missing years" },
+  data_q_budget_nonpos: { id: "Pagu kosong atau ≤ 0", en: "Empty or non-positive budget" },
+  data_q_budget_gdp: { id: "% PDB anggaran di luar 0–10", en: "Budget % GDP outside 0–10" },
+  data_q_budget_confidence: { id: "Keyakinan anggaran tidak dikenal", en: "Unknown budget confidence label" },
+  data_q_budget_source: { id: "Baris anggaran tanpa sumber", en: "Budget rows without a source" },
   ships_live_note: { id: "Live via aisstream.io, diperbarui tiap menit; sisanya dari snapshot 30 menit.", en: "Live via aisstream.io, refreshed every minute; the rest from the 30-minute snapshot." },
 } satisfies Kamus;
 
