@@ -356,6 +356,14 @@ const KAMUS = {
   data_q_budget_gdp: { id: "% PDB anggaran di luar 0–10", en: "Budget % GDP outside 0–10" },
   data_q_budget_confidence: { id: "Keyakinan anggaran tidak dikenal", en: "Unknown budget confidence label" },
   data_q_budget_source: { id: "Baris anggaran tanpa sumber", en: "Budget rows without a source" },
+  data_q_region_rows: { id: "Negara di kawasan", en: "Countries in the region" },
+  data_q_country_dup: { id: "Negara ganda", en: "Duplicate countries" },
+  data_q_usd_nonpos: { id: "Belanja kosong atau ≤ 0", en: "Empty or non-positive spending" },
+  data_q_region_gdp: { id: "% PDB kawasan di luar 0–10", en: "Regional % GDP outside 0–10" },
+  data_q_personnel_empty: { id: "Personel kosong", en: "Missing personnel" },
+  data_q_indonesia_missing: { id: "Indonesia tidak ada di tabel", en: "Indonesia missing from the table" },
+  data_q_region_confidence: { id: "Keyakinan kawasan tidak dikenal", en: "Unknown regional confidence label" },
+  data_q_region_source: { id: "Baris kawasan tanpa sumber", en: "Regional rows without a source" },
   ships_live_note: { id: "Live via aisstream.io, diperbarui tiap menit; sisanya dari snapshot 30 menit.", en: "Live via aisstream.io, refreshed every minute; the rest from the 30-minute snapshot." },
 } satisfies Kamus;
 
