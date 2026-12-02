@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { KUNCI_KAMUS } from "@/lib/i18n";
-import { cekKualitasAnggaran, cekKualitasKawasan } from "@/lib/laporanData";
+import { cekKualitasAlutsista, cekKualitasAnggaran, cekKualitasKawasan } from "@/lib/laporanData";
 import { bacaData } from "./bantu";
 
-const tabel = bacaData<{ anggaran_indonesia: Parameters<typeof cekKualitasAnggaran>[0]; anggaran_kawasan: Parameters<typeof cekKualitasKawasan>[0] }>("tabel.json");
+const tabel = bacaData<{ anggaran_indonesia: Parameters<typeof cekKualitasAnggaran>[0]; anggaran_kawasan: Parameters<typeof cekKualitasKawasan>[0]; alutsista: Parameters<typeof cekKualitasAlutsista>[0] }>("tabel.json");
 const nilai = (daftar: { kunci: string; nilai: number }[], kunci: string) => daftar.find((p) => p.kunci === kunci)?.nilai;
 
 describe("cek kualitas anggaran Indonesia", () => {
@@ -58,5 +58,30 @@ describe("cek kualitas kawasan", () => {
     expect(nilai(hasil, "data_q_indonesia_missing")).toBe(1);
     expect(nilai(hasil, "data_q_region_confidence")).toBe(1);
     expect(nilai(hasil, "data_q_region_source")).toBe(1);
+  });
+});
+
+
+describe("cek kualitas alutsista", () => {
+  it("data asli: satu jenis tanpa jumlah, sisanya lolos", () => {
+    const hasil = cekKualitasAlutsista(tabel.alutsista);
+    expect(hasil).toHaveLength(6);
+    expect(hasil.filter((p) => p.perhatian).map((p) => p.kunci)).toEqual(["data_q_qty_empty"]);
+    expect(nilai(hasil, "data_q_qty_empty")).toBe(1);
+    for (const p of hasil) expect(KUNCI_KAMUS, p.kunci).toContain(p.kunci);
+  });
+
+  it("menangkap nama ganda dalam satu matra, matra dan status asing", () => {
+    const hasil = cekKualitasAlutsista([
+      { matra: "AL", nama: "KRI A", jumlah: 2, status: "aktif", sumber: "x" },
+      { matra: "al", nama: "kri a", jumlah: 1, status: "Dipesan 2024", sumber: "x" },
+      { matra: "AD", nama: "KRI A", jumlah: null, status: "hilang", sumber: "x" },
+      { matra: "Marinir", nama: "Tank", jumlah: -1, status: "dibangun", sumber: "" },
+    ]);
+    expect(nilai(hasil, "data_q_equipment_dup")).toBe(1); // KRI A di AD adalah matra lain, bukan ganda
+    expect(nilai(hasil, "data_q_qty_empty")).toBe(2);
+    expect(nilai(hasil, "data_q_branch_unknown")).toBe(1);
+    expect(nilai(hasil, "data_q_status_unknown")).toBe(1);
+    expect(nilai(hasil, "data_q_equipment_source")).toBe(1);
   });
 });
