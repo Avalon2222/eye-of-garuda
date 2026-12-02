@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
 import { unduhTeks } from "@/lib/ekspor";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
-import { cekKualitasSemua, ringkasKualitas } from "@/lib/laporanData";
+import { cekKualitasSemua, laporanMarkdown, namaBerkasLaporan, ringkasKualitas } from "@/lib/laporanData";
 import { belanjaPerPersonel, cagrAnggaran, keCsv, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 
@@ -200,6 +200,13 @@ export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () =
                   onClick={() => unduhTeks(keCsv(saringAlutsista(t.alutsista, matra), ["matra", "nama", "jumlah", "status", "sumber"]), "alutsista.csv", "text/csv")}
                 >
                   <Download size={12} /> {terjemah(lang, "data_download_csv")}: {terjemah(lang, "data_equipment_title")}
+                </button>
+                <button
+                  type="button"
+                  className="flex items-center gap-1 border border-white/10 px-2 py-1 text-muted hover:text-text"
+                  onClick={() => unduhTeks(laporanMarkdown(t, lang), namaBerkasLaporan(lang))}
+                >
+                  <Download size={12} /> {terjemah(lang, "data_download_md")}
                 </button>
               </div>
               <div className="label-kecil mb-1 mt-4">{terjemah(lang, "data_q_title")}</div>

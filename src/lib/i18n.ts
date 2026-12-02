@@ -383,6 +383,7 @@ const KAMUS = {
   report_col_country: { id: "Negara", en: "Country" },
   report_col_usd: { id: "USD miliar", en: "USD billion" },
   report_col_personnel: { id: "Personel (ribu)", en: "Personnel (thousand)" },
+  data_download_md: { id: "Unduh laporan (.md)", en: "Download report (.md)" },
   ships_live_note: { id: "Live via aisstream.io, diperbarui tiap menit; sisanya dari snapshot 30 menit.", en: "Live via aisstream.io, refreshed every minute; the rest from the 30-minute snapshot." },
 } satisfies Kamus;
 

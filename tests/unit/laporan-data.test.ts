@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { KUNCI_KAMUS, terjemah } from "@/lib/i18n";
-import { anggaranTerkini, cekKualitasAlutsista, cekKualitasAnggaran, cekKualitasKawasan, cekKualitasSemua, laporanMarkdown, ringkasKualitas, type TabelData } from "@/lib/laporanData";
+import { anggaranTerkini, cekKualitasAlutsista, cekKualitasAnggaran, cekKualitasKawasan, cekKualitasSemua, laporanMarkdown, namaBerkasLaporan, ringkasKualitas, type TabelData } from "@/lib/laporanData";
 import { bacaData } from "./bantu";
 
 const tabel = bacaData<TabelData>("tabel.json");
@@ -120,5 +120,14 @@ describe("laporan Markdown", () => {
     expect(anggaranTerkini(tabel.anggaran_indonesia)?.keyakinan).not.toBe("rendah");
     expect(anggaranTerkini([{ tahun: 2026, rp_triliun: 1, keyakinan: "rendah" }])?.tahun).toBe(2026);
     expect(anggaranTerkini([])).toBeNull();
+  });
+});
+
+
+describe("nama berkas laporan", () => {
+  it("mengikuti bahasa dan tanggal", () => {
+    const tanggal = new Date("2026-12-02T03:00:00Z");
+    expect(namaBerkasLaporan("id", tanggal)).toBe("laporan-data-eye-of-garuda-2026-12-02.md");
+    expect(namaBerkasLaporan("en", tanggal)).toBe("eye-of-garuda-data-report-2026-12-02.md");
   });
 });
