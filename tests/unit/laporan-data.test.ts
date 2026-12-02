@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { KUNCI_KAMUS, terjemah } from "@/lib/i18n";
-import { anggaranTerkini, cekKualitasAlutsista, cekKualitasAnggaran, cekKualitasKawasan, cekKualitasSemua, laporanMarkdown, namaBerkasLaporan, ringkasKualitas, type TabelData } from "@/lib/laporanData";
+import { anggaranTerkini, cekKualitasAlutsista, cekKualitasAnggaran, cekKualitasKawasan, cekKualitasSemua, laporanMarkdown, namaBerkasLaporan, ringkasKualitas, teksBagikan, type TabelData } from "@/lib/laporanData";
 import { bacaData } from "./bantu";
 
 const tabel = bacaData<TabelData>("tabel.json");
@@ -129,5 +129,28 @@ describe("nama berkas laporan", () => {
     const tanggal = new Date("2026-12-02T03:00:00Z");
     expect(namaBerkasLaporan("id", tanggal)).toBe("laporan-data-eye-of-garuda-2026-12-02.md");
     expect(namaBerkasLaporan("en", tanggal)).toBe("eye-of-garuda-data-report-2026-12-02.md");
+  });
+});
+
+
+describe("teks bagikan", () => {
+  it("menyebut anggaran terkini, pertumbuhan, peringkat kawasan, tautan situs, dan muat dalam 280 karakter", () => {
+    const kini = anggaranTerkini(tabel.anggaran_indonesia)!;
+    const id = teksBagikan(tabel, "id");
+    expect(id.startsWith(`Eye of Garuda · Anggaran pertahanan Indonesia ${kini.tahun}: Rp `)).toBe(true);
+    expect(id).toContain("Rata-rata tumbuh +");
+    expect(id).toContain("peringkat ");
+    expect(id.endsWith("https://eye-of-garuda.vercel.app #pertahanan")).toBe(true);
+    expect(id.length).toBeLessThanOrEqual(280);
+    const en = teksBagikan(tabel, "en");
+    expect(en).toContain(`Indonesia's defense budget ${kini.tahun}: Rp `);
+    expect(en).toContain("Average growth +");
+  });
+
+  it("dipotong dengan elipsis bila melebihi batas, dan tetap ada tanpa data anggaran", () => {
+    const pendek = teksBagikan(tabel, "id", 60);
+    expect(pendek.length).toBeLessThanOrEqual(60);
+    expect(pendek.endsWith("…")).toBe(true);
+    expect(teksBagikan({ ...tabel, anggaran_indonesia: [] }, "en")).toBe("Eye of Garuda · https://eye-of-garuda.vercel.app");
   });
 });

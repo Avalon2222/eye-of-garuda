@@ -190,3 +190,18 @@ export function laporanMarkdown(t: TabelData, lang: Lang, tanggal: Date = new Da
 export function namaBerkasLaporan(lang: Lang, tanggal: Date = new Date()): string {
   return `${lang === "id" ? "laporan-data-eye-of-garuda" : "eye-of-garuda-data-report"}-${tanggalIso(tanggal)}.md`;
 }
+
+
+/** Satu paragraf pendek (maks. `batas` karakter) tentang anggaran terkini dan posisi Indonesia di kawasan, siap diunggah. */
+export function teksBagikan(t: TabelData, lang: Lang, batas = 280): string {
+  const kini = anggaranTerkini(t.anggaran_indonesia);
+  if (!kini) return `Eye of Garuda · ${URL_SITUS}`;
+  const bagian = [terjemah(lang, "data_share_budget", { tahun: kini.tahun, rp: formatAngka(kini.rp_triliun, lang, 1), pdb: formatAngka(kini.persen_pdb, lang, 1) })];
+  const cagr = cagrAnggaran(t.anggaran_indonesia);
+  if (cagr) bagian.push(terjemah(lang, "data_share_growth", { pct: persenBertanda(cagr.persen, lang), dari: cagr.dari }));
+  const peringkat = peringkatKawasan(t.anggaran_kawasan, "Indonesia");
+  if (peringkat) bagian.push(terjemah(lang, "data_share_rank", peringkat));
+  let teks = `Eye of Garuda · ${bagian.join(" ")} ${URL_SITUS} #pertahanan`;
+  if (teks.length > batas) teks = `${teks.slice(0, batas - 1).trimEnd()}…`;
+  return teks;
+}
