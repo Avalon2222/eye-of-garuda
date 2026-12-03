@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cariIstilah, GLOSARIUM, normalkan, type EntriGlosarium } from "@/lib/glosarium";
+import { cariIstilah, GLOSARIUM, normalkan, ringkasHasil, type EntriGlosarium } from "@/lib/glosarium";
 
 const CONTOH: EntriGlosarium[] = [
   { kunci: "a", istilah: { id: "Alfa", en: "Alpha" }, arti: { id: "Huruf pertama, sebelum beta.", en: "First letter, before beta." } },
@@ -52,5 +52,17 @@ describe("cariIstilah", () => {
 
   it("tidak ada hasil untuk kueri asing", () => {
     expect(cariIstilah("zzzz", "id", CONTOH)).toEqual([]);
+  });
+});
+
+describe("ringkasHasil", () => {
+  it("menulis jumlah hasil dalam bahasa aktif", () => {
+    expect(ringkasHasil(3, 20, "id")).toBe("3 dari 20 istilah");
+    expect(ringkasHasil(3, 20, "en")).toBe("3 of 20 terms");
+  });
+
+  it("hasil kosong memakai pesan tidak ditemukan", () => {
+    expect(ringkasHasil(0, 20, "id")).toBe("Istilah tidak ditemukan. Coba kata lain.");
+    expect(ringkasHasil(0, 20, "en")).toBe("No matching term. Try another word.");
   });
 });

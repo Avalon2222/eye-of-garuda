@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { X } from "lucide-react";
+import { cariIstilah, GLOSARIUM, ringkasHasil } from "@/lib/glosarium";
 import { terjemah, type Lang, type KunciKamus } from "@/lib/i18n";
 import { LAPISAN } from "@/lib/layers";
 import { useFokusPanel } from "@/lib/useFokusPanel";
@@ -33,6 +35,8 @@ const SENTUH: [string, "help_touch_drag" | "help_touch_pinch" | "help_touch_tilt
 
 export default function HelpOverlay({ lang, onTutup, tentang, onPanduan }: { lang: Lang; onTutup: () => void; tentang?: boolean; onPanduan?: () => void }) {
   const panel = useFokusPanel<HTMLDivElement>({ jebak: true });
+  const [kueri, setKueri] = useState("");
+  const hasil = cariIstilah(kueri, lang);
   return (
     <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/50 sm:p-3 sm:backdrop-blur-[2px]" onClick={onTutup}>
       <div ref={panel} tabIndex={-1} className="glass braket muncul lembar-hp flex w-[620px] max-w-full flex-col outline-none" role="dialog" aria-modal="true" aria-label={terjemah(lang, "help")} onClick={(e) => e.stopPropagation()}>
@@ -90,6 +94,28 @@ export default function HelpOverlay({ lang, onTutup, tentang, onPanduan }: { lan
                 <span className="kbd">{l.tombol}</span>
               </div>
             ))}
+          </div>
+          <div className="label-kecil mb-1 mt-4 text-gold">{terjemah(lang, "glossary_title")}</div>
+          <div data-testid="glosarium">
+            <input
+              type="search"
+              value={kueri}
+              onChange={(e) => setKueri(e.target.value)}
+              placeholder={terjemah(lang, "glossary_search")}
+              aria-label={terjemah(lang, "glossary_search")}
+              className="w-full rounded border border-white/10 bg-black/30 px-2.5 py-1.5 text-[12px] text-text outline-none placeholder:text-dim focus:border-accent/60"
+            />
+            <p className="mt-1 text-[10.5px] text-dim" aria-live="polite">
+              {ringkasHasil(hasil.length, GLOSARIUM.length, lang)}
+            </p>
+            <dl className="mt-1.5 space-y-1.5">
+              {hasil.map((e) => (
+                <div key={e.kunci} className="border-b border-white/5 pb-1.5">
+                  <dt className="text-text">{e.istilah[lang]}</dt>
+                  <dd className="text-[11.5px]">{e.arti[lang]}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
           {onPanduan && (
             <button className="tombol-hud mt-4" onClick={onPanduan}>
