@@ -247,3 +247,48 @@ export function teksSalinIstilah(e: EntriGlosarium, lang: Lang): string {
 export function lapisanIstilah(e: EntriGlosarium): LayerDef | null {
   return e.lapisan ? (lapisanDariId(e.lapisan) ?? null) : null;
 }
+
+// "apa itu X", "arti X", "X itu apa", "what is X", "what does X mean", "meaning of X", "define X"
+const POLA_DEFINISI =
+  /\b(apa (itu|arti|maksud|kepanjangan)|arti(nya)?|maksud(nya)?|singkatan|kepanjangan|definisi|itu apa|what('s| is| are| does)|meaning|stands? for|define|definition)\b/;
+
+/** Nama-nama yang mewakili satu istilah: "Archipelagic sea lanes (ALKI)" -> ["archipelagic sea lanes", "alki"]. */
+function namaIstilah(e: EntriGlosarium): string[] {
+  const nama = new Set<string>();
+  for (const t of [e.istilah.id, e.istilah.en]) {
+    for (const bagian of t.split(/\s*[/()]\s*/)) {
+      const n = normalkan(bagian);
+      if (n.length >= 2) {
+        nama.add(n);
+        nama.add(n.replace(/-/g, ""));
+      }
+    }
+  }
+  return [...nama];
+}
+
+function adaKata(teks: string, kata: string): boolean {
+  const lolos = kata.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[^a-z0-9])${lolos}($|[^a-z0-9])`).test(teks);
+}
+
+/**
+ * Jawaban asisten untuk pertanyaan definisi ("apa itu ALKI?", "what does TLE mean?") langsung dari glosarium,
+ * tanpa AI. Pertanyaan lain mengembalikan null supaya FAQ biasa yang menjawab.
+ */
+export function jawabIstilah(pertanyaan: string, lang: Lang): { teks: string; terbang?: string; lapisan?: LayerId } | null {
+  const q = normalkan(pertanyaan).replace(/[?!.,]+/g, " ");
+  if (!POLA_DEFINISI.test(q)) return null;
+  let terbaik: EntriGlosarium | null = null;
+  let panjang = 0;
+  for (const e of GLOSARIUM) {
+    for (const n of namaIstilah(e)) {
+      if (n.length > panjang && adaKata(q, n)) {
+        terbaik = e;
+        panjang = n.length;
+      }
+    }
+  }
+  if (!terbaik) return null;
+  return { teks: `**${terbaik.istilah[lang]}**: ${terbaik.arti[lang]}`, lapisan: terbaik.lapisan };
+}

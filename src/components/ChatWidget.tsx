@@ -6,6 +6,7 @@ import Logo from "./Logo";
 import TeksMarkdown from "./TeksMarkdown";
 import { terjemah, type Lang } from "@/lib/i18n";
 import { LAPISAN, lapisanDariId, type LayerId } from "@/lib/layers";
+import { jawabIstilah } from "@/lib/glosarium";
 import { jawabFaq } from "@/lib/pengetahuan";
 import type { Pilihan } from "@/lib/types";
 import type { EntriCari } from "./SearchPalette";
@@ -155,7 +156,8 @@ export default function ChatWidget({ lang, terbuka, onToggle, indeks, aktif, jum
       setSibuk(true);
 
       const jawabFaqLokal = () => {
-        const f = jawabFaq(t, lang);
+        // pertanyaan definisi ("apa itu ALKI?") dijawab glosarium dulu; FAQ umum bisa salah tangkap "what is"
+        const f = jawabIstilah(t, lang) ?? jawabFaq(t, lang);
         const terbang = (f?.terbang ? cariEntri(indeks, f.terbang) : undefined) ?? petunjukEntitas(indeks, t)[0];
         setPesan((p) => [
           ...p,
