@@ -6,7 +6,7 @@
  */
 
 import { terjemah, type Lang } from "./i18n";
-import type { LayerId } from "./layers";
+import { lapisanDariId, type LayerDef, type LayerId } from "./layers";
 
 export interface EntriGlosarium {
   /** Id stabil (huruf kecil, tanpa spasi). */
@@ -241,4 +241,9 @@ export function namaBerkasGlosarium(lang: Lang): string {
 /** Teks untuk tombol salin satu istilah: "ADS-B: definisi… (Eye of Garuda)". */
 export function teksSalinIstilah(e: EntriGlosarium, lang: Lang): string {
   return `${e.istilah[lang]}: ${e.arti[lang]} (Eye of Garuda)`;
+}
+
+/** Lapisan peta yang terkait dengan istilah, untuk tombol "tampilkan di peta"; null jika tidak ada. */
+export function lapisanIstilah(e: EntriGlosarium): LayerDef | null {
+  return e.lapisan ? (lapisanDariId(e.lapisan) ?? null) : null;
 }
