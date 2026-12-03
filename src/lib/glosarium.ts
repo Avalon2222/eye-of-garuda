@@ -292,3 +292,8 @@ export function jawabIstilah(pertanyaan: string, lang: Lang): { teks: string; te
   if (!terbaik) return null;
   return { teks: `**${terbaik.istilah[lang]}**: ${terbaik.arti[lang]}`, lapisan: terbaik.lapisan };
 }
+
+/** Istilah yang terkait dengan satu lapisan (urut abjad), untuk bagian "istilah terkait" di panel detail. */
+export function istilahUntukLapisan(lapisan: string, lang: Lang, daftar: EntriGlosarium[] = GLOSARIUM): EntriGlosarium[] {
+  return cariIstilah("", lang, daftar).filter((e) => e.lapisan === lapisan);
+}
