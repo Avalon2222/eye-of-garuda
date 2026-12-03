@@ -278,6 +278,7 @@ const KAMUS = {
   glossary_copy: { id: "Salin definisi", en: "Copy definition" },
   glossary_copied: { id: "Definisi disalin", en: "Definition copied" },
   glossary_show_layer: { id: "Tampilkan lapisan {nama} di peta", en: "Show the {nama} layer on the map" },
+  detail_terms: { id: "Istilah terkait ({n})", en: "Related terms ({n})" },
   menu_more: { id: "Menu lainnya", en: "More tools" },
   menu_projection: { id: "Globe 3D / peta 2D", en: "3D globe / 2D map" },
   menu_basemap: { id: "Peta gelap / citra satelit", en: "Dark map / satellite imagery" },

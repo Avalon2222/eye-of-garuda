@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { X, ExternalLink, Crosshair, Copy, Check, MapPin } from "lucide-react";
 import { lapisanDariId, type LayerId } from "@/lib/layers";
+import { istilahUntukLapisan } from "@/lib/glosarium";
 import { formatAngka, terjemah, type Lang, type KunciKamus } from "@/lib/i18n";
 import { JAKARTA, arahAwal, arahKompas, formatJarak, formatKoordinat, formatKnot, jarakKm, koordinatDesimal, urlOpenStreetMap } from "@/lib/geo";
 import { useFokusPanel } from "@/lib/useFokusPanel";
@@ -268,6 +269,7 @@ interface Props {
 export default function DetailPanel({ lang, pilihan, onTutup, onTerbang }: Props) {
   const def = lapisanDariId(pilihan.lapisan);
   const d = barisUntuk(pilihan, lang);
+  const istilah = istilahUntukLapisan(pilihan.lapisan, lang);
   const panel = useFokusPanel<HTMLElement>({ sopan: true });
   const kmJakarta = jarakKm(...JAKARTA, pilihan.lon, pilihan.lat);
   const [disalin, setDisalin] = useState(false);
@@ -328,6 +330,19 @@ export default function DetailPanel({ lang, pilihan, onTutup, onTerbang }: Props
           </div>
         </dl>
         {d.catatan && <p className="mt-3 border-l-2 border-warn/60 pl-2 text-[10.5px] leading-snug text-muted">{terjemah(lang, d.catatan)}</p>}
+        {istilah.length > 0 && (
+          <details className="mt-3 text-[11px]" data-testid="istilah-terkait">
+            <summary className="cursor-pointer text-dim hover:text-text">{terjemah(lang, "detail_terms", { n: istilah.length })}</summary>
+            <dl className="mt-1.5 space-y-1">
+              {istilah.map((e) => (
+                <div key={e.kunci}>
+                  <dt className="text-text">{e.istilah[lang]}</dt>
+                  <dd className="text-[10.5px] leading-snug text-muted">{e.arti[lang]}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        )}
       </div>
       <div className="flex gap-1 border-t border-white/10 p-2">
         <button className="tombol-hud flex-1 justify-center" onClick={() => onTerbang(pilihan.lon, pilihan.lat)}>

@@ -4,6 +4,7 @@ import {
   cariIstilah,
   GLOSARIUM,
   glosariumMarkdown,
+  istilahUntukLapisan,
   jawabIstilah,
   lapisanIstilah,
   namaBerkasGlosarium,
@@ -156,5 +157,18 @@ describe("jawabIstilah", () => {
     expect(jawabIstilah("what is the weather", "en")).toBeNull();
     // "ais" tidak boleh cocok di tengah kata lain seperti "raise"
     expect(jawabIstilah("what does raise mean", "en")).toBeNull();
+  });
+});
+
+describe("istilahUntukLapisan", () => {
+  it("mengambil istilah satu lapisan, urut abjad", () => {
+    expect(istilahUntukLapisan("kapal", "en").map((e) => e.kunci)).toEqual(["ais", "mmsi"]);
+    expect(istilahUntukLapisan("satelit", "id").map((e) => e.kunci)).toEqual(["orbit", "sgp4", "tle"]);
+    expect(istilahUntukLapisan("tni", "id").map((e) => e.istilah.id)).toEqual(["Kogabwilhan", "Lantamal", "Lanud"]);
+  });
+
+  it("lapisan tanpa istilah mengembalikan daftar kosong", () => {
+    expect(istilahUntukLapisan("bandara", "id")).toEqual([]);
+    expect(istilahUntukLapisan("tidak-ada", "en")).toEqual([]);
   });
 });
