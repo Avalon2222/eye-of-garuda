@@ -5,7 +5,7 @@
  * glosarium ini memberi definisi singkat yang bisa dicari dari panel bantuan.
  */
 
-import type { Lang } from "./i18n";
+import { terjemah, type Lang } from "./i18n";
 import type { LayerId } from "./layers";
 
 export interface EntriGlosarium {
@@ -219,4 +219,9 @@ export function cariIstilah(kueri: string, lang: Lang, daftar: EntriGlosarium[] 
   if (!k) return urut;
   const diNama = (e: EntriGlosarium) => normalkan(e.istilah.id).includes(k) || normalkan(e.istilah.en).includes(k);
   return [...urut.filter(diNama), ...urut.filter((e) => !diNama(e) && normalkan(e.arti[lang]).includes(k))];
+}
+
+/** Keterangan jumlah hasil di bawah kotak cari: "3 dari 20 istilah", atau pesan kosong. */
+export function ringkasHasil(jumlah: number, total: number, lang: Lang): string {
+  return jumlah === 0 ? terjemah(lang, "glossary_empty") : terjemah(lang, "glossary_count", { n: jumlah, total });
 }
