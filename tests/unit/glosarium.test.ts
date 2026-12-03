@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { potongSorot } from "@/lib/cari";
 import { cariIstilah, GLOSARIUM, normalkan, ringkasHasil, type EntriGlosarium } from "@/lib/glosarium";
 
 const CONTOH: EntriGlosarium[] = [
@@ -64,5 +65,18 @@ describe("ringkasHasil", () => {
   it("hasil kosong memakai pesan tidak ditemukan", () => {
     expect(ringkasHasil(0, 20, "id")).toBe("Istilah tidak ditemukan. Coba kata lain.");
     expect(ringkasHasil(0, 20, "en")).toBe("No matching term. Try another word.");
+  });
+});
+
+describe("sorotan hasil glosarium", () => {
+  it("setiap hasil pencarian punya bagian yang bisa ditebalkan", () => {
+    for (const [q, lang] of [["tle", "en"], ["pangkalan", "id"], ["radius", "en"]] as const) {
+      const hasil = cariIstilah(q, lang);
+      expect(hasil.length, q).toBeGreaterThan(0);
+      for (const e of hasil) {
+        const bagian = [...potongSorot(e.istilah.id, q), ...potongSorot(e.istilah.en, q), ...potongSorot(e.arti[lang], q)];
+        expect(bagian.some((b) => b.cocok), `${q}: ${e.kunci}`).toBe(true);
+      }
+    }
   });
 });

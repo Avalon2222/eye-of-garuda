@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
+import { potongSorot } from "@/lib/cari";
 import { cariIstilah, GLOSARIUM, ringkasHasil } from "@/lib/glosarium";
 import { terjemah, type Lang, type KunciKamus } from "@/lib/i18n";
 import { LAPISAN } from "@/lib/layers";
@@ -32,6 +33,23 @@ const SENTUH: [string, "help_touch_drag" | "help_touch_pinch" | "help_touch_tilt
   ["⇆", "help_touch_chips"],
   ["⋮", "help_touch_menu"],
 ];
+
+/** Teks dengan bagian yang cocok dengan kueri ditebalkan, sama seperti di palet pencarian. */
+function Sorot({ teks, q }: { teks: string; q: string }) {
+  return (
+    <>
+      {potongSorot(teks, q).map((p, i) =>
+        p.cocok ? (
+          <mark key={i} className="bg-transparent font-semibold text-accent">
+            {p.teks}
+          </mark>
+        ) : (
+          <span key={i}>{p.teks}</span>
+        ),
+      )}
+    </>
+  );
+}
 
 export default function HelpOverlay({ lang, onTutup, tentang, onPanduan }: { lang: Lang; onTutup: () => void; tentang?: boolean; onPanduan?: () => void }) {
   const panel = useFokusPanel<HTMLDivElement>({ jebak: true });
@@ -111,8 +129,12 @@ export default function HelpOverlay({ lang, onTutup, tentang, onPanduan }: { lan
             <dl className="mt-1.5 space-y-1.5">
               {hasil.map((e) => (
                 <div key={e.kunci} className="border-b border-white/5 pb-1.5">
-                  <dt className="text-text">{e.istilah[lang]}</dt>
-                  <dd className="text-[11.5px]">{e.arti[lang]}</dd>
+                  <dt className="text-text">
+                    <Sorot teks={e.istilah[lang]} q={kueri} />
+                  </dt>
+                  <dd className="text-[11.5px]">
+                    <Sorot teks={e.arti[lang]} q={kueri} />
+                  </dd>
                 </div>
               ))}
             </dl>
