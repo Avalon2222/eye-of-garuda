@@ -225,3 +225,15 @@ export function cariIstilah(kueri: string, lang: Lang, daftar: EntriGlosarium[] 
 export function ringkasHasil(jumlah: number, total: number, lang: Lang): string {
   return jumlah === 0 ? terjemah(lang, "glossary_empty") : terjemah(lang, "glossary_count", { n: jumlah, total });
 }
+
+/** Glosarium lengkap sebagai Markdown (urut abjad bahasa aktif), untuk diunduh atau ditempel ke catatan. */
+export function glosariumMarkdown(lang: Lang, daftar: EntriGlosarium[] = GLOSARIUM): string {
+  const baris = [`# Eye of Garuda · ${terjemah(lang, "glossary_title")}`, ""];
+  for (const e of cariIstilah("", lang, daftar)) baris.push(`- **${e.istilah[lang]}**: ${e.arti[lang]}`);
+  return baris.join("\n") + "\n";
+}
+
+/** Nama berkas unduhan: glosarium-eye-of-garuda.md / glossary-eye-of-garuda.md. */
+export function namaBerkasGlosarium(lang: Lang): string {
+  return lang === "id" ? "glosarium-eye-of-garuda.md" : "glossary-eye-of-garuda.md";
+}

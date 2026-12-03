@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { potongSorot } from "@/lib/cari";
-import { cariIstilah, GLOSARIUM, normalkan, ringkasHasil, type EntriGlosarium } from "@/lib/glosarium";
+import {
+  cariIstilah,
+  GLOSARIUM,
+  glosariumMarkdown,
+  namaBerkasGlosarium,
+  normalkan,
+  ringkasHasil,
+  type EntriGlosarium,
+} from "@/lib/glosarium";
 
 const CONTOH: EntriGlosarium[] = [
   { kunci: "a", istilah: { id: "Alfa", en: "Alpha" }, arti: { id: "Huruf pertama, sebelum beta.", en: "First letter, before beta." } },
@@ -78,5 +86,30 @@ describe("sorotan hasil glosarium", () => {
         expect(bagian.some((b) => b.cocok), `${q}: ${e.kunci}`).toBe(true);
       }
     }
+  });
+});
+
+describe("glosariumMarkdown", () => {
+  it("menulis judul lalu satu baris per istilah, urut abjad", () => {
+    const md = glosariumMarkdown("id", CONTOH);
+    expect(md.split("\n").slice(0, 5)).toEqual([
+      "# Eye of Garuda · Glossary",
+      "",
+      "- **Alfa**: Huruf pertama, sebelum beta.",
+      "- **Beta**: Huruf kedua.",
+      "- **Café**: Istilah beraksen.",
+    ]);
+    expect(md.endsWith("\n")).toBe(true);
+  });
+
+  it("memuat semua istilah dalam bahasa aktif", () => {
+    const md = glosariumMarkdown("en");
+    expect(md.match(/^- \*\*/gm)?.length).toBe(GLOSARIUM.length);
+    expect(md).toContain("- **EEZ**: Exclusive Economic Zone");
+  });
+
+  it("nama berkas mengikuti bahasa", () => {
+    expect(namaBerkasGlosarium("id")).toBe("glosarium-eye-of-garuda.md");
+    expect(namaBerkasGlosarium("en")).toBe("glossary-eye-of-garuda.md");
   });
 });

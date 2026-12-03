@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { X } from "lucide-react";
+import { Download, X } from "lucide-react";
 import { potongSorot } from "@/lib/cari";
-import { cariIstilah, GLOSARIUM, ringkasHasil } from "@/lib/glosarium";
+import { unduhTeks } from "@/lib/ekspor";
+import { cariIstilah, GLOSARIUM, glosariumMarkdown, namaBerkasGlosarium, ringkasHasil } from "@/lib/glosarium";
 import { terjemah, type Lang, type KunciKamus } from "@/lib/i18n";
 import { LAPISAN } from "@/lib/layers";
 import { useFokusPanel } from "@/lib/useFokusPanel";
@@ -123,9 +124,18 @@ export default function HelpOverlay({ lang, onTutup, tentang, onPanduan }: { lan
               aria-label={terjemah(lang, "glossary_search")}
               className="w-full rounded border border-white/10 bg-black/30 px-2.5 py-1.5 text-[12px] text-text outline-none placeholder:text-dim focus:border-accent/60"
             />
-            <p className="mt-1 text-[10.5px] text-dim" aria-live="polite">
-              {ringkasHasil(hasil.length, GLOSARIUM.length, lang)}
-            </p>
+            <div className="mt-1 flex items-center justify-between gap-3">
+              <p className="text-[10.5px] text-dim" aria-live="polite">
+                {ringkasHasil(hasil.length, GLOSARIUM.length, lang)}
+              </p>
+              <button
+                type="button"
+                className="flex shrink-0 items-center gap-1 border border-white/10 px-2 py-0.5 text-[10.5px] text-muted hover:text-text"
+                onClick={() => unduhTeks(glosariumMarkdown(lang), namaBerkasGlosarium(lang))}
+              >
+                <Download size={11} /> {terjemah(lang, "glossary_download")}
+              </button>
+            </div>
             <dl className="mt-1.5 space-y-1.5">
               {hasil.map((e) => (
                 <div key={e.kunci} className="border-b border-white/5 pb-1.5">
