@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Download, X } from "lucide-react";
+import { Check, ClipboardCopy, Download, X } from "lucide-react";
 import { potongSorot } from "@/lib/cari";
 import { unduhTeks } from "@/lib/ekspor";
-import { cariIstilah, GLOSARIUM, glosariumMarkdown, namaBerkasGlosarium, ringkasHasil } from "@/lib/glosarium";
+import { cariIstilah, GLOSARIUM, glosariumMarkdown, namaBerkasGlosarium, ringkasHasil, teksSalinIstilah, type EntriGlosarium } from "@/lib/glosarium";
 import { terjemah, type Lang, type KunciKamus } from "@/lib/i18n";
 import { LAPISAN } from "@/lib/layers";
 import { useFokusPanel } from "@/lib/useFokusPanel";
@@ -56,6 +56,16 @@ export default function HelpOverlay({ lang, onTutup, tentang, onPanduan }: { lan
   const panel = useFokusPanel<HTMLDivElement>({ jebak: true });
   const [kueri, setKueri] = useState("");
   const hasil = cariIstilah(kueri, lang);
+  const [tersalin, setTersalin] = useState<string | null>(null);
+  const salin = async (e: EntriGlosarium) => {
+    try {
+      await navigator.clipboard.writeText(teksSalinIstilah(e, lang));
+      setTersalin(e.kunci);
+      setTimeout(() => setTersalin((k) => (k === e.kunci ? null : k)), 1500);
+    } catch {
+      // clipboard bisa ditolak (http biasa, izin browser); tombol cukup tidak berubah
+    }
+  };
   return (
     <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/50 sm:p-3 sm:backdrop-blur-[2px]" onClick={onTutup}>
       <div ref={panel} tabIndex={-1} className="glass braket muncul lembar-hp flex w-[620px] max-w-full flex-col outline-none" role="dialog" aria-modal="true" aria-label={terjemah(lang, "help")} onClick={(e) => e.stopPropagation()}>
@@ -139,8 +149,19 @@ export default function HelpOverlay({ lang, onTutup, tentang, onPanduan }: { lan
             <dl className="mt-1.5 space-y-1.5">
               {hasil.map((e) => (
                 <div key={e.kunci} className="border-b border-white/5 pb-1.5">
-                  <dt className="text-text">
-                    <Sorot teks={e.istilah[lang]} q={kueri} />
+                  <dt className="flex items-center justify-between gap-2 text-text">
+                    <span>
+                      <Sorot teks={e.istilah[lang]} q={kueri} />
+                    </span>
+                    <button
+                      type="button"
+                      className="shrink-0 text-dim hover:text-text"
+                      onClick={() => salin(e)}
+                      title={terjemah(lang, tersalin === e.kunci ? "glossary_copied" : "glossary_copy")}
+                      aria-label={`${terjemah(lang, "glossary_copy")}: ${e.istilah[lang]}`}
+                    >
+                      {tersalin === e.kunci ? <Check size={12} /> : <ClipboardCopy size={12} />}
+                    </button>
                   </dt>
                   <dd className="text-[11.5px]">
                     <Sorot teks={e.arti[lang]} q={kueri} />

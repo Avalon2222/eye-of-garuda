@@ -237,3 +237,8 @@ export function glosariumMarkdown(lang: Lang, daftar: EntriGlosarium[] = GLOSARI
 export function namaBerkasGlosarium(lang: Lang): string {
   return lang === "id" ? "glosarium-eye-of-garuda.md" : "glossary-eye-of-garuda.md";
 }
+
+/** Teks untuk tombol salin satu istilah: "ADS-B: definisi… (Eye of Garuda)". */
+export function teksSalinIstilah(e: EntriGlosarium, lang: Lang): string {
+  return `${e.istilah[lang]}: ${e.arti[lang]} (Eye of Garuda)`;
+}
