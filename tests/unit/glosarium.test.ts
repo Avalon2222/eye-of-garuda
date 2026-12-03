@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { cariIstilah, GLOSARIUM, normalkan, type EntriGlosarium } from "@/lib/glosarium";
+
+const CONTOH: EntriGlosarium[] = [
+  { kunci: "a", istilah: { id: "Alfa", en: "Alpha" }, arti: { id: "Huruf pertama, sebelum beta.", en: "First letter, before beta." } },
+  { kunci: "b", istilah: { id: "Beta", en: "Beta" }, arti: { id: "Huruf kedua.", en: "Second letter." } },
+  { kunci: "c", istilah: { id: "Café", en: "Cafe" }, arti: { id: "Istilah beraksen.", en: "Accented term." } },
+];
+
+describe("GLOSARIUM", () => {
+  it("lengkap dalam dua bahasa dan kuncinya unik", () => {
+    expect(GLOSARIUM.length).toBeGreaterThanOrEqual(15);
+    const kunci = GLOSARIUM.map((e) => e.kunci);
+    expect(new Set(kunci).size).toBe(kunci.length);
+    for (const e of GLOSARIUM) {
+      expect(e.kunci).toMatch(/^[a-z0-9-]+$/);
+      for (const lang of ["id", "en"] as const) {
+        expect(e.istilah[lang].trim()).toBe(e.istilah[lang]);
+        expect(e.arti[lang].length, `${e.kunci}/${lang}`).toBeGreaterThan(30);
+        expect(e.arti[lang].endsWith("."), `${e.kunci}/${lang}`).toBe(true);
+      }
+    }
+  });
+});
+
+describe("normalkan", () => {
+  it("menghapus aksen, huruf besar, dan spasi berlebih", () => {
+    expect(normalkan("  Zóna   EKONOMI ")).toBe("zona ekonomi");
+    expect(normalkan(null)).toBe("");
+  });
+});
+
+describe("cariIstilah", () => {
+  it("kueri kosong mengembalikan semua entri urut abjad bahasa aktif", () => {
+    expect(cariIstilah(" ", "id", CONTOH).map((e) => e.kunci)).toEqual(["a", "b", "c"]);
+    expect(cariIstilah("", "en").length).toBe(GLOSARIUM.length);
+  });
+
+  it("cocok di nama didahulukan, lalu cocok di penjelasan", () => {
+    expect(cariIstilah("beta", "id", CONTOH).map((e) => e.kunci)).toEqual(["b", "a"]);
+  });
+
+  it("nama istilah dicari di kedua bahasa", () => {
+    expect(cariIstilah("eez", "id")[0].kunci).toBe("zee");
+    expect(cariIstilah("zee", "en")[0].kunci).toBe("zee");
+  });
+
+  it("tidak peka huruf besar dan aksen", () => {
+    expect(cariIstilah("CAFE", "id", CONTOH)[0].kunci).toBe("c");
+    expect(cariIstilah("ADS-B", "en")[0].kunci).toBe("adsb");
+  });
+
+  it("tidak ada hasil untuk kueri asing", () => {
+    expect(cariIstilah("zzzz", "id", CONTOH)).toEqual([]);
+  });
+});
