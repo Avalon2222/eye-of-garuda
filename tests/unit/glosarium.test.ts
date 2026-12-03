@@ -7,6 +7,7 @@ import {
   namaBerkasGlosarium,
   normalkan,
   ringkasHasil,
+  teksSalinIstilah,
   type EntriGlosarium,
 } from "@/lib/glosarium";
 
@@ -111,5 +112,13 @@ describe("glosariumMarkdown", () => {
   it("nama berkas mengikuti bahasa", () => {
     expect(namaBerkasGlosarium("id")).toBe("glosarium-eye-of-garuda.md");
     expect(namaBerkasGlosarium("en")).toBe("glossary-eye-of-garuda.md");
+  });
+});
+
+describe("teksSalinIstilah", () => {
+  it("memuat nama, definisi bahasa aktif, dan sumbernya", () => {
+    expect(teksSalinIstilah(CONTOH[1], "id")).toBe("Beta: Huruf kedua. (Eye of Garuda)");
+    const zee = GLOSARIUM.find((e) => e.kunci === "zee")!;
+    expect(teksSalinIstilah(zee, "en").startsWith("EEZ: Exclusive Economic Zone")).toBe(true);
   });
 });

@@ -275,6 +275,8 @@ const KAMUS = {
   glossary_empty: { id: "Istilah tidak ditemukan. Coba kata lain.", en: "No matching term. Try another word." },
   glossary_count: { id: "{n} dari {total} istilah", en: "{n} of {total} terms" },
   glossary_download: { id: "Unduh glosarium (.md)", en: "Download glossary (.md)" },
+  glossary_copy: { id: "Salin definisi", en: "Copy definition" },
+  glossary_copied: { id: "Definisi disalin", en: "Definition copied" },
   menu_more: { id: "Menu lainnya", en: "More tools" },
   menu_projection: { id: "Globe 3D / peta 2D", en: "3D globe / 2D map" },
   menu_basemap: { id: "Peta gelap / citra satelit", en: "Dark map / satellite imagery" },
