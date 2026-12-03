@@ -4,6 +4,7 @@ import {
   cariIstilah,
   GLOSARIUM,
   glosariumMarkdown,
+  lapisanIstilah,
   namaBerkasGlosarium,
   normalkan,
   ringkasHasil,
@@ -120,5 +121,17 @@ describe("teksSalinIstilah", () => {
     expect(teksSalinIstilah(CONTOH[1], "id")).toBe("Beta: Huruf kedua. (Eye of Garuda)");
     const zee = GLOSARIUM.find((e) => e.kunci === "zee")!;
     expect(teksSalinIstilah(zee, "en").startsWith("EEZ: Exclusive Economic Zone")).toBe(true);
+  });
+});
+
+describe("lapisanIstilah", () => {
+  it("setiap lapisan yang disebut glosarium memang ada di peta", () => {
+    for (const e of GLOSARIUM.filter((x) => x.lapisan)) expect(lapisanIstilah(e)?.id, e.kunci).toBe(e.lapisan);
+  });
+
+  it("sebagian besar istilah punya lapisan, sisanya null", () => {
+    expect(GLOSARIUM.filter((e) => lapisanIstilah(e)).length).toBeGreaterThanOrEqual(15);
+    expect(lapisanIstilah(CONTOH[0])).toBeNull();
+    expect(lapisanIstilah(GLOSARIUM.find((e) => e.kunci === "adsb")!)?.id).toBe("pesawat");
   });
 });

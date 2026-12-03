@@ -4,9 +4,9 @@ import { useState } from "react";
 import { Check, ClipboardCopy, Download, X } from "lucide-react";
 import { potongSorot } from "@/lib/cari";
 import { unduhTeks } from "@/lib/ekspor";
-import { cariIstilah, GLOSARIUM, glosariumMarkdown, namaBerkasGlosarium, ringkasHasil, teksSalinIstilah, type EntriGlosarium } from "@/lib/glosarium";
+import { cariIstilah, GLOSARIUM, glosariumMarkdown, namaBerkasGlosarium, lapisanIstilah, ringkasHasil, teksSalinIstilah, type EntriGlosarium } from "@/lib/glosarium";
 import { terjemah, type Lang, type KunciKamus } from "@/lib/i18n";
-import { LAPISAN } from "@/lib/layers";
+import { LAPISAN, type LayerId } from "@/lib/layers";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 import Logo from "./Logo";
 
@@ -52,7 +52,20 @@ function Sorot({ teks, q }: { teks: string; q: string }) {
   );
 }
 
-export default function HelpOverlay({ lang, onTutup, tentang, onPanduan }: { lang: Lang; onTutup: () => void; tentang?: boolean; onPanduan?: () => void }) {
+export default function HelpOverlay({
+  lang,
+  onTutup,
+  tentang,
+  onPanduan,
+  onLapisan,
+}: {
+  lang: Lang;
+  onTutup: () => void;
+  tentang?: boolean;
+  onPanduan?: () => void;
+  /** Nyalakan lapisan terkait istilah lalu tutup bantuan. */
+  onLapisan?: (id: LayerId) => void;
+}) {
   const panel = useFokusPanel<HTMLDivElement>({ jebak: true });
   const [kueri, setKueri] = useState("");
   const hasil = cariIstilah(kueri, lang);
@@ -165,6 +178,21 @@ export default function HelpOverlay({ lang, onTutup, tentang, onPanduan }: { lan
                   </dt>
                   <dd className="text-[11.5px]">
                     <Sorot teks={e.arti[lang]} q={kueri} />
+                    {(() => {
+                      const l = lapisanIstilah(e);
+                      if (!l || !onLapisan) return null;
+                      return (
+                        <button
+                          type="button"
+                          className="ml-1.5 inline-flex items-center gap-1 align-middle text-[10.5px] text-dim hover:text-text"
+                          onClick={() => onLapisan(l.id)}
+                          title={terjemah(lang, "glossary_show_layer", { nama: l.nama[lang] })}
+                        >
+                          <span className="h-1.5 w-1.5 rounded-full" style={{ background: l.warna }} />
+                          {l.nama[lang]}
+                        </button>
+                      );
+                    })()}
                   </dd>
                 </div>
               ))}

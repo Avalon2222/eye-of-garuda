@@ -477,6 +477,10 @@ export default function Console() {
             setPanel("none");
             setPanduan(true);
           }}
+          onLapisan={(id) => {
+            setPanel("none");
+            if (!aktif.has(id)) toggleLapisan(id);
+          }}
         />
       )}
       {panel === "data" && <DataPanel lang={lang} onTutup={() => setPanel("none")} />}
