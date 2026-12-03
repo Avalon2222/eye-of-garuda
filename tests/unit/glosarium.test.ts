@@ -4,6 +4,7 @@ import {
   cariIstilah,
   GLOSARIUM,
   glosariumMarkdown,
+  jawabIstilah,
   lapisanIstilah,
   namaBerkasGlosarium,
   normalkan,
@@ -133,5 +134,27 @@ describe("lapisanIstilah", () => {
     expect(GLOSARIUM.filter((e) => lapisanIstilah(e)).length).toBeGreaterThanOrEqual(15);
     expect(lapisanIstilah(CONTOH[0])).toBeNull();
     expect(lapisanIstilah(GLOSARIUM.find((e) => e.kunci === "adsb")!)?.id).toBe("pesawat");
+  });
+});
+
+describe("jawabIstilah", () => {
+  it("menjawab pertanyaan definisi dalam dua bahasa", () => {
+    expect(jawabIstilah("Apa itu ALKI?", "id")?.teks).toMatch(/^\*\*ALKI\*\*: Alur Laut Kepulauan Indonesia/);
+    expect(jawabIstilah("what does TLE mean", "en")?.teks).toMatch(/^\*\*TLE\*\*: Two-Line Element/);
+    expect(jawabIstilah("TIV itu apa", "id")?.lapisan).toBe("sipri");
+    expect(jawabIstilah("what is the nine-dash line?", "en")?.teks).toContain("Nine-dash line");
+  });
+
+  it("mengenali nama dalam bahasa lain dan tanpa tanda hubung", () => {
+    expect(jawabIstilah("what is an EEZ", "en")?.lapisan).toBe("zee");
+    expect(jawabIstilah("apa itu adsb", "id")?.lapisan).toBe("pesawat");
+    expect(jawabIstilah("meaning of GEO orbit", "en")?.teks).toContain("LEO / MEO / GEO");
+  });
+
+  it("bukan pertanyaan definisi atau istilah asing -> null", () => {
+    expect(jawabIstilah("tampilkan kapal di Natuna", "id")).toBeNull();
+    expect(jawabIstilah("what is the weather", "en")).toBeNull();
+    // "ais" tidak boleh cocok di tengah kata lain seperti "raise"
+    expect(jawabIstilah("what does raise mean", "en")).toBeNull();
   });
 });
