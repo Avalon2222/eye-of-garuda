@@ -1,0 +1,222 @@
+/**
+ * Glosarium istilah yang muncul di peta, panel detail, dan briefing (dua bahasa).
+ *
+ * Banyak singkatan pertahanan dan teknis (ADS-B, TLE, ALKI, Lantamal, TIV) tampil tanpa penjelasan;
+ * glosarium ini memberi definisi singkat yang bisa dicari dari panel bantuan.
+ */
+
+import type { Lang } from "./i18n";
+import type { LayerId } from "./layers";
+
+export interface EntriGlosarium {
+  /** Id stabil (huruf kecil, tanpa spasi). */
+  kunci: string;
+  istilah: { id: string; en: string };
+  arti: { id: string; en: string };
+  /** Lapisan peta tempat istilah ini paling sering terlihat. */
+  lapisan?: LayerId;
+}
+
+export const GLOSARIUM: EntriGlosarium[] = [
+  {
+    kunci: "adsb",
+    istilah: { id: "ADS-B", en: "ADS-B" },
+    arti: {
+      id: "Automatic Dependent Surveillance-Broadcast: pesawat memancarkan posisi, ketinggian, dan kecepatannya sendiri. Pesawat yang mematikan transponder tidak terlihat.",
+      en: "Automatic Dependent Surveillance-Broadcast: aircraft broadcast their own position, altitude and speed. Aircraft with the transponder off stay invisible.",
+    },
+    lapisan: "pesawat",
+  },
+  {
+    kunci: "ais",
+    istilah: { id: "AIS", en: "AIS" },
+    arti: {
+      id: "Automatic Identification System: kapal memancarkan identitas, posisi, kecepatan, dan haluan lewat radio VHF.",
+      en: "Automatic Identification System: ships broadcast identity, position, speed and heading over VHF radio.",
+    },
+    lapisan: "kapal",
+  },
+  {
+    kunci: "mmsi",
+    istilah: { id: "MMSI", en: "MMSI" },
+    arti: {
+      id: "Maritime Mobile Service Identity, nomor sembilan digit untuk setiap kapal. Tiga digit pertama menunjukkan negara bendera.",
+      en: "Maritime Mobile Service Identity, a nine-digit number for each ship. The first three digits identify the flag state.",
+    },
+    lapisan: "kapal",
+  },
+  {
+    kunci: "tle",
+    istilah: { id: "TLE", en: "TLE" },
+    arti: {
+      id: "Two-Line Element: dua baris angka yang menggambarkan orbit satelit pada satu waktu, dibagikan publik oleh CelesTrak.",
+      en: "Two-Line Element: two lines of numbers describing a satellite's orbit at one moment, published by CelesTrak.",
+    },
+    lapisan: "satelit",
+  },
+  {
+    kunci: "sgp4",
+    istilah: { id: "SGP4", en: "SGP4" },
+    arti: {
+      id: "Model standar untuk menghitung posisi satelit dari TLE. Di aplikasi ini dijalankan langsung di browser.",
+      en: "The standard model for computing a satellite's position from a TLE. Here it runs right in your browser.",
+    },
+    lapisan: "satelit",
+  },
+  {
+    kunci: "orbit",
+    istilah: { id: "LEO / MEO / GEO", en: "LEO / MEO / GEO" },
+    arti: {
+      id: "Kelas orbit: rendah (di bawah ±2.000 km, satelit pencitraan), menengah (satelit navigasi seperti GPS), dan geostasioner (±35.786 km, terlihat diam dari bumi).",
+      en: "Orbit classes: low (below ~2,000 km, imaging satellites), medium (navigation satellites such as GPS) and geostationary (~35,786 km, appearing fixed from the ground).",
+    },
+    lapisan: "satelit",
+  },
+  {
+    kunci: "alki",
+    istilah: { id: "ALKI", en: "Archipelagic sea lanes (ALKI)" },
+    arti: {
+      id: "Alur Laut Kepulauan Indonesia: tiga jalur yang boleh dilalui kapal dan pesawat asing untuk melintas, sesuai UNCLOS.",
+      en: "Alur Laut Kepulauan Indonesia: three lanes where foreign ships and aircraft may transit the archipelago under UNCLOS.",
+    },
+    lapisan: "alki",
+  },
+  {
+    kunci: "zee",
+    istilah: { id: "ZEE", en: "EEZ" },
+    arti: {
+      id: "Zona Ekonomi Eksklusif: laut sampai 200 mil laut dari garis pangkal, tempat negara berhak atas ikan, minyak, dan gas.",
+      en: "Exclusive Economic Zone: sea up to 200 nautical miles from the baseline where a state holds rights to fish, oil and gas.",
+    },
+    lapisan: "zee",
+  },
+  {
+    kunci: "garis-putus",
+    istilah: { id: "Sembilan garis putus", en: "Nine-dash line" },
+    arti: {
+      id: "Garis klaim China di Laut China Selatan. Ujung selatannya tumpang tindih dengan ZEE Indonesia di utara Natuna.",
+      en: "China's claim line in the South China Sea. Its southern tip overlaps Indonesia's EEZ north of Natuna.",
+    },
+    lapisan: "zee",
+  },
+  {
+    kunci: "pulau-terluar",
+    istilah: { id: "Pulau terluar", en: "Outer islands" },
+    arti: {
+      id: "Pulau yang menjadi titik garis pangkal batas wilayah Indonesia; sebagian dijaga pos TNI.",
+      en: "Islands that anchor Indonesia's territorial baselines; some are guarded by TNI posts.",
+    },
+    lapisan: "batas",
+  },
+  {
+    kunci: "plbn",
+    istilah: { id: "PLBN", en: "PLBN (border post)" },
+    arti: {
+      id: "Pos Lintas Batas Negara: gerbang resmi di perbatasan darat, misalnya dengan Malaysia, Timor-Leste, dan Papua Nugini.",
+      en: "Pos Lintas Batas Negara: official land border crossings, e.g. with Malaysia, Timor-Leste and Papua New Guinea.",
+    },
+    lapisan: "batas",
+  },
+  {
+    kunci: "kogabwilhan",
+    istilah: { id: "Kogabwilhan", en: "Kogabwilhan" },
+    arti: {
+      id: "Komando Gabungan Wilayah Pertahanan: tiga komando gabungan TNI yang membagi Indonesia menjadi wilayah barat, tengah, dan timur.",
+      en: "Joint Regional Defence Command: three TNI joint commands splitting Indonesia into western, central and eastern regions.",
+    },
+    lapisan: "tni",
+  },
+  {
+    kunci: "lantamal",
+    istilah: { id: "Lantamal", en: "Lantamal" },
+    arti: {
+      id: "Pangkalan Utama TNI AL: pangkalan angkatan laut tingkat utama yang mendukung kapal perang di wilayahnya.",
+      en: "Main Navy Base: a primary Indonesian Navy base supporting warships in its region.",
+    },
+    lapisan: "tni",
+  },
+  {
+    kunci: "lanud",
+    istilah: { id: "Lanud", en: "Lanud" },
+    arti: {
+      id: "Pangkalan Udara TNI AU. Radius tempur di peta digambar dari pangkalan seperti ini.",
+      en: "Indonesian Air Force air base. Combat radius circles on the map are drawn from bases like these.",
+    },
+    lapisan: "tni",
+  },
+  {
+    kunci: "radius-tempur",
+    istilah: { id: "Radius tempur", en: "Combat radius" },
+    arti: {
+      id: "Jarak terjauh yang bisa dicapai pesawat tempur untuk menjalankan misi lalu kembali ke pangkalan tanpa isi bahan bakar.",
+      en: "The farthest distance a combat aircraft can fly to a mission and return to base without refuelling.",
+    },
+    lapisan: "radius",
+  },
+  {
+    kunci: "landing-station",
+    istilah: { id: "Landing station", en: "Landing station" },
+    arti: {
+      id: "Stasiun di pantai tempat kabel bawah laut naik ke darat. Titik rawan karena banyak kabel bertemu di satu lokasi.",
+      en: "The coastal station where an undersea cable comes ashore. A weak point because many cables meet in one place.",
+    },
+    lapisan: "kabel",
+  },
+  {
+    kunci: "sipri",
+    istilah: { id: "SIPRI", en: "SIPRI" },
+    arti: {
+      id: "Stockholm International Peace Research Institute, sumber data belanja militer dan transfer senjata dunia.",
+      en: "Stockholm International Peace Research Institute, the source for world military spending and arms transfer data.",
+    },
+    lapisan: "sipri",
+  },
+  {
+    kunci: "tiv",
+    istilah: { id: "TIV", en: "TIV" },
+    arti: {
+      id: "Trend-Indicator Value dari SIPRI: ukuran volume transfer senjata berdasarkan kemampuan militernya, bukan harga jual.",
+      en: "SIPRI's Trend-Indicator Value: a measure of arms transfer volume based on military capability, not sale price.",
+    },
+    lapisan: "sipri",
+  },
+  {
+    kunci: "alutsista",
+    istilah: { id: "Alutsista", en: "Alutsista (major equipment)" },
+    arti: {
+      id: "Alat utama sistem senjata, misalnya pesawat tempur, kapal perang, kapal selam, dan tank.",
+      en: "Indonesian term for major weapon systems, such as fighter jets, warships, submarines and tanks.",
+    },
+  },
+  {
+    kunci: "osint",
+    istilah: { id: "OSINT", en: "OSINT" },
+    arti: {
+      id: "Open Source Intelligence: analisis dari data terbuka seperti sinyal publik, citra satelit, dan dokumen resmi. Seluruh peta ini dibangun dengan cara itu.",
+      en: "Open Source Intelligence: analysis built from open data such as public signals, satellite imagery and official documents. This whole map is built that way.",
+    },
+  },
+];
+
+/** Huruf kecil, tanpa aksen, spasi dirapikan: "  Zóna  EKONOMI " -> "zona ekonomi". */
+export function normalkan(teks: string | null | undefined): string {
+  return String(teks ?? "")
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Entri yang cocok dengan kueri. Cocok di nama istilah (bahasa mana pun, jadi "EEZ" tetap menemukan ZEE
+ * di mode Indonesia) didahulukan, lalu cocok di penjelasan bahasa aktif. Masing-masing urut abjad.
+ * Kueri kosong mengembalikan semua entri urut abjad.
+ */
+export function cariIstilah(kueri: string, lang: Lang, daftar: EntriGlosarium[] = GLOSARIUM): EntriGlosarium[] {
+  const urut = [...daftar].sort((a, b) => normalkan(a.istilah[lang]).localeCompare(normalkan(b.istilah[lang])));
+  const k = normalkan(kueri);
+  if (!k) return urut;
+  const diNama = (e: EntriGlosarium) => normalkan(e.istilah.id).includes(k) || normalkan(e.istilah.en).includes(k);
+  return [...urut.filter(diNama), ...urut.filter((e) => !diNama(e) && normalkan(e.arti[lang]).includes(k))];
+}
