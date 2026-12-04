@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, ClipboardCopy, Download, X } from "lucide-react";
-import { barisTabelAnggaran, deskripsiAnggaran, labelBatangAnggaran, persenBertanda } from "@/lib/aksesGrafik";
+import { barisTabelAnggaran, deskripsiAnggaran, deskripsiKawasan, labelBatangAnggaran, persenBertanda } from "@/lib/aksesGrafik";
 import { unduhTeks } from "@/lib/ekspor";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
 import { cekKualitasSemua, laporanMarkdown, namaBerkasLaporan, ringkasKualitas, teksBagikan } from "@/lib/laporanData";
@@ -129,6 +129,10 @@ function BarHorizontal({ data, lang }: { data: Tabel["anggaran_kawasan"]; lang: 
           )}
         </div>
       ))}
+      {/* Urutan baru ikut dibacakan pembaca layar saat tombol urutkan ditekan. */}
+      <p className="sr-only" aria-live="polite">
+        {deskripsiKawasan(data, kunci, lang)}
+      </p>
       {peringkat && <div className="pt-1 text-[10px] text-muted">{terjemah(lang, "data_region_rank", peringkat)}</div>}
       <div className="pt-1 text-[9.5px] text-dim">{terjemah(lang, "data_region_note")}</div>
     </div>

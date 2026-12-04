@@ -4,7 +4,7 @@
  */
 
 import { formatAngka, terjemah, type Lang } from "./i18n";
-import { perubahanTahunan, type BarisAnggaran } from "./tabelData";
+import { belanjaPerPersonel, perubahanTahunan, urutKawasan, type BarisAnggaran, type BarisKawasan, type KunciKawasan } from "./tabelData";
 
 export interface BarisAnggaranGrafik extends BarisAnggaran {
   keyakinan?: string;
@@ -78,4 +78,30 @@ export function barisTabelAnggaran(data: BarisAnggaranGrafik[], lang: Lang): Bar
         perkiraan: d.keyakinan === "rendah",
       };
     });
+}
+
+/** Nilai kawasan yang dibacakan, dengan satuan sesuai kunci urutan. */
+export function nilaiKawasanTeks(d: BarisKawasan, kunci: KunciKawasan, lang: Lang): string {
+  if (kunci === "usd") return Number.isFinite(d.usd_miliar) ? `$${formatAngka(d.usd_miliar, lang, 1)} B` : "–";
+  if (kunci === "pdb") return Number.isFinite(d.persen_pdb) ? `${formatAngka(d.persen_pdb, lang, 1)}%` : "–";
+  const v = belanjaPerPersonel(d);
+  return v == null ? "–" : terjemah(lang, "data_per_personnel", { n: formatAngka(v, lang) });
+}
+
+const LABEL_KUNCI = { usd: "data_sort_usd", pdb: "data_sort_gdp", personel: "data_sort_personnel" } as const;
+
+/**
+ * Teks alternatif grafik perbandingan kawasan untuk urutan yang sedang aktif: tiga negara teratas dan posisi
+ * Indonesia. Dipakai di wilayah aria-live supaya perubahan urutan ikut dibacakan.
+ */
+export function deskripsiKawasan(data: BarisKawasan[], kunci: KunciKawasan, lang: Lang): string {
+  if (data.length === 0) return terjemah(lang, "alt_empty");
+  const urut = urutKawasan(data, kunci);
+  const daftar = urut
+    .slice(0, 3)
+    .map((d, i) => `${i + 1}. ${d.negara} ${nilaiKawasanTeks(d, kunci, lang)}`)
+    .join(", ");
+  const teks = terjemah(lang, "alt_region", { kunci: terjemah(lang, LABEL_KUNCI[kunci]), daftar });
+  const pos = urut.findIndex((d) => d.negara === "Indonesia");
+  return pos < 0 ? teks : `${teks} ${terjemah(lang, "alt_region_id", { pos: pos + 1, n: urut.length })}`;
 }

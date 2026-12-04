@@ -409,6 +409,8 @@ const KAMUS = {
   alt_show_table: { id: "Lihat sebagai tabel", en: "Show as table" },
   alt_show_chart: { id: "Lihat sebagai grafik", en: "Show as chart" },
   alt_col_change: { id: "Perubahan", en: "Change" },
+  alt_region: { id: "Perbandingan kawasan diurutkan menurut {kunci}. Tiga teratas: {daftar}.", en: "Regional comparison sorted by {kunci}. Top three: {daftar}." },
+  alt_region_id: { id: "Indonesia di urutan {pos} dari {n}.", en: "Indonesia is #{pos} of {n}." },
   alt_budget_low: { id: "{n} tahun (batang kuning) belum terealisasi.", en: "{n} year(s) (yellow bars) not yet realised." },
   ships_live_note: { id: "Live via aisstream.io, diperbarui tiap menit; sisanya dari snapshot 30 menit.", en: "Live via aisstream.io, refreshed every minute; the rest from the 30-minute snapshot." },
 } satisfies Kamus;
