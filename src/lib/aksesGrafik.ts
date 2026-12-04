@@ -105,3 +105,10 @@ export function deskripsiKawasan(data: BarisKawasan[], kunci: KunciKawasan, lang
   const pos = urut.findIndex((d) => d.negara === "Indonesia");
   return pos < 0 ? teks : `${teks} ${terjemah(lang, "alt_region_id", { pos: pos + 1, n: urut.length })}`;
 }
+
+/** Keterangan tabel alutsista (elemen caption) yang ikut berubah saat tabel disaring per matra. */
+export function keteranganAlutsista(n: number, matra: string | null, lang: Lang): string {
+  return matra
+    ? terjemah(lang, "alt_equipment_branch", { n, matra })
+    : terjemah(lang, "alt_equipment_all", { n });
+}
