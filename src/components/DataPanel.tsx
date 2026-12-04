@@ -6,7 +6,7 @@ import { barisTabelAnggaran, deskripsiAnggaran, deskripsiKawasan, labelBatangAng
 import { unduhTeks } from "@/lib/ekspor";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
 import { cekKualitasSemua, laporanMarkdown, namaBerkasLaporan, ringkasKualitas, teksBagikan } from "@/lib/laporanData";
-import { belanjaPerPersonel, cagrAnggaran, keCsv, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
+import { belanjaPerPersonel, cagrAnggaran, csvKawasan, keCsv, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 
 interface Tabel {
@@ -134,7 +134,19 @@ function BarHorizontal({ data, lang }: { data: Tabel["anggaran_kawasan"]; lang: 
         {deskripsiKawasan(data, kunci, lang)}
       </p>
       {peringkat && <div className="pt-1 text-[10px] text-muted">{terjemah(lang, "data_region_rank", peringkat)}</div>}
-      <div className="pt-1 text-[9.5px] text-dim">{terjemah(lang, "data_region_note")}</div>
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div className="text-[9.5px] text-dim">{terjemah(lang, "data_region_note")}</div>
+        <button
+          type="button"
+          className="flex items-center gap-1 border border-white/10 px-2 py-0.5 text-[10px] text-muted hover:text-text"
+          onClick={() => {
+            const { nama, isi } = csvKawasan(data, kunci);
+            unduhTeks(isi, nama, "text/csv");
+          }}
+        >
+          <Download size={12} /> {terjemah(lang, "data_download_csv")}
+        </button>
+      </div>
     </div>
   );
 }

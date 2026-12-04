@@ -150,3 +150,27 @@ export function keCsv<T extends object>(baris: T[], kolom: (keyof T & string)[])
   const isi = baris.map((b) => kolom.map((k) => sel(b[k])).join(","));
   return "﻿" + [kolom.join(","), ...isi].join("\n") + "\n";
 }
+
+/**
+ * CSV perbandingan kawasan dengan urutan yang sedang dilihat, plus kolom belanja per personel (ribu USD)
+ * yang di layar hanya muncul sebagai teks. Nama berkas ikut menyebut urutannya.
+ */
+export function csvKawasan<T extends BarisKawasan & { keyakinan?: string; sumber?: string }>(
+  data: T[],
+  kunci: KunciKawasan,
+): { nama: string; isi: string } {
+  const baris = urutKawasan(data, kunci).map((d) => {
+    const per = belanjaPerPersonel(d);
+    return {
+      negara: d.negara,
+      usd_miliar: d.usd_miliar,
+      persen_pdb: d.persen_pdb,
+      personel_ribu: d.personel_ribu,
+      per_personel_ribu_usd: per == null ? null : Math.round(per * 10) / 10,
+      keyakinan: d.keyakinan,
+      sumber: d.sumber,
+    };
+  });
+  const kolom = ["negara", "usd_miliar", "persen_pdb", "personel_ribu", "per_personel_ribu_usd", "keyakinan", "sumber"] as const;
+  return { nama: `perbandingan_kawasan_${kunci}.csv`, isi: keCsv(baris, [...kolom]) };
+}

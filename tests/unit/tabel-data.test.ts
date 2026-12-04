@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { belanjaPerPersonel, cagrAnggaran, keCsv, lonjakanTerbesar, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan } from "@/lib/tabelData";
+import { belanjaPerPersonel, cagrAnggaran, csvKawasan, keCsv, lonjakanTerbesar, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan } from "@/lib/tabelData";
 
 describe("perubahan anggaran per tahun", () => {
   it("dibandingkan dengan tahun tepat sebelumnya, tahun bolong tidak", () => {
@@ -144,5 +144,36 @@ describe("ekspor CSV", () => {
       "Leopard 2,103,aktif",
       "",
     ]);
+  });
+});
+
+describe("CSV perbandingan kawasan", () => {
+  it("mengikuti urutan aktif dan menambah kolom per personel", () => {
+    const { nama, isi } = csvKawasan(
+      [
+        { negara: "Indonesia", usd_miliar: 9.2, persen_pdb: 0.7, personel_ribu: 404, keyakinan: "sedang", sumber: "SIPRI" },
+        { negara: "Singapura", usd_miliar: 13.2, persen_pdb: 2.8, personel_ribu: 51, keyakinan: "tinggi", sumber: "SIPRI" },
+        { negara: "Malaysia", usd_miliar: 4.3, persen_pdb: 1.0, sumber: "SIPRI, IISS" },
+      ],
+      "personel",
+    );
+    expect(nama).toBe("perbandingan_kawasan_personel.csv");
+    expect(isi.slice(1).split("\n")).toEqual([
+      "negara,usd_miliar,persen_pdb,personel_ribu,per_personel_ribu_usd,keyakinan,sumber",
+      "Singapura,13.2,2.8,51,258.8,tinggi,SIPRI",
+      "Indonesia,9.2,0.7,404,22.8,sedang,SIPRI",
+      'Malaysia,4.3,1,,,,"SIPRI, IISS"',
+      "",
+    ]);
+  });
+
+  it("urutan USD dan PDB menghasilkan nama berkas berbeda", () => {
+    const data = [
+      { negara: "A", usd_miliar: 1, persen_pdb: 3 },
+      { negara: "B", usd_miliar: 2, persen_pdb: 1 },
+    ];
+    expect(csvKawasan(data, "usd").isi.split("\n")[1]).toMatch(/^B,/);
+    expect(csvKawasan(data, "pdb").isi.split("\n")[1]).toMatch(/^A,/);
+    expect(csvKawasan(data, "pdb").nama).toBe("perbandingan_kawasan_pdb.csv");
   });
 });
