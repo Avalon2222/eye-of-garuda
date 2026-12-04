@@ -36,3 +36,18 @@ export function deskripsiAnggaran(data: BarisAnggaranGrafik[], lang: Lang): stri
   const rendah = urut.filter((d) => d.keyakinan === "rendah").length;
   return rendah > 0 ? `${teks} ${terjemah(lang, "alt_budget_low", { n: rendah })}` : teks;
 }
+
+/** Persen dengan tanda: "+12,5%" / "-3,0%" sesuai bahasa. */
+export function persenBertanda(n: number, lang: Lang): string {
+  return `${n > 0 ? "+" : ""}${formatAngka(n, lang, 1)}%`;
+}
+
+/**
+ * Label satu batang anggaran untuk tooltip dan pembaca layar, misalnya "2021: Rp 137,3 T · +16,5% dari 2020".
+ * Perubahan tahunan dilewati kalau tahun sebelumnya tidak ada (null/undefined).
+ */
+export function labelBatangAnggaran(d: BarisAnggaran, persen: number | null | undefined, lang: Lang): string {
+  const nilai = `${d.tahun}: Rp ${rp(d.rp_triliun, lang)} T`;
+  if (persen == null || !Number.isFinite(persen)) return nilai;
+  return `${nilai} · ${terjemah(lang, "data_budget_yoy", { pct: persenBertanda(persen, lang), tahun: d.tahun - 1 })}`;
+}

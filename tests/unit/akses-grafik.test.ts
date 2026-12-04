@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deskripsiAnggaran } from "@/lib/aksesGrafik";
+import { deskripsiAnggaran, labelBatangAnggaran, persenBertanda } from "@/lib/aksesGrafik";
 import { type TabelData } from "@/lib/laporanData";
 import { bacaData } from "./bantu";
 
@@ -25,5 +25,23 @@ describe("teks alternatif grafik anggaran", () => {
 
   it("data asli menyebut 12 tahun", () => {
     expect(deskripsiAnggaran(tabel.anggaran_indonesia, "id")).toContain("2015–2026 (12 tahun)");
+  });
+});
+
+describe("label per batang anggaran", () => {
+  it("nilai plus perubahan dari tahun sebelumnya", () => {
+    expect(labelBatangAnggaran({ tahun: 2021, rp_triliun: 137.3 }, 16.46, "id")).toBe("2021: Rp 137,3 T · +16,5% dari 2020");
+    expect(labelBatangAnggaran({ tahun: 2021, rp_triliun: 137.3 }, -2, "en")).toBe("2021: Rp 137.3 T · -2.0% vs 2020");
+  });
+
+  it("tanpa tahun sebelumnya hanya nilai", () => {
+    expect(labelBatangAnggaran({ tahun: 2015, rp_triliun: 102.3 }, null, "id")).toBe("2015: Rp 102,3 T");
+    expect(labelBatangAnggaran({ tahun: 2015, rp_triliun: 102.3 }, undefined, "en")).toBe("2015: Rp 102.3 T");
+    expect(labelBatangAnggaran({ tahun: 2015, rp_triliun: 102.3 }, Number.NaN, "en")).toBe("2015: Rp 102.3 T");
+  });
+
+  it("persen bertanda", () => {
+    expect(persenBertanda(0, "id")).toBe("0,0%");
+    expect(persenBertanda(3.25, "en")).toBe("+3.3%");
   });
 });

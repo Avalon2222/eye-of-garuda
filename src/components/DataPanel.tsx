@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, ClipboardCopy, Download, X } from "lucide-react";
-import { deskripsiAnggaran } from "@/lib/aksesGrafik";
+import { deskripsiAnggaran, labelBatangAnggaran, persenBertanda } from "@/lib/aksesGrafik";
 import { unduhTeks } from "@/lib/ekspor";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
 import { cekKualitasSemua, laporanMarkdown, namaBerkasLaporan, ringkasKualitas, teksBagikan } from "@/lib/laporanData";
@@ -15,29 +15,21 @@ interface Tabel {
   alutsista: { matra: string; nama: string; jumlah: number; status: string; sumber: string }[];
 }
 
-function persenBertanda(n: number, lang: Lang): string {
-  return `${n > 0 ? "+" : ""}${formatAngka(n, lang, 1)}%`;
-}
-
 function BarVertikal({ data, lang }: { data: Tabel["anggaran_indonesia"]; lang: Lang }) {
   const maks = Math.max(...data.map((d) => d.rp_triliun));
   const yoy = new Map(perubahanTahunan(data).map((p) => [p.tahun, p.persen]));
   const W = 560, H = 170, pad = 28;
   const lebar = (W - pad * 2) / data.length;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={deskripsiAnggaran(data, lang)}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="group" aria-label={deskripsiAnggaran(data, lang)}>
       {data.map((d, i) => {
         const h = ((H - 40) * d.rp_triliun) / maks;
         const x = pad + i * lebar + 4;
+        const label = labelBatangAnggaran(d, yoy.get(d.tahun), lang);
         return (
-          <g key={d.tahun}>
-            <title>
-              {(() => {
-                const p = yoy.get(d.tahun);
-                const nilai = `${d.tahun}: Rp ${formatAngka(d.rp_triliun, lang, 1)} T`;
-                return p == null ? nilai : `${nilai} · ${terjemah(lang, "data_budget_yoy", { pct: persenBertanda(p, lang), tahun: d.tahun - 1 })}`;
-              })()}
-            </title>
+          // Setiap batang bisa difokus dengan Tab, jadi pengguna keyboard bisa membaca nilainya satu per satu.
+          <g key={d.tahun} tabIndex={0} role="img" aria-label={label} className="outline-none [&:focus-visible>rect]:stroke-white">
+            <title>{label}</title>
             <rect x={x} y={H - 24 - h} width={lebar - 8} height={h} fill={d.keyakinan === "rendah" ? "rgba(251,191,36,0.55)" : "rgba(255,90,60,0.75)"} />
             <text x={x + (lebar - 8) / 2} y={H - 28 - h} textAnchor="middle" fontSize="9" fill="#e5e7eb">
               {d.rp_triliun.toFixed(0)}
