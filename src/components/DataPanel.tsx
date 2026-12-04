@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, ClipboardCopy, Download, X } from "lucide-react";
-import { deskripsiAnggaran, labelBatangAnggaran, persenBertanda } from "@/lib/aksesGrafik";
+import { barisTabelAnggaran, deskripsiAnggaran, labelBatangAnggaran, persenBertanda } from "@/lib/aksesGrafik";
 import { unduhTeks } from "@/lib/ekspor";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
 import { cekKualitasSemua, laporanMarkdown, namaBerkasLaporan, ringkasKualitas, teksBagikan } from "@/lib/laporanData";
@@ -44,6 +44,31 @@ function BarVertikal({ data, lang }: { data: Tabel["anggaran_indonesia"]; lang: 
         {terjemah(lang, "data_budget_axis")}
       </text>
     </svg>
+  );
+}
+
+function TabelAnggaran({ data, lang }: { data: Tabel["anggaran_indonesia"]; lang: Lang }) {
+  return (
+    <table className="w-full text-[11px]">
+      <thead className="text-dim">
+        <tr>
+          <th scope="col" className="py-1 pr-3 text-left font-normal">{terjemah(lang, "report_col_year")}</th>
+          <th scope="col" className="py-1 pr-3 text-right font-normal">{terjemah(lang, "report_col_budget")}</th>
+          <th scope="col" className="py-1 pr-3 text-right font-normal">{terjemah(lang, "report_col_gdp")}</th>
+          <th scope="col" className="py-1 text-right font-normal">{terjemah(lang, "alt_col_change")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {barisTabelAnggaran(data, lang).map((b) => (
+          <tr key={b.tahun} className={`border-t border-white/5 ${b.perkiraan ? "text-amber-300" : "text-text"}`}>
+            <th scope="row" className="py-1 pr-3 text-left font-normal">{b.tahun}</th>
+            <td className="py-1 pr-3 text-right tabular-nums">{b.pagu}</td>
+            <td className="py-1 pr-3 text-right tabular-nums">{b.pdb}</td>
+            <td className="py-1 text-right tabular-nums">{b.perubahan}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -113,6 +138,7 @@ function BarHorizontal({ data, lang }: { data: Tabel["anggaran_kawasan"]; lang: 
 export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () => void }) {
   const [t, setT] = useState<Tabel | null>(null);
   const [matra, setMatra] = useState<string | null>(null);
+  const [anggaranTabel, setAnggaranTabel] = useState(false);
   const [disalin, setDisalin] = useState(false);
   const salinTeks = async (teks: string) => {
     try {
@@ -143,8 +169,18 @@ export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () =
           {!t && <div className="text-dim">{terjemah(lang, "loading")}…</div>}
           {t && (
             <>
-              <div className="label-kecil mb-1">{terjemah(lang, "data_budget_title")}</div>
-              <BarVertikal data={t.anggaran_indonesia} lang={lang} />
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <div className="label-kecil">{terjemah(lang, "data_budget_title")}</div>
+                <button
+                  type="button"
+                  aria-pressed={anggaranTabel}
+                  className="border border-white/10 px-1.5 py-0.5 text-[10px] text-muted hover:text-text"
+                  onClick={() => setAnggaranTabel((v) => !v)}
+                >
+                  {terjemah(lang, anggaranTabel ? "alt_show_chart" : "alt_show_table")}
+                </button>
+              </div>
+              {anggaranTabel ? <TabelAnggaran data={t.anggaran_indonesia} lang={lang} /> : <BarVertikal data={t.anggaran_indonesia} lang={lang} />}
               <RingkasLonjakan data={t.anggaran_indonesia} lang={lang} />
               <div className="label-kecil mb-2 mt-4">{terjemah(lang, "data_region_title")}</div>
               <BarHorizontal data={t.anggaran_kawasan} lang={lang} />

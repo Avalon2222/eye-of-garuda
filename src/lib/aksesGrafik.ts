@@ -4,10 +4,11 @@
  */
 
 import { formatAngka, terjemah, type Lang } from "./i18n";
-import { type BarisAnggaran } from "./tabelData";
+import { perubahanTahunan, type BarisAnggaran } from "./tabelData";
 
 export interface BarisAnggaranGrafik extends BarisAnggaran {
   keyakinan?: string;
+  persen_pdb?: number | null;
 }
 
 function rp(n: number, lang: Lang): string {
@@ -50,4 +51,31 @@ export function labelBatangAnggaran(d: BarisAnggaran, persen: number | null | un
   const nilai = `${d.tahun}: Rp ${rp(d.rp_triliun, lang)} T`;
   if (persen == null || !Number.isFinite(persen)) return nilai;
   return `${nilai} · ${terjemah(lang, "data_budget_yoy", { pct: persenBertanda(persen, lang), tahun: d.tahun - 1 })}`;
+}
+
+export interface BarisTabelAnggaran {
+  tahun: number;
+  pagu: string;
+  pdb: string;
+  perubahan: string;
+  /** true untuk tahun yang angkanya masih perkiraan (batang kuning di grafik). */
+  perkiraan: boolean;
+}
+
+/** Versi tabel dari grafik anggaran, sudah diformat sesuai bahasa dan diurutkan menurut tahun. */
+export function barisTabelAnggaran(data: BarisAnggaranGrafik[], lang: Lang): BarisTabelAnggaran[] {
+  const yoy = new Map(perubahanTahunan(data).map((p) => [p.tahun, p.persen]));
+  return [...data]
+    .filter((d) => Number.isFinite(d.tahun) && Number.isFinite(d.rp_triliun))
+    .sort((a, b) => a.tahun - b.tahun)
+    .map((d) => {
+      const p = yoy.get(d.tahun);
+      return {
+        tahun: d.tahun,
+        pagu: `Rp ${rp(d.rp_triliun, lang)} T`,
+        pdb: d.persen_pdb == null || !Number.isFinite(d.persen_pdb) ? "–" : `${formatAngka(d.persen_pdb, lang, 1)}%`,
+        perubahan: p == null || !Number.isFinite(p) ? "–" : persenBertanda(p, lang),
+        perkiraan: d.keyakinan === "rendah",
+      };
+    });
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deskripsiAnggaran, labelBatangAnggaran, persenBertanda } from "@/lib/aksesGrafik";
+import { barisTabelAnggaran, deskripsiAnggaran, labelBatangAnggaran, persenBertanda } from "@/lib/aksesGrafik";
 import { type TabelData } from "@/lib/laporanData";
 import { bacaData } from "./bantu";
 
@@ -43,5 +43,30 @@ describe("label per batang anggaran", () => {
   it("persen bertanda", () => {
     expect(persenBertanda(0, "id")).toBe("0,0%");
     expect(persenBertanda(3.25, "en")).toBe("+3.3%");
+  });
+});
+
+describe("grafik anggaran sebagai tabel", () => {
+  it("diurutkan menurut tahun, diformat, dan menandai perkiraan", () => {
+    const baris = barisTabelAnggaran(
+      [
+        { tahun: 2021, rp_triliun: 110, persen_pdb: 0.8, keyakinan: "sedang" },
+        { tahun: 2020, rp_triliun: 100, persen_pdb: null, keyakinan: "sedang" },
+        { tahun: 2022, rp_triliun: 99, persen_pdb: 0.75, keyakinan: "rendah" },
+      ],
+      "id",
+    );
+    expect(baris).toEqual([
+      { tahun: 2020, pagu: "Rp 100,0 T", pdb: "–", perubahan: "–", perkiraan: false },
+      { tahun: 2021, pagu: "Rp 110,0 T", pdb: "0,8%", perubahan: "+10,0%", perkiraan: false },
+      { tahun: 2022, pagu: "Rp 99,0 T", pdb: "0,8%", perubahan: "-10,0%", perkiraan: true },
+    ]);
+  });
+
+  it("baris rusak dibuang, data asli lengkap 12 tahun", () => {
+    expect(barisTabelAnggaran([{ tahun: 2020, rp_triliun: Number.NaN }], "en")).toEqual([]);
+    const asli = barisTabelAnggaran(tabel.anggaran_indonesia, "en");
+    expect(asli).toHaveLength(12);
+    expect(asli[0].perubahan).toBe("–");
   });
 });
