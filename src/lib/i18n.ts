@@ -400,6 +400,13 @@ const KAMUS = {
   data_share_note: { id: "Maks. 280 karakter, siap ditempel ke unggahan media sosial.", en: "Max 280 characters, ready to paste into a social post." },
   data_share_copy: { id: "Salin", en: "Copy" },
   data_share_copied: { id: "Tersalin", en: "Copied" },
+  // aksesibilitas grafik di panel Data & budget
+  alt_empty: { id: "Grafik belum berisi data.", en: "The chart has no data yet." },
+  alt_budget: {
+    id: "Grafik batang pagu Kemhan {dari}–{sampai} ({n} tahun). Tertinggi Rp {maks} T ({tmaks}), terendah Rp {min} T ({tmin}).",
+    en: "Bar chart of the MoD budget ceiling {dari}–{sampai} ({n} years). Highest Rp {maks} T ({tmaks}), lowest Rp {min} T ({tmin}).",
+  },
+  alt_budget_low: { id: "{n} tahun (batang kuning) belum terealisasi.", en: "{n} year(s) (yellow bars) not yet realised." },
   ships_live_note: { id: "Live via aisstream.io, diperbarui tiap menit; sisanya dari snapshot 30 menit.", en: "Live via aisstream.io, refreshed every minute; the rest from the 30-minute snapshot." },
 } satisfies Kamus;
 

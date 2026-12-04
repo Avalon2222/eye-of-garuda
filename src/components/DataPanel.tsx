@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, ClipboardCopy, Download, X } from "lucide-react";
+import { deskripsiAnggaran } from "@/lib/aksesGrafik";
 import { unduhTeks } from "@/lib/ekspor";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
 import { cekKualitasSemua, laporanMarkdown, namaBerkasLaporan, ringkasKualitas, teksBagikan } from "@/lib/laporanData";
@@ -24,7 +25,7 @@ function BarVertikal({ data, lang }: { data: Tabel["anggaran_indonesia"]; lang: 
   const W = 560, H = 170, pad = 28;
   const lebar = (W - pad * 2) / data.length;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={deskripsiAnggaran(data, lang)}>
       {data.map((d, i) => {
         const h = ((H - 40) * d.rp_triliun) / maks;
         const x = pad + i * lebar + 4;
