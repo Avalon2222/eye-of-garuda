@@ -177,3 +177,21 @@ describe("CSV perbandingan kawasan", () => {
     expect(csvKawasan(data, "pdb").nama).toBe("perbandingan_kawasan_pdb.csv");
   });
 });
+
+describe("CSV aman dibuka di spreadsheet", () => {
+  it("teks yang mirip rumus diberi awalan kutip, angka negatif tidak", () => {
+    const csv = keCsv(
+      [
+        { nama: "=HYPERLINK(\"http://contoh\")", catatan: "+62 untuk Indonesia", nilai: -3.5, teks: "-12" },
+        { nama: "@SUM(A1)", catatan: "-- belum ada", nilai: 2, teks: "–" },
+      ],
+      ["nama", "catatan", "nilai", "teks"],
+    );
+    expect(csv.slice(1).split("\n")).toEqual([
+      "nama,catatan,nilai,teks",
+      '"\'=HYPERLINK(""http://contoh"")",\'+62 untuk Indonesia,-3.5,-12',
+      "'@SUM(A1),'-- belum ada,2,–",
+      "",
+    ]);
+  });
+});
