@@ -139,12 +139,14 @@ export function saringAlutsista<T extends BarisAlutsista>(data: T[], matra: stri
 /**
  * Baris objek jadi teks CSV dengan kolom sesuai urutan `kolom`. Sel yang memuat koma, kutip, atau baris baru
  * dibungkus kutip ganda; nilai kosong (null/undefined/NaN) jadi sel kosong. Diawali BOM supaya Excel
- * membaca huruf non-ASCII dengan benar.
+ * membaca huruf non-ASCII dengan benar. Teks yang diawali = + - @ (bukan angka) diberi awalan kutip tunggal
+ * supaya tidak dijalankan sebagai rumus saat dibuka di Excel/Sheets (CSV injection).
  */
 export function keCsv<T extends object>(baris: T[], kolom: (keyof T & string)[]): string {
   const sel = (v: unknown): string => {
     if (v == null || (typeof v === "number" && !Number.isFinite(v))) return "";
-    const s = String(v);
+    let s = String(v);
+    if (typeof v === "string" && /^[=+\-@\t\r]/.test(s) && !Number.isFinite(Number(s))) s = `'${s}`;
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const isi = baris.map((b) => kolom.map((k) => sel(b[k])).join(","));
