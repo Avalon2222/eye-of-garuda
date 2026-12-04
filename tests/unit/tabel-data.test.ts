@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { belanjaPerPersonel, cagrAnggaran, csvKawasan, keCsv, lonjakanTerbesar, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan } from "@/lib/tabelData";
+import { belanjaPerPersonel, cagrAnggaran, csvKawasan, keCsv, namaBerkasAlutsista, lonjakanTerbesar, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan } from "@/lib/tabelData";
 
 describe("perubahan anggaran per tahun", () => {
   it("dibandingkan dengan tahun tepat sebelumnya, tahun bolong tidak", () => {
@@ -193,5 +193,14 @@ describe("CSV aman dibuka di spreadsheet", () => {
       "'@SUM(A1),'-- belum ada,2,–",
       "",
     ]);
+  });
+});
+
+describe("nama berkas CSV alutsista", () => {
+  it("menyebut matra yang sedang disaring", () => {
+    expect(namaBerkasAlutsista(null)).toBe("alutsista.csv");
+    expect(namaBerkasAlutsista("TNI AL")).toBe("alutsista_tni-al.csv");
+    expect(namaBerkasAlutsista("Angkatan Udara (TNI-AU)")).toBe("alutsista_angkatan-udara-tni-au.csv");
+    expect(namaBerkasAlutsista("  ")).toBe("alutsista.csv");
   });
 });

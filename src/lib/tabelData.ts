@@ -176,3 +176,17 @@ export function csvKawasan<T extends BarisKawasan & { keyakinan?: string; sumber
   const kolom = ["negara", "usd_miliar", "persen_pdb", "personel_ribu", "per_personel_ribu_usd", "keyakinan", "sumber"] as const;
   return { nama: `perbandingan_kawasan_${kunci}.csv`, isi: keCsv(baris, [...kolom]) };
 }
+
+/**
+ * Nama berkas CSV alutsista: "alutsista.csv" untuk semua matra, "alutsista_tni-al.csv" kalau tabelnya
+ * sedang disaring, supaya unduhan yang tersaring tidak tertukar dengan daftar lengkap.
+ */
+export function namaBerkasAlutsista(matra: string | null): string {
+  const slug = (matra ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return slug ? `alutsista_${slug}.csv` : "alutsista.csv";
+}

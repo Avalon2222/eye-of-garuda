@@ -6,7 +6,7 @@ import { barisTabelAnggaran, deskripsiAnggaran, deskripsiKawasan, keteranganAlut
 import { unduhTeks } from "@/lib/ekspor";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
 import { cekKualitasSemua, laporanMarkdown, namaBerkasLaporan, ringkasKualitas, teksBagikan } from "@/lib/laporanData";
-import { belanjaPerPersonel, cagrAnggaran, csvKawasan, keCsv, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
+import { belanjaPerPersonel, cagrAnggaran, csvKawasan, keCsv, namaBerkasAlutsista, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 
 interface Tabel {
@@ -255,7 +255,7 @@ export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () =
                 <button
                   type="button"
                   className="flex items-center gap-1 border border-white/10 px-2 py-1 text-muted hover:text-text"
-                  onClick={() => unduhTeks(keCsv(saringAlutsista(t.alutsista, matra), ["matra", "nama", "jumlah", "status", "sumber"]), "alutsista.csv", "text/csv")}
+                  onClick={() => unduhTeks(keCsv(saringAlutsista(t.alutsista, matra), ["matra", "nama", "jumlah", "status", "sumber"]), namaBerkasAlutsista(matra), "text/csv")}
                 >
                   <Download size={12} /> {terjemah(lang, "data_download_csv")}: {terjemah(lang, "data_equipment_title")}
                 </button>
