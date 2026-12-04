@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barisTabelAnggaran, deskripsiAnggaran, deskripsiKawasan, labelBatangAnggaran, nilaiKawasanTeks, persenBertanda } from "@/lib/aksesGrafik";
+import { barisTabelAnggaran, deskripsiAnggaran, deskripsiKawasan, keteranganAlutsista, labelBatangAnggaran, nilaiKawasanTeks, persenBertanda } from "@/lib/aksesGrafik";
 import { type TabelData } from "@/lib/laporanData";
 import { bacaData } from "./bantu";
 
@@ -95,5 +95,13 @@ describe("teks alternatif perbandingan kawasan", () => {
 
   it("tanpa Indonesia tidak menyebut posisi", () => {
     expect(deskripsiKawasan(kawasan.slice(1), "usd", "en")).not.toContain("Indonesia");
+  });
+});
+
+describe("keterangan tabel alutsista", () => {
+  it("menyebut jumlah baris dan saringan matra", () => {
+    expect(keteranganAlutsista(24, null, "id")).toBe("Daftar alutsista utama: 24 baris dari semua matra.");
+    expect(keteranganAlutsista(7, "TNI AL", "id")).toBe("Daftar alutsista utama: 7 baris, disaring untuk TNI AL.");
+    expect(keteranganAlutsista(7, "TNI AL", "en")).toBe("Major equipment list: 7 rows, filtered to TNI AL.");
   });
 });

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, ClipboardCopy, Download, X } from "lucide-react";
-import { barisTabelAnggaran, deskripsiAnggaran, deskripsiKawasan, labelBatangAnggaran, persenBertanda } from "@/lib/aksesGrafik";
+import { barisTabelAnggaran, deskripsiAnggaran, deskripsiKawasan, keteranganAlutsista, labelBatangAnggaran, persenBertanda } from "@/lib/aksesGrafik";
 import { unduhTeks } from "@/lib/ekspor";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
 import { cekKualitasSemua, laporanMarkdown, namaBerkasLaporan, ringkasKualitas, teksBagikan } from "@/lib/laporanData";
@@ -217,12 +217,15 @@ export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () =
                 ))}
               </div>
               <table className="w-full text-[11px]">
+                <caption className="sr-only" aria-live="polite">
+                  {keteranganAlutsista(saringAlutsista(t.alutsista, matra).length, matra, lang)}
+                </caption>
                 <thead className="text-dim">
                   <tr>
-                    <th className="hidden py-1 pr-3 text-left font-normal sm:table-cell">{terjemah(lang, "data_col_branch")}</th>
-                    <th className="py-1 pr-3 text-left font-normal">{terjemah(lang, "data_col_equipment")}</th>
-                    <th className="py-1 pr-3 text-right font-normal">{terjemah(lang, "data_col_qty")}</th>
-                    <th className="hidden py-1 text-left font-normal sm:table-cell">{terjemah(lang, "data_col_status")}</th>
+                    <th scope="col" className="hidden py-1 pr-3 text-left font-normal sm:table-cell">{terjemah(lang, "data_col_branch")}</th>
+                    <th scope="col" className="py-1 pr-3 text-left font-normal">{terjemah(lang, "data_col_equipment")}</th>
+                    <th scope="col" className="py-1 pr-3 text-right font-normal">{terjemah(lang, "data_col_qty")}</th>
+                    <th scope="col" className="hidden py-1 text-left font-normal sm:table-cell">{terjemah(lang, "data_col_status")}</th>
                   </tr>
                 </thead>
                 <tbody>
