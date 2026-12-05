@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   BATAS_IRAMA,
+  hitungKesegaran,
+  ringkasKesegaran,
   statusKesegaran,
   waktuSah,
+  type SumberKesegaran,
 } from "@/lib/kesegaran";
 
 const JAM = 3_600_000;
@@ -37,5 +40,27 @@ describe("statusKesegaran", () => {
 
   it("batas segar selalu lebih kecil dari batas agak lama", () => {
     for (const batas of Object.values(BATAS_IRAMA)) if (batas) expect(batas[0]).toBeLessThan(batas[1]);
+  });
+});
+
+const SUMBER: SumberKesegaran[] = [
+  { kunci: "fresh_src_ships", waktu: "2026-12-05T03:00:00Z", irama: "snapshot" },
+  { kunci: "fresh_src_satellites", waktu: "2026-11-20T00:00:00Z", irama: "harian" },
+  { kunci: "fresh_src_sipri", waktu: null, irama: "bulanan" },
+  { kunci: "fresh_src_layers", waktu: "2026-11-12", irama: "statis" },
+];
+
+describe("hitungKesegaran", () => {
+  it("yang bermasalah di atas, umur dihitung dari sekarang", () => {
+    const baris = hitungKesegaran(SUMBER, SEKARANG);
+    expect(baris.map((b) => b.status)).toEqual(["lama", "kosong", "segar", "statis"]);
+    expect(baris[0].kunci).toBe("fresh_src_satellites");
+    expect(baris[2].umurMs).toBe(1 * JAM);
+    expect(baris[1].tanggal).toBeNull();
+  });
+
+  it("ringkasan menghitung sumber yang perlu dicek", () => {
+    expect(ringkasKesegaran(hitungKesegaran(SUMBER, SEKARANG))).toEqual({ total: 4, perhatian: 2 });
+    expect(ringkasKesegaran([])).toEqual({ total: 0, perhatian: 0 });
   });
 });

@@ -40,3 +40,37 @@ export function statusKesegaran(umurMs: number | null, irama: Irama): StatusKese
   if (umurMs <= batas[1]) return "agak_lama";
   return "lama";
 }
+
+export interface SumberKesegaran {
+  /** kunci kamus untuk nama sumber, mis. "fresh_src_ships" */
+  kunci: "fresh_src_ships" | "fresh_src_satellites" | "fresh_src_sipri" | "fresh_src_layers";
+  waktu: string | null;
+  irama: Irama;
+}
+
+export interface BarisKesegaran extends SumberKesegaran {
+  tanggal: Date | null;
+  umurMs: number | null;
+  status: StatusKesegaran;
+}
+
+const URUTAN_STATUS: StatusKesegaran[] = ["lama", "agak_lama", "kosong", "segar", "statis"];
+
+/** Hitung umur + status tiap sumber; yang paling bermasalah di atas, urutan asli dipertahankan. */
+export function hitungKesegaran(sumber: SumberKesegaran[], sekarang = Date.now()): BarisKesegaran[] {
+  return sumber
+    .map((s) => {
+      const tanggal = waktuSah(s.waktu);
+      const umurMs = tanggal ? sekarang - tanggal.getTime() : null;
+      return { ...s, tanggal, umurMs, status: statusKesegaran(umurMs, s.irama) };
+    })
+    .map((b, i) => ({ b, i }))
+    .sort((x, y) => URUTAN_STATUS.indexOf(x.b.status) - URUTAN_STATUS.indexOf(y.b.status) || x.i - y.i)
+    .map(({ b }) => b);
+}
+
+/** Jumlah sumber yang perlu perhatian (lama, agak lama, atau tanpa cap waktu). */
+export function ringkasKesegaran(baris: BarisKesegaran[]): { total: number; perhatian: number } {
+  const perhatian = baris.filter((b) => b.status === "lama" || b.status === "agak_lama" || b.status === "kosong").length;
+  return { total: baris.length, perhatian };
+}
