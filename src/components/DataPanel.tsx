@@ -5,6 +5,7 @@ import { Check, ClipboardCopy, Download, X } from "lucide-react";
 import { barisTabelAnggaran, deskripsiAnggaran, deskripsiKawasan, keteranganAlutsista, labelBatangAnggaran, persenBertanda } from "@/lib/aksesGrafik";
 import { unduhTeks } from "@/lib/ekspor";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
+import { ambilSumberKesegaran, hitungKesegaran, ringkasKesegaran, teksKesegaran, teksWaktu, type BarisKesegaran, type StatusKesegaran } from "@/lib/kesegaran";
 import { cekKualitasSemua, laporanMarkdown, namaBerkasLaporan, ringkasKualitas, teksBagikan } from "@/lib/laporanData";
 import { belanjaPerPersonel, cagrAnggaran, csvKawasan, keCsv, namaBerkasAlutsista, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
 import { useFokusPanel } from "@/lib/useFokusPanel";
@@ -151,6 +152,51 @@ function BarHorizontal({ data, lang }: { data: Tabel["anggaran_kawasan"]; lang: 
   );
 }
 
+const WARNA_KESEGARAN: Record<StatusKesegaran, string> = {
+  segar: "text-emerald-300",
+  agak_lama: "text-amber-300",
+  lama: "text-red-400",
+  statis: "text-dim",
+  kosong: "text-dim",
+};
+
+/** Umur tiap sumber data (snapshot kapal, katalog satelit, SIPRI, lapisan statis) dibanding jadwalnya. */
+function KesegaranData({ lang }: { lang: Lang }) {
+  const [baris, setBaris] = useState<BarisKesegaran[] | null>(null);
+  useEffect(() => {
+    let aktif = true;
+    ambilSumberKesegaran().then((s) => {
+      if (aktif) setBaris(hitungKesegaran(s));
+    });
+    return () => {
+      aktif = false;
+    };
+  }, []);
+  if (!baris) return null;
+  const { total, perhatian } = ringkasKesegaran(baris);
+  return (
+    <>
+      <div className="label-kecil mb-1 mt-4">{terjemah(lang, "fresh_title")}</div>
+      <p className="mb-2 text-[10px] text-muted">{terjemah(lang, "fresh_note")}</p>
+      <p className={`mb-2 text-[11px] ${perhatian ? "text-amber-300" : "text-emerald-300"}`}>
+        {perhatian ? terjemah(lang, "fresh_attention", { n: perhatian, total }) : terjemah(lang, "fresh_ok", { total })}
+      </p>
+      <ul className="text-[10.5px]">
+        {baris.map((b) => (
+          <li key={b.kunci} className="flex flex-wrap justify-between gap-x-3 border-t border-white/5 py-0.5 text-muted" aria-label={teksKesegaran(b, lang)}>
+            <span>
+              <span aria-hidden="true" className={WARNA_KESEGARAN[b.status]}>●</span> <span className="text-text">{terjemah(lang, b.kunci)}</span> · {terjemah(lang, `fresh_sched_${b.irama}`)}
+            </span>
+            <span className="tabular-nums">
+              {teksWaktu(b, lang)} · <span className={WARNA_KESEGARAN[b.status]}>{terjemah(lang, `fresh_${b.status}`)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () => void }) {
   const [t, setT] = useState<Tabel | null>(null);
   const [matra, setMatra] = useState<string | null>(null);
@@ -288,6 +334,7 @@ export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () =
                   </>
                 );
               })()}
+              <KesegaranData lang={lang} />
               <div className="label-kecil mb-1 mt-4">{terjemah(lang, "data_share_title")}</div>
               <p className="mb-2 text-[10px] text-muted">{terjemah(lang, "data_share_note")}</p>
               <div className="flex items-start gap-2">
