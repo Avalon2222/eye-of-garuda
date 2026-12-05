@@ -5,7 +5,7 @@ import { Check, ClipboardCopy, Download, X } from "lucide-react";
 import { barisTabelAnggaran, deskripsiAnggaran, deskripsiKawasan, keteranganAlutsista, labelBatangAnggaran, persenBertanda } from "@/lib/aksesGrafik";
 import { unduhTeks } from "@/lib/ekspor";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
-import { ambilSumberKesegaran, hitungKesegaran, ringkasKesegaran, teksKesegaran, teksWaktu, type BarisKesegaran, type StatusKesegaran } from "@/lib/kesegaran";
+import { ambilSumberKesegaran, hitungKesegaran, kesegaranCsv, ringkasKesegaran, teksKesegaran, teksWaktu, type BarisKesegaran, type StatusKesegaran } from "@/lib/kesegaran";
 import { cekKualitasSemua, laporanMarkdown, namaBerkasLaporan, ringkasKualitas, teksBagikan } from "@/lib/laporanData";
 import { belanjaPerPersonel, cagrAnggaran, csvKawasan, keCsv, namaBerkasAlutsista, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
 import { useFokusPanel } from "@/lib/useFokusPanel";
@@ -193,6 +193,13 @@ function KesegaranData({ lang }: { lang: Lang }) {
           </li>
         ))}
       </ul>
+      <button
+        type="button"
+        className="mt-2 flex items-center gap-1 border border-white/10 px-2 py-1 text-[10px] text-muted hover:text-text"
+        onClick={() => unduhTeks(kesegaranCsv(baris, lang), "kesegaran_data.csv", "text/csv")}
+      >
+        <Download size={12} /> {terjemah(lang, "data_download_csv")}: {terjemah(lang, "fresh_download")}
+      </button>
     </>
   );
 }
