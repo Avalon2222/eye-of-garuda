@@ -3,6 +3,7 @@ import {
   ambilSumberKesegaran,
   BATAS_IRAMA,
   hitungKesegaran,
+  kesegaranCsv,
   ringkasKesegaran,
   statusKesegaran,
   teksKesegaran,
@@ -82,6 +83,16 @@ describe("teks kesegaran", () => {
   it("sumber tanpa cap waktu tampil sebagai strip", () => {
     const sipri = baris.find((b) => b.kunci === "fresh_src_sipri")!;
     expect(teksKesegaran(sipri, "en")).toBe("SIPRI arms imports: - (no timestamp)");
+  });
+});
+
+describe("kesegaranCsv", () => {
+  it("satu baris per sumber, umur dalam jam", () => {
+    const csv = kesegaranCsv(hitungKesegaran(SUMBER, SEKARANG), "en");
+    const baris = csv.replace("﻿", "").trim().split("\n");
+    expect(baris[0]).toBe("sumber,waktu,umur_jam,jadwal,status");
+    expect(baris).toContain("AIS ship snapshot,2026-12-05T03:00:00.000Z,1,snapshot,segar");
+    expect(baris).toContain("SIPRI arms imports,,,bulanan,kosong");
   });
 });
 

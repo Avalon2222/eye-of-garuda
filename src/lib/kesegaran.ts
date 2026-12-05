@@ -8,6 +8,7 @@
 
 import { formatTanggal, formatUmur } from "./waktu";
 import { terjemah, type Lang } from "./i18n";
+import { keCsv } from "./tabelData";
 import { URL_SNAPSHOT_RAW } from "./live/kapal";
 import { URL_KATALOG_RAW } from "./live/satelit";
 import { URL_SIPRI_RAW } from "./analisis";
@@ -90,6 +91,20 @@ export function teksWaktu(b: BarisKesegaran, lang: Lang): string {
 /** Satu kalimat untuk pembaca layar dan teks bagikan: "Ship snapshot: 4 Dec 2026 · 2 h ago (fresh)". */
 export function teksKesegaran(b: BarisKesegaran, lang: Lang): string {
   return `${terjemah(lang, b.kunci)}: ${teksWaktu(b, lang)} (${terjemah(lang, `fresh_${b.status}`)})`;
+}
+
+/** Tabel kesegaran sebagai CSV (UTF-8 BOM, aman dari CSV injection lewat keCsv). */
+export function kesegaranCsv(baris: BarisKesegaran[], lang: Lang): string {
+  return keCsv(
+    baris.map((b) => ({
+      sumber: terjemah(lang, b.kunci),
+      waktu: b.tanggal ? b.tanggal.toISOString() : "",
+      umur_jam: b.umurMs == null ? null : Math.round((b.umurMs / JAM) * 10) / 10,
+      jadwal: b.irama,
+      status: b.status,
+    })),
+    ["sumber", "waktu", "umur_jam", "jadwal", "status"],
+  );
 }
 
 type Pengambil = (url: string) => Promise<unknown>;
