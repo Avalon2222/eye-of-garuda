@@ -8,6 +8,9 @@
 
 import { formatTanggal, formatUmur } from "./waktu";
 import { terjemah, type Lang } from "./i18n";
+import { URL_SNAPSHOT_RAW } from "./live/kapal";
+import { URL_KATALOG_RAW } from "./live/satelit";
+import { URL_SIPRI_RAW } from "./analisis";
 
 export type Irama = "snapshot" | "harian" | "bulanan" | "statis";
 export type StatusKesegaran = "segar" | "agak_lama" | "lama" | "statis" | "kosong";
@@ -87,4 +90,47 @@ export function teksWaktu(b: BarisKesegaran, lang: Lang): string {
 /** Satu kalimat untuk pembaca layar dan teks bagikan: "Ship snapshot: 4 Dec 2026 · 2 h ago (fresh)". */
 export function teksKesegaran(b: BarisKesegaran, lang: Lang): string {
   return `${terjemah(lang, b.kunci)}: ${teksWaktu(b, lang)} (${terjemah(lang, `fresh_${b.status}`)})`;
+}
+
+type Pengambil = (url: string) => Promise<unknown>;
+
+async function ambilAman(ambil: Pengambil, url: string): Promise<Record<string, unknown> | null> {
+  try {
+    const isi = await ambil(url);
+    return isi && typeof isi === "object" ? (isi as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Ambil cap waktu dari versi cabang `data` dulu, lalu versi bawaan situs. */
+async function capWaktu(ambil: Pengambil, url: string[], kolom: string): Promise<string | null> {
+  for (const u of url) {
+    const isi = await ambilAman(ambil, u);
+    const nilai = isi?.[kolom];
+    if (typeof nilai === "string" && waktuSah(nilai)) return nilai;
+  }
+  return null;
+}
+
+const ambilJson: Pengambil = async (url) => {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${res.status}`);
+  return res.json();
+};
+
+/** Kumpulkan cap waktu keempat sumber data. ``ambil`` bisa diganti di tes. */
+export async function ambilSumberKesegaran(ambil: Pengambil = ambilJson): Promise<SumberKesegaran[]> {
+  const [kapal, satelit, sipri, lapisan] = await Promise.all([
+    capWaktu(ambil, [URL_SNAPSHOT_RAW, "/data/kapal.json"], "diambil"),
+    capWaktu(ambil, [URL_KATALOG_RAW, "/data/satelit.json"], "dibangun"),
+    capWaktu(ambil, [URL_SIPRI_RAW, "/data/sipri.json"], "diambil"),
+    capWaktu(ambil, ["/data/meta.json"], "dibangun"),
+  ]);
+  return [
+    { kunci: "fresh_src_ships", waktu: kapal, irama: "snapshot" },
+    { kunci: "fresh_src_satellites", waktu: satelit, irama: "harian" },
+    { kunci: "fresh_src_sipri", waktu: sipri, irama: "bulanan" },
+    { kunci: "fresh_src_layers", waktu: lapisan, irama: "statis" },
+  ];
 }
