@@ -81,6 +81,13 @@ describe("FAQ, pintasan, dan tur", () => {
     expect(jawabFaq("zzz qqq", "id")).toBeNull();
   });
 
+  it("FAQ menjelaskan kesegaran data", () => {
+    expect(jawabFaq("how fresh is the data?", "en")?.teks).toContain("Data freshness");
+    expect(jawabFaq("datanya kapan diperbarui?", "id")?.teks).toContain("Kesegaran data");
+    // pertanyaan tentang kapal tetap ke FAQ kapal
+    expect(jawabFaq("pakai data ais dari mana?", "id")?.lapisan).toBe("kapal");
+  });
+
   it("pintasan dan langkah tur terisi", () => {
     for (const [tombol, ket] of PINTASAN_TEKS) expect(tombol && ket).toBeTruthy();
     expect(TOUR.length).toBeGreaterThan(2);
