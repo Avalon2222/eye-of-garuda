@@ -7,6 +7,10 @@ Tiap versi baru di `package.json` otomatis jadi tag + GitHub Release lewat workf
 ## [Belum dirilis]
 
 ### Ditambah
+- **Kesegaran data di panel data.** Cap waktu snapshot kapal AIS, katalog satelit, SIPRI, dan lapisan statis
+  dibandingkan dengan jadwal pembaruannya (hijau sesuai jadwal, kuning mulai terlambat, merah perlu dicek), jadi
+  workflow yang macet langsung kelihatan. Tabelnya bisa diunduh sebagai CSV, dan Garuda AI bisa menjawab
+  "kapan datanya diperbarui?".
 - **Pemilih bahasa setelah layar boot.** Kunjungan pertama menampilkan kartu kecil English / Bahasa Indonesia yang
   tidak menutup peta, menutup sendiri kalau didiamkan, dan pilihannya diingat di browser.
 
