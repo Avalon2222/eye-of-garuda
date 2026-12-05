@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ambilSumberKesegaran,
   BATAS_IRAMA,
   hitungKesegaran,
   ringkasKesegaran,
@@ -9,6 +10,9 @@ import {
   waktuSah,
   type SumberKesegaran,
 } from "@/lib/kesegaran";
+import { URL_SNAPSHOT_RAW } from "@/lib/live/kapal";
+import { URL_KATALOG_RAW } from "@/lib/live/satelit";
+import { URL_SIPRI_RAW } from "@/lib/analisis";
 
 const JAM = 3_600_000;
 const SEKARANG = Date.parse("2026-12-05T04:00:00Z");
@@ -78,5 +82,34 @@ describe("teks kesegaran", () => {
   it("sumber tanpa cap waktu tampil sebagai strip", () => {
     const sipri = baris.find((b) => b.kunci === "fresh_src_sipri")!;
     expect(teksKesegaran(sipri, "en")).toBe("SIPRI arms imports: - (no timestamp)");
+  });
+});
+
+describe("ambilSumberKesegaran", () => {
+  it("pakai cabang data dulu, lalu berkas bawaan; galat dan cap rusak dilewati", async () => {
+    const isi: Record<string, unknown> = {
+      [URL_SNAPSHOT_RAW]: { diambil: "1970-01-01T00:00:00Z" },
+      "/data/kapal.json": { diambil: "2026-12-05T02:00:00Z" },
+      [URL_KATALOG_RAW]: { dibangun: "2026-12-04T23:41Z" },
+      "/data/satelit.json": { dibangun: "2026-11-05T15:09Z" },
+      "/data/sipri.json": { diambil: "2026-11-07" },
+      "/data/meta.json": { dibangun: "2026-11-12" },
+    };
+    const diminta: string[] = [];
+    const sumber = await ambilSumberKesegaran(async (url) => {
+      diminta.push(url);
+      if (url === URL_SIPRI_RAW) throw new Error("404");
+      return isi[url];
+    });
+    expect(sumber.map((s) => s.waktu)).toEqual(["2026-12-05T02:00:00Z", "2026-12-04T23:41Z", "2026-11-07", "2026-11-12"]);
+    expect(diminta).not.toContain("/data/satelit.json");
+  });
+
+  it("semua gagal tetap memberi empat sumber tanpa cap waktu", async () => {
+    const sumber = await ambilSumberKesegaran(async () => {
+      throw new Error("offline");
+    });
+    expect(sumber).toHaveLength(4);
+    expect(sumber.every((s) => s.waktu === null)).toBe(true);
   });
 });
