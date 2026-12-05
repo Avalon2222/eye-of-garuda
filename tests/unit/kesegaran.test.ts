@@ -4,6 +4,8 @@ import {
   hitungKesegaran,
   ringkasKesegaran,
   statusKesegaran,
+  teksKesegaran,
+  teksWaktu,
   waktuSah,
   type SumberKesegaran,
 } from "@/lib/kesegaran";
@@ -62,5 +64,19 @@ describe("hitungKesegaran", () => {
   it("ringkasan menghitung sumber yang perlu dicek", () => {
     expect(ringkasKesegaran(hitungKesegaran(SUMBER, SEKARANG))).toEqual({ total: 4, perhatian: 2 });
     expect(ringkasKesegaran([])).toEqual({ total: 0, perhatian: 0 });
+  });
+});
+
+describe("teks kesegaran", () => {
+  const baris = hitungKesegaran(SUMBER, SEKARANG);
+  it("tanggal + umur dalam dua bahasa", () => {
+    const kapal = baris.find((b) => b.kunci === "fresh_src_ships")!;
+    expect(teksWaktu(kapal, "en")).toBe("5 Dec 2026 · 1 h ago");
+    expect(teksKesegaran(kapal, "id")).toBe("Snapshot kapal AIS: 5 Des 2026 · 1 jam lalu (segar)");
+  });
+
+  it("sumber tanpa cap waktu tampil sebagai strip", () => {
+    const sipri = baris.find((b) => b.kunci === "fresh_src_sipri")!;
+    expect(teksKesegaran(sipri, "en")).toBe("SIPRI arms imports: - (no timestamp)");
   });
 });

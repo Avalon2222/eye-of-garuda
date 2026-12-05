@@ -6,6 +6,9 @@
  * dan memberi status menurut jadwal pembaruannya, supaya data basi kelihatan di panel Data.
  */
 
+import { formatTanggal, formatUmur } from "./waktu";
+import { terjemah, type Lang } from "./i18n";
+
 export type Irama = "snapshot" | "harian" | "bulanan" | "statis";
 export type StatusKesegaran = "segar" | "agak_lama" | "lama" | "statis" | "kosong";
 
@@ -73,4 +76,15 @@ export function hitungKesegaran(sumber: SumberKesegaran[], sekarang = Date.now()
 export function ringkasKesegaran(baris: BarisKesegaran[]): { total: number; perhatian: number } {
   const perhatian = baris.filter((b) => b.status === "lama" || b.status === "agak_lama" || b.status === "kosong").length;
   return { total: baris.length, perhatian };
+}
+
+/** "4 Des 2026 · 16 jam lalu" atau "-" kalau tidak ada cap waktu. */
+export function teksWaktu(b: BarisKesegaran, lang: Lang): string {
+  if (!b.tanggal || b.umurMs == null) return "-";
+  return `${formatTanggal(b.tanggal, lang)} · ${formatUmur(b.umurMs, lang)}`;
+}
+
+/** Satu kalimat untuk pembaca layar dan teks bagikan: "Ship snapshot: 4 Dec 2026 · 2 h ago (fresh)". */
+export function teksKesegaran(b: BarisKesegaran, lang: Lang): string {
+  return `${terjemah(lang, b.kunci)}: ${teksWaktu(b, lang)} (${terjemah(lang, `fresh_${b.status}`)})`;
 }
