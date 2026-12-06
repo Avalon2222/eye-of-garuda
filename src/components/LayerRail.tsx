@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Shield, Flag, Mountain, Waves, Cable, Ship, Plane, Satellite, Pentagon, Target, ArrowRightLeft, History, ChevronLeft, Layers, PlaneTakeoff, Anchor } from "lucide-react";
 import { LAPISAN, GRUP_URUT, type LayerId, type Grup } from "@/lib/layers";
-import { terjemah, type Lang } from "@/lib/i18n";
+import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
 
 /** Ikon kapal selam (lucide belum punya): lambung + menara + periskop. */
 function Submarine({ size = 14, className = "" }: { size?: number; className?: string }) {
@@ -97,7 +97,7 @@ export default function LayerRail({ lang, aktif, jumlah, onToggle, tersedia }: P
                           <span className="block truncate text-[9.5px] text-dim">{l.deskripsi[lang]}</span>
                         </span>
                         <span className="flex flex-col items-end gap-0.5">
-                          <span className={`text-[10px] tabular-nums ${on ? "text-text" : "text-dim"}`}>{jumlah[l.id] != null ? jumlah[l.id]!.toLocaleString("en-US") : "–"}</span>
+                          <span className={`text-[10px] tabular-nums ${on ? "text-text" : "text-dim"}`}>{jumlah[l.id] != null ? formatAngka(jumlah[l.id], lang) : "–"}</span>
                           {l.jenis === "live" && <span className={`text-[8px] tracking-[0.2em] ${on ? "text-accent" : "text-dim"}`}>LIVE</span>}
                         </span>
                       </>
