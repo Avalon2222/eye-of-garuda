@@ -80,6 +80,7 @@ const KAMUS = {
   },
   help_w: { id: "Mulai / hentikan simulasi skenario", en: "Start / stop scenario simulation" },
   help_c: { id: "Buka / tutup asisten", en: "Open / close assistant" },
+  help_i: { id: "Tip harian", en: "Tip of the day" },
   chat_title: konsol("Garuda AI"),
   chat_button: { id: "Tanya Garuda AI", en: "Ask Garuda AI" },
   chat_hint: { id: "AI helper · tanya apa saja, bisa terbangkan globe", en: "AI helper · ask anything, it can fly the globe" },

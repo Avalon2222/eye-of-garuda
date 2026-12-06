@@ -26,6 +26,7 @@ import TimelineStrip from "./TimelineStrip";
 import SipriLegend from "./SipriLegend";
 import SkenarioOverlay, { SkenarioPicker } from "./SkenarioOverlay";
 import ChatWidget from "./ChatWidget";
+import KartuTip from "./KartuTip";
 import Onboarding, { panduanSudahDilihat } from "./Onboarding";
 import PilihBahasa from "./PilihBahasa";
 import JadwalSatelit from "./JadwalSatelit";
@@ -60,6 +61,7 @@ export default function Console() {
   const [pilihanKlik, setPilihanKlik] = useState<PilihanKlik | null>(null);
   const [panel, setPanel] = useState<PanelId>("none");
   const [obrolan, setObrolan] = useState(false);
+  const [tipTerbuka, setTipTerbuka] = useState(false);
   const [sipriTerbuka, setSipriTerbuka] = useState(true);
   const [panduan, setPanduan] = useState(false);
   const [pilihBahasa, setPilihBahasa] = useState(false);
@@ -309,12 +311,14 @@ export default function Console() {
     pilihBahasa: bahasaTampil,
     pilihSkenario,
     jadwal,
+    tip: tipTerbuka,
     tersedia,
     sibuk,
     setPanel,
     setPanduan,
     setPilihSkenario,
     setJadwal,
+    setTip: setTipTerbuka,
     toggleObrolan: () => setObrolan((o) => !o),
     selesaiBoot,
     tutupPilihBahasa: () => selesaiPilihBahasa(),
@@ -513,6 +517,18 @@ export default function Console() {
           }}
           onCobaTip={jalankanTip}
         />
+      )}
+      {tipTerbuka && !boot && !sibukLayar && (
+        <div className="glass muncul pointer-events-auto absolute left-1/2 top-[120px] z-40 w-[400px] max-w-[92vw] -translate-x-1/2 text-[12px] leading-relaxed text-muted" data-testid="tip-mengambang">
+          <KartuTip
+            lang={lang}
+            onTutup={() => setTipTerbuka(false)}
+            onCobaTip={(aksi) => {
+              setTipTerbuka(false);
+              jalankanTip(aksi);
+            }}
+          />
+        </div>
       )}
       {panel === "data" && <DataPanel lang={lang} onTutup={() => setPanel("none")} />}
       {jadwal && (

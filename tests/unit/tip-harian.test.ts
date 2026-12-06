@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HelpOverlay from "@/components/HelpOverlay";
+import KartuTip from "@/components/KartuTip";
 import { terjemah } from "@/lib/i18n";
 import { LAPISAN } from "@/lib/layers";
 import { PINTASAN_TEKS } from "@/lib/pengetahuan";
@@ -89,5 +90,21 @@ describe("tombol yang disebut tip", () => {
       if (!t.tombol) continue;
       expect(pintasan.has(t.tombol) || lapisan.has(t.tombol), `${t.kunci}: ${t.tombol}`).toBe(true);
     }
+  });
+});
+
+describe("kartu tip mengambang (tombol I)", () => {
+  it("punya tombol tutup tanpa daftar semua tip", () => {
+    const isi = renderToStaticMarkup(createElement(KartuTip, { lang: "id", onTutup: () => {} }));
+    expect(isi).toContain('data-testid="tip-harian"');
+    expect(isi).toContain(`aria-label="${terjemah("id", "close")}"`);
+    expect(isi).not.toContain('data-testid="semua-tip"');
+  });
+
+  it("pintasan I tercatat di bantuan dan di pengetahuan Garuda AI", () => {
+    expect(PINTASAN_TEKS.some(([k, v]) => k === "I" && v.includes("tip"))).toBe(true);
+    const isi = bantuan("en");
+    expect(isi).toContain(terjemah("en", "help_i"));
+    expect(isi).toContain('<span class="kbd">I</span>');
   });
 });
