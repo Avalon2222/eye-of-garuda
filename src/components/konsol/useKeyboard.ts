@@ -10,12 +10,14 @@ export interface AksiKeyboard {
   pilihBahasa: boolean;
   pilihSkenario: boolean;
   jadwal: boolean;
+  tip: boolean;
   tersedia: Set<LayerId>;
   sibuk: () => boolean;
   setPanel: (p: PanelId | ((p: PanelId) => PanelId)) => void;
   setPanduan: (v: boolean) => void;
   setPilihSkenario: (v: boolean) => void;
   setJadwal: (v: boolean) => void;
+  setTip: (v: boolean | ((v: boolean) => boolean)) => void;
   toggleObrolan: () => void;
   selesaiBoot: () => void;
   tutupPilihBahasa: () => void;
@@ -60,6 +62,7 @@ export function useKeyboard(aksi: AksiKeyboard) {
           else if (a.panduan) a.setPanduan(false);
           else if (a.pilihSkenario) a.setPilihSkenario(false);
           else if (a.jadwal) a.setJadwal(false);
+          else if (a.tip) a.setTip(false);
           else if (a.panel !== "none") a.setPanel("none");
           else if (a.sibuk()) a.hentikanSimulasi();
           else if (a.pilihBahasa) a.tutupPilihBahasa();
@@ -102,6 +105,9 @@ export function useKeyboard(aksi: AksiKeyboard) {
           break;
         case "c":
           a.toggleObrolan();
+          break;
+        case "i":
+          a.setTip((v) => !v);
           break;
         default: {
           const l = lapisanDariTombol(e);

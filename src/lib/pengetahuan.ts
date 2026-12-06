@@ -18,6 +18,7 @@ export const PINTASAN_TEKS = [
   ["G", "globe 3D ↔ datar 2D"],
   ["D", "panel data & anggaran / data panel"],
   ["C", "buka asisten ini / open this assistant"],
+  ["I", "tip harian / tip of the day"],
   ["1-9 0 - = [ ] ;", "nyalakan/matikan lapisan / toggle layers"],
   ["?", "bantuan / help"],
   ["Esc", "tutup / close"],
