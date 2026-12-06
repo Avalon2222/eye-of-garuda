@@ -8,6 +8,7 @@ import type { Map as MapLibre } from "maplibre-gl";
 import type { GeoJSON } from "geojson";
 import { setDataSource } from "./mapLayers";
 import { busur } from "./geo";
+import { formatAngka, type Lang } from "./i18n";
 
 export interface PemasokSipri {
   negara: string;
@@ -54,9 +55,12 @@ async function ambilJson<T>(url: string): Promise<T | null> {
   }
 }
 
-/** "1,234" untuk angka TIV; "?" kalau kosong (null), supaya toLocaleString tidak membuat panel error. */
-export function formatTiv(n: number | null | undefined): string {
-  return typeof n === "number" && Number.isFinite(n) ? n.toLocaleString("en-US") : "?";
+/**
+ * Angka TIV dengan pemisah ribuan sesuai bahasa: "1,234" (EN) atau "1.234" (ID). "?" kalau kosong (null),
+ * supaya toLocaleString tidak membuat panel error.
+ */
+export function formatTiv(n: number | null | undefined, lang: Lang = "en"): string {
+  return typeof n === "number" && Number.isFinite(n) ? formatAngka(n, lang) : "?";
 }
 
 /**
@@ -85,7 +89,8 @@ export function bangunBusurSipri(d: DataSipri): { garis: GeoJSON.FeatureCollecti
     properties: {
       id: `sipri-${p.negara}`,
       nama: `${p.negara} → Indonesia`,
-      sub: `${formatTiv(p.tiv_juta)} juta TIV · ${persenTeks(p)} (${d.periode})`,
+      // label peta berbahasa Indonesia ("juta TIV"), jadi pemisah ribuannya ikut format Indonesia
+      sub: `${formatTiv(p.tiv_juta, "id")} juta TIV · ${persenTeks(p)} (${d.periode})`,
       negara: p.negara,
       tiv: tivDari(p),
       persen: p.persen,
