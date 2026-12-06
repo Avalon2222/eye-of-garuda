@@ -110,11 +110,27 @@ describe("angka dan ekspor skenario", () => {
 
   it("jarak dihitung dari koordinat, waktu tempuh dari kecepatan", () => {
     const dasar = { label: { id: "a", en: "a" }, dari: [105, 0] as [number, number], ke: [115, 0] as [number, number] };
-    expect(hitungAngka(dasar, "id")).toBe("1,112 km");
-    expect(hitungAngka({ ...dasar, kecepatanKmJam: 900 }, "id")).toBe("1,112 km · ±74 menit");
+    expect(hitungAngka(dasar, "en")).toBe("1,112 km");
+    expect(hitungAngka({ ...dasar, kecepatanKmJam: 900 }, "id")).toBe("1.112 km · ±74 menit");
     expect(hitungAngka({ ...dasar, kecepatanKmJam: 900 }, "en")).toBe("1,112 km · ±74 min");
-    expect(hitungAngka({ ...dasar, kecepatanKmJam: 37 }, "id")).toBe("1,112 km · ±30.1 jam");
     expect(hitungAngka({ ...dasar, kecepatanKmJam: 10 }, "en")).toBe("1,112 km · ±4.6 days");
+  });
+
+  it("pemisah ribuan dan desimal mengikuti bahasa", () => {
+    const dasar = { label: { id: "a", en: "a" }, dari: [105, 0] as [number, number], ke: [115, 0] as [number, number] };
+    // "1,112 km" di versi Indonesia terbaca satu koma satu kilometer
+    expect(hitungAngka(dasar, "id")).toBe("1.112 km");
+    expect(hitungAngka({ ...dasar, kecepatanKmJam: 37 }, "id")).toBe("1.112 km · ±30,1 jam");
+    expect(hitungAngka({ ...dasar, kecepatanKmJam: 37 }, "en")).toBe("1,112 km · ±30.1 h");
+    expect(hitungAngka({ ...dasar, kecepatanKmJam: 10 }, "id")).toBe("1.112 km · ±4,6 hari");
+  });
+
+  it("angka desimal bulat tidak menyisakan ,0", () => {
+    // kecepatan dipilih supaya waktu tempuhnya tepat 2 jam dan tepat 3 hari
+    const dasar = { label: { id: "a", en: "a" }, dari: [105, 0] as [number, number], ke: [115, 0] as [number, number] };
+    const km = 1111.95;
+    expect(hitungAngka({ ...dasar, kecepatanKmJam: km / 2 }, "id")).toBe("1.112 km · ±2 jam");
+    expect(hitungAngka({ ...dasar, kecepatanKmJam: km / 72 }, "en")).toBe("1,112 km · ±3 days");
   });
 
   it("ekspor Markdown memuat semua fase dan penafian fiktif", () => {
