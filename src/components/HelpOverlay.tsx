@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ClipboardCopy, Download, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, ClipboardCopy, Download, Lightbulb, X } from "lucide-react";
 import { potongSorot } from "@/lib/cari";
 import { unduhTeks } from "@/lib/ekspor";
 import { cariIstilah, GLOSARIUM, glosariumMarkdown, namaBerkasGlosarium, lapisanIstilah, ringkasHasil, teksSalinIstilah, type EntriGlosarium } from "@/lib/glosarium";
 import { terjemah, type Lang, type KunciKamus } from "@/lib/i18n";
 import { LAPISAN, type LayerId } from "@/lib/layers";
+import { geserTip, indeksTipHariIni, teksTip, TIPS } from "@/lib/tips";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 import Logo from "./Logo";
 
@@ -70,6 +71,9 @@ export default function HelpOverlay({
   const [kueri, setKueri] = useState("");
   const hasil = cariIstilah(kueri, lang);
   const [tersalin, setTersalin] = useState<string | null>(null);
+  // tip harian: mulai dari tip hari ini (tanggal WIB), tombol panah menggilir ke tip lain
+  const [noTip, setNoTip] = useState(() => indeksTipHariIni());
+  const tip = TIPS[noTip];
   const salin = async (e: EntriGlosarium) => {
     try {
       await navigator.clipboard.writeText(teksSalinIstilah(e, lang));
@@ -96,6 +100,28 @@ export default function HelpOverlay({
         </div>
         <div className="gulir max-h-[70vh] flex-1 overflow-y-auto px-4 py-3 text-[12px] leading-relaxed text-muted max-sm:max-h-none">
           <p>{terjemah(lang, "about_text")}</p>
+          {tip && (
+            <section className="mt-3 border border-gold/25 bg-gold/5 px-3 py-2" data-testid="tip-harian" aria-live="polite">
+              <div className="flex items-center justify-between gap-2">
+                <div className="label-kecil flex items-center gap-1.5 text-gold">
+                  <Lightbulb size={12} aria-hidden /> {terjemah(lang, "tip_title")}
+                </div>
+                <div className="flex items-center gap-1 text-[10.5px] text-dim">
+                  <button type="button" className="tombol-ikon !h-6 !w-6 !border-0" onClick={() => setNoTip((i) => geserTip(i, -1))} title={terjemah(lang, "tip_prev")} aria-label={terjemah(lang, "tip_prev")}>
+                    <ChevronLeft size={13} />
+                  </button>
+                  <span>{terjemah(lang, "tip_count", { n: noTip + 1, total: TIPS.length })}</span>
+                  <button type="button" className="tombol-ikon !h-6 !w-6 !border-0" onClick={() => setNoTip((i) => geserTip(i, 1))} title={terjemah(lang, "tip_next")} aria-label={terjemah(lang, "tip_next")}>
+                    <ChevronRight size={13} />
+                  </button>
+                </div>
+              </div>
+              <p className="mt-1 text-text">
+                {tip.tombol && <span className="kbd mr-1.5">{tip.tombol}</span>}
+                {teksTip(tip, lang)}
+              </p>
+            </section>
+          )}
           <div className="mt-4 hidden max-sm:block pointer-coarse:block">
             <div className="label-kecil mb-1.5 text-gold">{terjemah(lang, "help_touch")}</div>
             <ul className="space-y-1.5">
