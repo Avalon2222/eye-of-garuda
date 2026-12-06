@@ -5,18 +5,27 @@
  */
 
 import type { Lang } from "./i18n";
+import { LAPISAN, type LayerId } from "./layers";
+
+/** Yang dijalankan tombol "Coba sekarang": buka panel, nyalakan lapisan, atau perintah konsol. */
+export type AksiTip =
+  | { panel: "cari" | "data" }
+  | { lapisan: LayerId }
+  | { perintah: "tour" | "skenario" | "jadwal" | "obrolan" | "reset" | "citra" | "datar" | "bahasa" };
 
 export interface Tip {
   kunci: string;
   teks: { id: string; en: string };
   /** tombol keyboard yang dibahas tip ini, ditampilkan sebagai kbd */
   tombol?: string;
+  aksi?: AksiTip;
 }
 
 export const TIPS: Tip[] = [
   {
     kunci: "cari",
     tombol: "Ctrl K",
+    aksi: { panel: "cari" },
     teks: {
       id: "Tekan Ctrl K atau / untuk mencari markas, pulau, kabel, kapal, atau satelit, lalu terbang langsung ke sana.",
       en: "Press Ctrl K or / to search bases, islands, cables, ships or satellites, then fly straight there.",
@@ -25,6 +34,7 @@ export const TIPS: Tip[] = [
   {
     kunci: "briefing",
     tombol: "T",
+    aksi: { perintah: "tour" },
     teks: {
       id: "Tekan T untuk briefing sinematik: kamera terbang ke titik-titik penting dengan keterangan singkat.",
       en: "Press T for a cinematic briefing: the camera flies to key spots with short captions.",
@@ -33,6 +43,7 @@ export const TIPS: Tip[] = [
   {
     kunci: "war-room",
     tombol: "W",
+    aksi: { perintah: "skenario" },
     teks: {
       id: "Tekan W untuk War Room: tiga simulasi fiktif yang hasilnya bisa diekspor sebagai .md, .png, atau video.",
       en: "Press W for the War Room: three fictional simulations you can export as .md, .png or video.",
@@ -41,6 +52,7 @@ export const TIPS: Tip[] = [
   {
     kunci: "jadwal",
     tombol: "O",
+    aksi: { perintah: "jadwal" },
     teks: {
       id: "Tekan O untuk jadwal lintasan satelit di atas Indonesia, lengkap dengan satelit yang sedang lewat.",
       en: "Press O for the satellite pass schedule over Indonesia, including what is overhead right now.",
@@ -49,6 +61,7 @@ export const TIPS: Tip[] = [
   {
     kunci: "citra",
     tombol: "S",
+    aksi: { perintah: "citra" },
     teks: {
       id: "Tekan S untuk berganti antara peta gelap dan citra satelit.",
       en: "Press S to switch between the dark map and satellite imagery.",
@@ -57,6 +70,7 @@ export const TIPS: Tip[] = [
   {
     kunci: "datar",
     tombol: "G",
+    aksi: { perintah: "datar" },
     teks: {
       id: "Tekan G untuk beralih dari globe 3D ke peta datar 2D, lalu tekan lagi untuk kembali.",
       en: "Press G to switch from the 3D globe to a flat 2D map, and again to switch back.",
@@ -65,6 +79,7 @@ export const TIPS: Tip[] = [
   {
     kunci: "data",
     tombol: "D",
+    aksi: { panel: "data" },
     teks: {
       id: "Tekan D untuk panel anggaran dan alutsista, termasuk kesegaran setiap sumber data.",
       en: "Press D for the budget and equipment panel, including how fresh each data source is.",
@@ -73,6 +88,7 @@ export const TIPS: Tip[] = [
   {
     kunci: "asisten",
     tombol: "C",
+    aksi: { perintah: "obrolan" },
     teks: {
       id: "Tekan C untuk bertanya ke Garuda AI, misalnya \"apa itu ALKI?\" atau \"di mana pangkalan asing terdekat?\".",
       en: "Press C to ask Garuda AI, for example \"what is ALKI?\" or \"where is the nearest foreign base?\".",
@@ -89,6 +105,7 @@ export const TIPS: Tip[] = [
   {
     kunci: "kapal",
     tombol: "6",
+    aksi: { lapisan: "kapal" },
     teks: {
       id: "Di lapisan kapal, kapal bercincin LIVE datang dari stream AIS langsung, sisanya dari snapshot berkala.",
       en: "On the ships layer, ships with a LIVE ring come from the live AIS stream, the rest from a periodic snapshot.",
@@ -97,6 +114,7 @@ export const TIPS: Tip[] = [
   {
     kunci: "satelit",
     tombol: "8",
+    aksi: { lapisan: "satelit" },
     teks: {
       id: "Klik satelit untuk melihat kelas orbit, kecepatan, periode, dan garis orbit penuhnya.",
       en: "Click a satellite to see its orbit class, speed, period and full orbit line.",
@@ -105,6 +123,7 @@ export const TIPS: Tip[] = [
   {
     kunci: "natuna",
     tombol: "9",
+    aksi: { lapisan: "zee" },
     teks: {
       id: "Nyalakan lapisan ZEE untuk melihat tumpang tindih klaim di Laut Natuna Utara.",
       en: "Turn on the EEZ layer to see the overlapping claims in the North Natuna Sea.",
@@ -120,6 +139,7 @@ export const TIPS: Tip[] = [
   {
     kunci: "reset",
     tombol: "R",
+    aksi: { perintah: "reset" },
     teks: {
       id: "Tersesat di belahan dunia lain? Tekan R untuk kembali ke tampilan Indonesia.",
       en: "Lost somewhere else on the globe? Press R to fly back to Indonesia.",
@@ -128,6 +148,7 @@ export const TIPS: Tip[] = [
   {
     kunci: "bahasa",
     tombol: "L",
+    aksi: { perintah: "bahasa" },
     teks: {
       id: "Tekan L untuk berganti bahasa. Pilihannya diingat di browser ini.",
       en: "Press L to switch language. Your choice is remembered in this browser.",
@@ -177,4 +198,10 @@ export function geserTip(indeks: number, langkah: number, jumlah: number = TIPS.
 /** Teks tip dalam bahasa aktif. */
 export function teksTip(tip: Tip, lang: Lang): string {
   return tip.teks[lang];
+}
+
+/** Lapisan yang dinyalakan oleh aksi tip, kalau aksinya berupa lapisan yang memang ada. */
+export function lapisanAksi(aksi: AksiTip | undefined): LayerId | null {
+  if (!aksi || !("lapisan" in aksi)) return null;
+  return LAPISAN.some((l) => l.id === aksi.lapisan) ? aksi.lapisan : null;
 }

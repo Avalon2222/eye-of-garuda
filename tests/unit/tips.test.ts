@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { geserTip, hariWib, indeksBergilir, indeksTipHariIni, teksTip, tipHariIni, TIPS, type Tip } from "@/lib/tips";
+import { LAPISAN, type LayerId } from "@/lib/layers";
+import { geserTip, hariWib, indeksBergilir, indeksTipHariIni, lapisanAksi, teksTip, tipHariIni, TIPS, type Tip } from "@/lib/tips";
 
 const CONTOH: Tip[] = [
   { kunci: "a", teks: { id: "Satu.", en: "One." } },
@@ -96,5 +97,29 @@ describe("geserTip & teksTip", () => {
   it("memilih bahasa", () => {
     expect(teksTip(CONTOH[1], "id")).toBe("Dua.");
     expect(teksTip(CONTOH[1], "en")).toBe("Two.");
+  });
+});
+
+describe("aksi tip", () => {
+  it("lapisan yang dinyalakan memang ada dan tombolnya sama dengan yang disebut tip", () => {
+    const berlapisan = TIPS.filter((t) => t.aksi && "lapisan" in t.aksi);
+    expect(berlapisan.length).toBeGreaterThanOrEqual(3);
+    for (const t of berlapisan) {
+      const id = lapisanAksi(t.aksi);
+      expect(id, t.kunci).not.toBeNull();
+      expect(LAPISAN.find((l) => l.id === id)?.tombol, t.kunci).toBe(t.tombol);
+    }
+  });
+
+  it("sebagian besar tip bisa langsung dicoba", () => {
+    expect(TIPS.filter((t) => t.aksi).length).toBeGreaterThanOrEqual(TIPS.length / 2);
+  });
+
+  it("lapisanAksi hanya untuk aksi lapisan yang sah", () => {
+    expect(lapisanAksi(undefined)).toBeNull();
+    expect(lapisanAksi({ perintah: "tour" })).toBeNull();
+    expect(lapisanAksi({ panel: "cari" })).toBeNull();
+    expect(lapisanAksi({ lapisan: "tidak-ada" as LayerId })).toBeNull();
+    expect(lapisanAksi({ lapisan: "zee" })).toBe("zee");
   });
 });

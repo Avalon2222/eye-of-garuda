@@ -8,6 +8,7 @@ import { LAPISAN, LAPISAN_BAWAAN, type LayerId } from "@/lib/layers";
 import { bacaUrl, tampilanAwal, type Tampilan } from "@/lib/urlState";
 import { terjemah, bacaLangTersimpan, langTersimpan, simpanLang, type Lang } from "@/lib/i18n";
 import { TOUR } from "@/lib/tour";
+import { lapisanAksi, type AksiTip } from "@/lib/tips";
 import { skenarioDariId } from "@/lib/skenario";
 import { bisaMerekam } from "@/lib/ekspor";
 import type { Pilihan, PanelId } from "@/lib/types";
@@ -269,6 +270,35 @@ export default function Console() {
 
   const { jadwal, setJadwal, lintasan, hitungLintasan, hitungJadwal, bukaJadwal } = useJadwalSatelit({ satelitRef, aktifRef, toggleLapisan });
 
+  /** Tombol "Coba sekarang" di tip harian: tutup bantuan, lalu jalankan fitur yang dibahas tipnya. */
+  const jalankanTip = useCallback(
+    (aksi: AksiTip) => {
+      setPanel("none");
+      if ("panel" in aksi) {
+        setPanel(aksi.panel);
+        return;
+      }
+      const l = lapisanAksi(aksi);
+      if (l) {
+        if (!aktifRef.current.has(l)) toggleLapisan(l);
+        return;
+      }
+      if (!("perintah" in aksi)) return;
+      const perintah = {
+        tour: sim.toggleTour,
+        skenario: sim.toggleSkenario,
+        jadwal: bukaJadwal,
+        obrolan: () => setObrolan(true),
+        reset,
+        citra: toggleSat,
+        datar: toggleDatar,
+        bahasa: toggleLang,
+      }[aksi.perintah];
+      perintah();
+    },
+    [sim.toggleTour, sim.toggleSkenario, bukaJadwal, reset, toggleSat, toggleDatar, toggleLang, toggleLapisan, aktifRef],
+  );
+
   // pemilih bahasa menepi dulu selama ada panel, obrolan, atau simulasi yang butuh tempatnya
   const bahasaTampil = pilihBahasa && !boot && tour < 0 && simulasi === null && !panduan && panel === "none" && !obrolan && !pilihan && !pilihSkenario && !jadwal;
 
@@ -481,6 +511,7 @@ export default function Console() {
             setPanel("none");
             if (!aktif.has(id)) toggleLapisan(id);
           }}
+          onCobaTip={jalankanTip}
         />
       )}
       {panel === "data" && <DataPanel lang={lang} onTutup={() => setPanel("none")} />}
