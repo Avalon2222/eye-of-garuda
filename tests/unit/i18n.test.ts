@@ -24,6 +24,13 @@ describe("kamus antarmuka", () => {
     for (const k of KUNCI_KAMUS) expect(tempatIsian(terjemah("en", k)), k).toEqual(tempatIsian(terjemah("id", k)));
   });
 
+  it("teks tip harian lengkap dengan nomor urut", () => {
+    expect(terjemah("id", "tip_count", { n: 3, total: 16 })).toBe("Tip 3 dari 16");
+    expect(terjemah("en", "tip_count", { n: 3, total: 16 })).toBe("Tip 3 of 16");
+    expect(terjemah("id", "tip_title")).toBe(terjemah("en", "tip_title"));
+    expect(terjemah("en", "tip_all", { n: 16 })).toBe("All tips (16)");
+  });
+
   it("terjemah mengisi tempat isian dan aman untuk kunci asing", () => {
     expect(terjemah("id", "scenario_autoclose", { n: 7 })).toBe("Menutup otomatis dalam 7 dtk");
     expect(terjemah("en", "scenario_autoclose", { n: 7 })).toBe("Closes automatically in 7 s");
