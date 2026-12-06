@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HelpOverlay from "@/components/HelpOverlay";
 import { terjemah } from "@/lib/i18n";
+import { LAPISAN } from "@/lib/layers";
+import { PINTASAN_TEKS } from "@/lib/pengetahuan";
 import { TIPS, tipHariIni } from "@/lib/tips";
 
 /** Teks seperti yang ditulis React ke HTML (tanda kutip dan & di-escape). */
@@ -12,6 +14,11 @@ function html(teks: string): string {
 
 function bantuan(lang: "id" | "en", onCobaTip?: () => void): string {
   return renderToStaticMarkup(createElement(HelpOverlay, { lang, onTutup: () => {}, onCobaTip }));
+}
+
+/** Bagian kartu tip hari ini saja (tanpa daftar semua tip di bawahnya). */
+function kartu(isi: string): string {
+  return isi.slice(isi.indexOf('data-testid="tip-harian"'), isi.indexOf('data-testid="semua-tip"'));
 }
 
 /** Pukul 12.00 WIB pada hari yang tip hariannya adalah `kunci`. */
@@ -50,7 +57,7 @@ describe("tip harian di panel bantuan", () => {
   it("besok tipnya lain", () => {
     const kemarin = tipHariIni()!;
     vi.setSystemTime(new Date(Date.UTC(2026, 11, 7, 5)));
-    const isi = bantuan("id");
+    const isi = kartu(bantuan("id"));
     expect(isi).not.toContain(html(kemarin.teks.id));
     expect(isi).toContain(html(tipHariIni()!.teks.id));
   });
@@ -63,5 +70,24 @@ describe("tip harian di panel bantuan", () => {
     vi.setSystemTime(siangUntuk("tautan"));
     expect(tipHariIni()?.kunci).toBe("tautan");
     expect(bantuan("id", () => {})).not.toContain(terjemah("id", "tip_try"));
+  });
+
+  it("daftar semua tip lengkap di bawah tip hari ini", () => {
+    const isi = bantuan("en");
+    expect(isi).toContain('data-testid="semua-tip"');
+    expect(isi).toContain(terjemah("en", "tip_all", { n: TIPS.length }));
+    for (const t of TIPS) expect(isi, t.kunci).toContain(html(t.teks.en));
+    expect(isi.match(/aria-current="true"/g)).toHaveLength(1);
+  });
+});
+
+describe("tombol yang disebut tip", () => {
+  it("memang pintasan konsol atau tombol lapisan", () => {
+    const pintasan = new Set(PINTASAN_TEKS.map(([k]) => k));
+    const lapisan = new Set(LAPISAN.map((l) => l.tombol));
+    for (const t of TIPS) {
+      if (!t.tombol) continue;
+      expect(pintasan.has(t.tombol) || lapisan.has(t.tombol), `${t.kunci}: ${t.tombol}`).toBe(true);
+    }
   });
 });
