@@ -1,4 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import SipriLegend from "@/components/SipriLegend";
 import { bangunBusurSipri, barisLegendaSipri, formatTiv, pilihSipri, type DataSipri } from "@/lib/analisis";
 
 function data(tiv: number[]): DataSipri {
@@ -82,6 +85,24 @@ describe("formatTiv", () => {
     expect(formatTiv(null)).toBe("?");
     expect(formatTiv(undefined)).toBe("?");
     expect(formatTiv(Number.NaN)).toBe("?");
+  });
+
+  it("pemisah ribuan mengikuti bahasa", () => {
+    expect(formatTiv(12345, "en")).toBe("12,345");
+    expect(formatTiv(12345, "id")).toBe("12.345");
+    expect(formatTiv(null, "id")).toBe("?");
+  });
+
+  it("label busur di peta (berbahasa Indonesia) memakai format Indonesia", () => {
+    const { garis } = bangunBusurSipri(data([12345, 50]));
+    expect(garis.features[0].properties?.sub).toContain("12.345 juta TIV");
+  });
+
+  it("total di legenda SIPRI ikut bahasa aktif", () => {
+    const legenda = (lang: "id" | "en") =>
+      renderToStaticMarkup(createElement(SipriLegend, { lang, data: data([12000, 345]), terbuka: true, setTerbuka: () => {}, onPilih: () => {} }));
+    expect(legenda("id")).toContain("Total 12.345 juta TIV");
+    expect(legenda("en")).toContain("Total 12,345 m TIV");
   });
 });
 
