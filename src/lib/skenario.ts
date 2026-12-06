@@ -9,7 +9,7 @@
 
 import type { LayerId } from "./layers";
 import { jarakKm } from "./geo";
-import { terjemah } from "./i18n";
+import { formatAngka, terjemah } from "./i18n";
 import { NATUNA } from "./skenario/natuna";
 import { KABEL_PUTUS } from "./skenario/kabel";
 import { NUKLIR } from "./skenario/nuklir";
@@ -103,17 +103,26 @@ export function skenarioDariId(id: string): Skenario | undefined {
   return SKENARIO.find((s) => s.id === id);
 }
 
-/** Jarak dan (opsional) waktu tempuh untuk tabel angka. */
+/** Satu angka desimal tanpa ",0"/".0" di belakang, dengan pemisah sesuai bahasa ("30,1" atau "30.1"). */
+function satuDesimal(x: number, lang: "id" | "en"): string {
+  const bulat = Math.round(x * 10) / 10;
+  return formatAngka(bulat, lang, Number.isInteger(bulat) ? 0 : 1);
+}
+
+/**
+ * Jarak dan (opsional) waktu tempuh untuk tabel angka. Pemisah ribuan dan desimal mengikuti bahasa:
+ * "1,112 km" di versi Indonesia terbaca 1,1 km, jadi versi ID memakai "1.112 km" dan "±30,1 jam".
+ */
 export function hitungAngka(a: AngkaSkenario, lang: "id" | "en"): string {
   if (a.nilai) return a.nilai;
   if (!a.dari || !a.ke) return "";
   const km = jarakKm(a.dari[0], a.dari[1], a.ke[0], a.ke[1]);
-  let s = `${Math.round(km).toLocaleString("en-US")} km`;
+  let s = `${formatAngka(Math.round(km), lang)} km`;
   if (a.kecepatanKmJam) {
     const jam = km / a.kecepatanKmJam;
     if (jam < 1.5) s += ` · ±${Math.round(jam * 60)} ${terjemah(lang, "unit_min")}`;
-    else if (jam < 48) s += ` · ±${jam.toFixed(1).replace(/\.0$/, "")} ${terjemah(lang, "unit_hour")}`;
-    else s += ` · ±${(jam / 24).toFixed(1).replace(/\.0$/, "")} ${terjemah(lang, "unit_days")}`;
+    else if (jam < 48) s += ` · ±${satuDesimal(jam, lang)} ${terjemah(lang, "unit_hour")}`;
+    else s += ` · ±${satuDesimal(jam / 24, lang)} ${terjemah(lang, "unit_days")}`;
   }
   return s;
 }
