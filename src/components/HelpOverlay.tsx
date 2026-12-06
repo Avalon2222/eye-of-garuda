@@ -7,7 +7,7 @@ import { unduhTeks } from "@/lib/ekspor";
 import { cariIstilah, GLOSARIUM, glosariumMarkdown, namaBerkasGlosarium, lapisanIstilah, ringkasHasil, teksSalinIstilah, type EntriGlosarium } from "@/lib/glosarium";
 import { terjemah, type Lang, type KunciKamus } from "@/lib/i18n";
 import { LAPISAN, type LayerId } from "@/lib/layers";
-import { geserTip, indeksTipHariIni, teksTip, TIPS } from "@/lib/tips";
+import { geserTip, indeksTipHariIni, teksTip, TIPS, type AksiTip } from "@/lib/tips";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 import Logo from "./Logo";
 
@@ -59,6 +59,7 @@ export default function HelpOverlay({
   tentang,
   onPanduan,
   onLapisan,
+  onCobaTip,
 }: {
   lang: Lang;
   onTutup: () => void;
@@ -66,6 +67,8 @@ export default function HelpOverlay({
   onPanduan?: () => void;
   /** Nyalakan lapisan terkait istilah lalu tutup bantuan. */
   onLapisan?: (id: LayerId) => void;
+  /** Jalankan aksi tip harian ("Coba sekarang") lalu tutup bantuan. */
+  onCobaTip?: (aksi: AksiTip) => void;
 }) {
   const panel = useFokusPanel<HTMLDivElement>({ jebak: true });
   const [kueri, setKueri] = useState("");
@@ -120,6 +123,11 @@ export default function HelpOverlay({
                 {tip.tombol && <span className="kbd mr-1.5">{tip.tombol}</span>}
                 {teksTip(tip, lang)}
               </p>
+              {tip.aksi && onCobaTip && (
+                <button type="button" className="mt-1.5 flex items-center gap-1 border border-gold/30 px-2 py-0.5 text-[10.5px] text-gold hover:text-text" onClick={() => onCobaTip(tip.aksi!)}>
+                  {terjemah(lang, "tip_try")} <ChevronRight size={11} aria-hidden />
+                </button>
+              )}
             </section>
           )}
           <div className="mt-4 hidden max-sm:block pointer-coarse:block">
