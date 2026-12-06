@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { Search, HelpCircle, Maximize2, Minimize2, Share2, Play, Square, BarChart3, Globe2, Map as MapIcon, Satellite, Languages, LocateFixed, Swords, Orbit, MoreVertical } from "lucide-react";
 import Logo from "./Logo";
-import { terjemah, type Lang } from "@/lib/i18n";
+import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
 
 interface Props {
   lang: Lang;
@@ -139,7 +139,7 @@ export default function Hud(p: Props) {
           </div>
           <div>
             <div className="label-kecil">{terjemah(p.lang, "entities")}</div>
-            <div className="text-text tabular-nums">{p.jumlahEntitas.toLocaleString("en-US")}</div>
+            <div className="text-text tabular-nums">{formatAngka(p.jumlahEntitas, p.lang)}</div>
           </div>
         </div>
       </div>
