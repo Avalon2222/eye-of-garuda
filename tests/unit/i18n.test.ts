@@ -88,6 +88,12 @@ describe("FAQ, pintasan, dan tur", () => {
     expect(jawabFaq("zzz qqq", "id")).toBeNull();
   });
 
+  it("FAQ menunjukkan tip harian", () => {
+    expect(jawabFaq("ada tips?", "id")?.teks).toContain("Tekan I");
+    expect(jawabFaq("any tips or tricks?", "en")?.teks).toContain("Press I");
+    expect(jawabFaq("tell me about submarines", "en")?.teks).not.toContain("Press I");
+  });
+
   it("FAQ menjelaskan kesegaran data", () => {
     expect(jawabFaq("how fresh is the data?", "en")?.teks).toContain("Data freshness");
     expect(jawabFaq("datanya kapan diperbarui?", "id")?.teks).toContain("Kesegaran data");

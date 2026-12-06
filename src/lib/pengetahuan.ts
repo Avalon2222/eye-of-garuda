@@ -170,11 +170,19 @@ export const FAQ: Faq[] = [
       id: "Di HP, matikan beberapa lapisan berat (bandara, pelabuhan, SIPRI) lewat chip di bawah. Satelit dan pesawat digambar di kanvas terpisah supaya ringan. Mode 2D (G) juga lebih ringan dari globe.",
       en: "On phones, switch off heavier layers (airports, ports, SIPRI) via the chips at the bottom. Satellites and aircraft are drawn on a separate canvas to stay light. 2D mode (G) is also lighter than the globe.",
     },
-  },  {
+  },
+  {
     kunci: ["kesegaran", "freshness", "how fresh", "diperbarui kapan", "kapan diperbarui", "last updated", "update terakhir", "data basi", "stale"],
     jawab: {
       id: "Buka panel data (tombol D), bagian Kesegaran data. Di sana ada cap waktu snapshot kapal AIS (tiap 2 jam), katalog satelit (harian), SIPRI (bulanan), dan lapisan statis, lengkap dengan umurnya. Titik hijau berarti sesuai jadwal, kuning mulai terlambat, merah berarti workflow pembaruannya perlu dicek. Tabelnya bisa diunduh sebagai CSV.",
       en: "Open the data panel (key D), Data freshness section. It lists the timestamps of the AIS ship snapshot (every 2 h), satellite catalogue (daily), SIPRI (monthly) and the static layers, with their age. Green means on schedule, amber is running late, red means the update workflow needs a look. The table can be downloaded as CSV.",
+    },
+  },
+  {
+    kunci: ["tips", "tip", "tip harian", "tip of the day", "trik", "trick", "tricks", "fitur tersembunyi", "hidden feature"],
+    jawab: {
+      id: "Tekan I untuk tip harian: satu fitur yang mudah terlewat, berganti setiap hari (tanggal WIB). Panah di kartunya menggilir ke tip lain, dan tombol Coba sekarang langsung membuka fiturnya. Semua tip juga ada di panel bantuan (?).",
+      en: "Press I for the tip of the day: one easy-to-miss feature, changing daily (Jakarta date). The arrows on the card cycle through the other tips, and Try it opens the feature straight away. Every tip is also listed in the help panel (?).",
     },
   },
 ];
