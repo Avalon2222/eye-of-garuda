@@ -7,6 +7,10 @@ Tiap versi baru di `package.json` otomatis jadi tag + GitHub Release lewat workf
 ## [Belum dirilis]
 
 ### Ditambah
+- **Tip harian.** Tombol `I` membuka kartu kecil berisi satu fitur yang mudah terlewat (16 tip dua bahasa),
+  berganti setiap hari menurut tanggal WIB tanpa angka acak. Panah menggilir ke tip lain, dan *Coba sekarang*
+  langsung membuka fiturnya: pencarian, briefing, War Room, jadwal satelit, panel data, atau lapisan yang dibahas.
+  Kartu yang sama ada di atas panel bantuan bersama daftar semua tip, dan Garuda AI bisa menjawab "ada tips?".
 - **Kesegaran data di panel data.** Cap waktu snapshot kapal AIS, katalog satelit, SIPRI, dan lapisan statis
   dibandingkan dengan jadwal pembaruannya (hijau sesuai jadwal, kuning mulai terlambat, merah perlu dicek), jadi
   workflow yang macet langsung kelihatan. Tabelnya bisa diunduh sebagai CSV, dan Garuda AI bisa menjawab

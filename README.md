@@ -88,6 +88,7 @@ Rincian sumber, lisensi, dan batasan tiap lapisan ada di [`data/SUMBER_DATA.md`]
 | `W` | War Room: pilih simulasi Natuna, Cable Cut, atau Nuclear (fiktif, edukatif) |
 | `O` | Jadwal lintasan satelit di atas Indonesia 12 jam ke depan |
 | `C` | Buka / tutup Garuda AI (pojok kanan bawah) |
+| `I` | Tip harian: satu fitur yang mudah terlewat, berganti setiap hari, dengan tombol *Coba sekarang* |
 | `1`–`9`, `0`, `-`, `=`, `[`, `]`, `;` | Nyalakan / matikan lapisan (daftar lengkapnya ada di Bantuan; tombol simbol ikut posisi keyboard US, jadi tetap jalan di keyboard lain) |
 | `S` | Peta gelap ↔ citra satelit |
 | `G` | Globe 3D ↔ datar 2D |
