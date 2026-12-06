@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { X, Orbit, RefreshCw } from "lucide-react";
-import { terjemah, type Lang } from "@/lib/i18n";
+import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 import { warnaSatelit, kodeNegara } from "@/lib/live/satelit";
 import type { Lintasan } from "@/lib/live/lintasan";
@@ -108,11 +108,11 @@ export default function JadwalSatelit({ lang, lintasan, sekarang, dihitung, seda
                         <span style={{ color: warnaSatelit(l.kelompok) }}>{l.nama}</span>
                         <span className="text-muted"> ({kodeNegara(l.negara)})</span>
                         <span className="block text-[10px] tabular-nums text-muted sm:hidden">
-                          {Math.round(l.altKm).toLocaleString("en-US")} km · {l.arah === "S→U" ? "S → N" : "N → S"}
+                          {formatAngka(Math.round(l.altKm), lang)} km · {l.arah === "S→U" ? "S → N" : "N → S"}
                         </span>
                       </td>
-                      <td className="px-2 py-1.5 text-right tabular-nums text-text">{menit} min</td>
-                      <td className="hidden px-2 py-1.5 text-right tabular-nums text-muted sm:table-cell">{Math.round(l.altKm).toLocaleString("en-US")} km</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums text-text">{menit} {terjemah(lang, "unit_min")}</td>
+                      <td className="hidden px-2 py-1.5 text-right tabular-nums text-muted sm:table-cell">{formatAngka(Math.round(l.altKm), lang)} km</td>
                       <td className="hidden px-3 py-1.5 text-right text-muted sm:table-cell">{l.arah === "S→U" ? "S → N" : "N → S"}</td>
                     </tr>
                   );
