@@ -128,6 +128,19 @@ export default function HelpOverlay({
                   {terjemah(lang, "tip_try")} <ChevronRight size={11} aria-hidden />
                 </button>
               )}
+              <details className="mt-1.5" data-testid="semua-tip">
+                <summary className="cursor-pointer text-[10.5px] text-dim hover:text-text">{terjemah(lang, "tip_all", { n: TIPS.length })}</summary>
+                <ol className="mt-1 space-y-1">
+                  {TIPS.map((t, i) => (
+                    <li key={t.kunci}>
+                      <button type="button" className={`w-full text-left text-[11px] hover:text-text ${i === noTip ? "text-text" : ""}`} aria-current={i === noTip ? "true" : undefined} onClick={() => setNoTip(i)}>
+                        {t.tombol && <span className="kbd mr-1.5">{t.tombol}</span>}
+                        {teksTip(t, lang)}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </details>
             </section>
           )}
           <div className="mt-4 hidden max-sm:block pointer-coarse:block">
