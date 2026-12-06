@@ -21,6 +21,12 @@ Tiap versi baru di `package.json` otomatis jadi tag + GitHub Release lewat workf
 ### Diubah
 - Bahasa bawaan sekarang English. Tautan bersama menulis `lang=id` hanya untuk tampilan berbahasa Indonesia.
 
+### Diperbaiki
+- **Angka ikut bahasa.** Di versi Indonesia, jarak skenario tampil "1.112 km · ±30,1 jam" (dulu "1,112 km",
+  yang terbaca 1,1 km), dan hal yang sama berlaku untuk jumlah entitas di HUD, jumlah objek per lapisan,
+  total TIV di legenda SIPRI, serta ketinggian satelit di jadwal lintasan. Durasi lintasan kini memakai "menit"
+  di versi Indonesia. Test baru memastikan tidak ada lagi `toLocaleString("en-US")` di komponen.
+
 ## [1.1.0] - 2026-11-12
 
 ### Ditambah
