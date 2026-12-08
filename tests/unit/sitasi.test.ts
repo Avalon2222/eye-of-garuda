@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   apaProyek,
@@ -138,5 +139,9 @@ describe("CITATION.cff", () => {
     expect(teks).toContain("references:\n  - type: data\n");
     expect(teks).toContain("    year: 2025");
     expect(teks.endsWith("\n")).toBe(true);
+  });
+
+  it("berkas CITATION.cff di repo selalu sama dengan keluaran teksCff()", () => {
+    expect(readFileSync("CITATION.cff", "utf8")).toBe(teksCff());
   });
 });

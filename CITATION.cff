@@ -1,0 +1,93 @@
+cff-version: 1.2.0
+message: "If you use this app, its code, or its numbers, please cite it as below and credit the original data sources listed in references."
+type: software
+title: "Eye of Garuda"
+abstract: "Defense console on a 3D globe for the Indonesian archipelago: TNI bases, foreign bases, live military aircraft, satellites and ships, undersea cables, SIPRI arms imports and War Room scenarios, built from public data."
+authors:
+  - alias: "Avalon2222"
+repository-code: "https://github.com/Avalon2222/eye-of-garuda"
+url: "https://eye-of-garuda.vercel.app"
+license: MIT
+date-released: "2026-11-05"
+keywords:
+  - "defense"
+  - "geospatial"
+  - "indonesia"
+  - "maplibre"
+  - "nextjs"
+  - "open-data"
+  - "osint"
+  - "satellite-tracking"
+references:
+  - type: data
+    title: "adsb.lol API v2 (military aircraft)"
+    authors:
+      - name: "adsb.lol"
+    url: "https://api.adsb.lol/docs"
+  - type: data
+    title: "airplanes.live REST API"
+    authors:
+      - name: "airplanes.live"
+    url: "https://airplanes.live/api-guide/"
+  - type: data
+    title: "aisstream.io WebSocket API"
+    authors:
+      - name: "aisstream.io"
+    url: "https://aisstream.io/documentation"
+  - type: data
+    title: "CelesTrak GP element sets"
+    authors:
+      - name: "CelesTrak"
+    url: "https://celestrak.org/NORAD/elements/"
+  - type: data
+    title: "General Catalog of Artificial Space Objects (GCAT)"
+    authors:
+      - name: "Jonathan C. McDowell"
+    url: "https://planet4589.org/space/gcat/"
+  - type: data
+    title: "SIPRI Arms Transfers Database"
+    authors:
+      - name: "Stockholm International Peace Research Institute"
+    url: "https://www.sipri.org/databases/armstransfers"
+  - type: data
+    title: "SIPRI Military Expenditure Database"
+    authors:
+      - name: "Stockholm International Peace Research Institute"
+    url: "https://www.sipri.org/databases/milex"
+    year: 2025
+  - type: data
+    title: "Maritime Boundaries Geodatabase, version 12"
+    authors:
+      - name: "Flanders Marine Institute"
+    url: "https://www.marineregions.org/"
+    year: 2023
+  - type: data
+    title: "Submarine Cable Map"
+    authors:
+      - name: "TeleGeography"
+    url: "https://www.submarinecablemap.com/"
+  - type: data
+    title: "OpenSanctions Default dataset"
+    authors:
+      - name: "OpenSanctions"
+    url: "https://www.opensanctions.org/datasets/default/"
+  - type: data
+    title: "OurAirports open data"
+    authors:
+      - name: "OurAirports"
+    url: "https://ourairports.com/data/"
+  - type: data
+    title: "Wikidata"
+    authors:
+      - name: "Wikimedia Foundation"
+    url: "https://www.wikidata.org/"
+  - type: data
+    title: "OpenStreetMap"
+    authors:
+      - name: "OpenStreetMap contributors"
+    url: "https://www.openstreetmap.org/copyright"
+  - type: data
+    title: "Wikipedia"
+    authors:
+      - name: "Wikimedia Foundation"
+    url: "https://www.wikipedia.org/"
