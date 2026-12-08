@@ -101,6 +101,14 @@ describe("FAQ, pintasan, dan tur", () => {
     expect(jawabFaq("pakai data ais dari mana?", "id")?.lapisan).toBe("kapal");
   });
 
+  it("FAQ menjelaskan cara mengutip", () => {
+    expect(jawabFaq("gimana cara mengutip aplikasi ini?", "id")?.teks).toContain("Cara mengutip");
+    expect(jawabFaq("how do I cite this in my paper?", "en")?.teks).toContain("How to cite");
+    expect(jawabFaq("ada format bibtex?", "id")?.teks).toContain(".bib");
+    // pertanyaan sumber data kapal tetap ke FAQ kapal
+    expect(jawabFaq("pakai data ais dari mana?", "id")?.lapisan).toBe("kapal");
+  });
+
   it("pintasan dan langkah tur terisi", () => {
     for (const [tombol, ket] of PINTASAN_TEKS) expect(tombol && ket).toBeTruthy();
     expect(TOUR.length).toBeGreaterThan(2);

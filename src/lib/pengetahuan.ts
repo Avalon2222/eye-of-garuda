@@ -179,6 +179,13 @@ export const FAQ: Faq[] = [
     },
   },
   {
+    kunci: ["kutip", "mengutip", "kutipan", "sitasi", "cite", "citation", "citing", "bibtex", "daftar pustaka", "bibliography"],
+    jawab: {
+      id: "Buka panel data (tombol D), bagian Cara mengutip. Di sana ada kutipan Eye of Garuda dan semua sumber data aslinya (CelesTrak, GCAT, SIPRI, TeleGeography, OpenSanctions, dan lainnya) dalam gaya APA atau BibTeX, siap disalin, plus tombol unduh .bib. Di GitHub, tombol Cite this repository membaca berkas CITATION.cff.",
+      en: "Open the data panel (key D), How to cite section. It has a citation for Eye of Garuda and every original data source (CelesTrak, GCAT, SIPRI, TeleGeography, OpenSanctions and more) in APA or BibTeX, ready to copy, plus a .bib download. On GitHub, the Cite this repository button reads CITATION.cff.",
+    },
+  },
+  {
     kunci: ["tips", "tip", "tip harian", "tip of the day", "trik", "trick", "tricks", "fitur tersembunyi", "hidden feature"],
     jawab: {
       id: "Tekan I untuk tip harian: satu fitur yang mudah terlewat, berganti setiap hari (tanggal WIB). Panah di kartunya menggilir ke tip lain, dan tombol Coba sekarang langsung membuka fiturnya. Semua tip juga ada di panel bantuan (?).",
