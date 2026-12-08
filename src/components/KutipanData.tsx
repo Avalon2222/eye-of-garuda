@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ClipboardCopy } from "lucide-react";
+import { Check, ClipboardCopy, Download } from "lucide-react";
+import { unduhTeks } from "@/lib/ekspor";
 import { terjemah, type Lang } from "@/lib/i18n";
-import { GAYA_KUTIPAN, jenisSumber, kutipanProyek, kutipanSumber, SUMBER, type GayaKutipan } from "@/lib/sitasi";
+import { berkasBib, GAYA_KUTIPAN, jenisSumber, kutipanProyek, kutipanSumber, NAMA_BERKAS_BIB, SUMBER, type GayaKutipan } from "@/lib/sitasi";
 
 const LABEL_GAYA: Record<GayaKutipan, string> = { apa: "APA", bibtex: "BibTeX" };
 
@@ -71,6 +72,13 @@ export default function KutipanData({ lang, diakses }: { lang: Lang; diakses?: n
           </li>
         ))}
       </ul>
+      <button
+        type="button"
+        className="mt-2 flex items-center gap-1 border border-white/10 px-2 py-1 text-[10px] text-muted hover:text-text"
+        onClick={() => unduhTeks(berkasBib(waktu), NAMA_BERKAS_BIB, "application/x-bibtex")}
+      >
+        <Download size={12} /> {terjemah(lang, "cite_bib")}
+      </button>
     </section>
   );
 }

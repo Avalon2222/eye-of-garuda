@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import KutipanData from "@/components/KutipanData";
 import { terjemah } from "@/lib/i18n";
-import { apaProyek, SUMBER } from "@/lib/sitasi";
+import { apaProyek, NAMA_BERKAS_BIB, SUMBER } from "@/lib/sitasi";
 
 const AKSES = Date.UTC(2026, 11, 8, 10, 0);
 
@@ -34,5 +34,11 @@ describe("bagian Cara mengutip di panel data", () => {
     expect(isi).toContain(`aria-label="${terjemah("en", "cite_style")}"`);
     expect(isi).toMatch(/aria-pressed="true"[^>]*>APA</);
     expect(isi).toMatch(/aria-pressed="false"[^>]*>BibTeX</);
+  });
+
+  it("tombol unduh .bib tersedia di kedua bahasa", () => {
+    expect(render("id")).toContain("Unduh semua kutipan (.bib)");
+    expect(render("en")).toContain("Download all citations (.bib)");
+    expect(NAMA_BERKAS_BIB).toMatch(/^sitasi_eye-of-garuda\.bib$/);
   });
 });
