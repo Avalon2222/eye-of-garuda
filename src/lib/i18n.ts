@@ -412,6 +412,7 @@ const KAMUS = {
   cite_style: { id: "Gaya kutipan", en: "Citation style" },
   cite_this_app: { id: "Aplikasi ini", en: "This app" },
   cite_sources: { id: "Sumber data asli ({n})", en: "Original data sources ({n})" },
+  cite_bib: { id: "Unduh semua kutipan (.bib)", en: "Download all citations (.bib)" },
   // aksesibilitas grafik di panel Data & budget
   alt_empty: { id: "Grafik belum berisi data.", en: "The chart has no data yet." },
   alt_budget: {
