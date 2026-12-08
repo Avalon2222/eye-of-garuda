@@ -123,3 +123,12 @@ describe("aksi tip", () => {
     expect(lapisanAksi({ lapisan: "zee" })).toBe("zee");
   });
 });
+
+describe("tip cara mengutip", () => {
+  it("mengarah ke panel data dan menyebut .bib di kedua bahasa", () => {
+    const tip = TIPS.find((t) => t.kunci === "kutip");
+    expect(tip?.aksi).toEqual({ panel: "data" });
+    expect(tip?.teks.id).toContain(".bib");
+    expect(tip?.teks.en).toContain(".bib");
+  });
+});

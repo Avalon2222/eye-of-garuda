@@ -86,6 +86,15 @@ export const TIPS: Tip[] = [
     },
   },
   {
+    kunci: "kutip",
+    tombol: "D",
+    aksi: { panel: "data" },
+    teks: {
+      id: "Mau mengutip peta ini? Panel data (D) punya kutipan APA/BibTeX untuk aplikasi dan semua sumber datanya, plus unduhan .bib.",
+      en: "Citing this map? The data panel (D) has APA/BibTeX citations for the app and every data source, plus a .bib download.",
+    },
+  },
+  {
     kunci: "asisten",
     tombol: "C",
     aksi: { perintah: "obrolan" },
