@@ -144,4 +144,11 @@ describe("CITATION.cff", () => {
   it("berkas CITATION.cff di repo selalu sama dengan keluaran teksCff()", () => {
     expect(readFileSync("CITATION.cff", "utf8")).toBe(teksCff());
   });
+
+  it("README memuat kutipan APA terbaru dan semua sumber data", () => {
+    const readme = readFileSync("README.md", "utf8");
+    expect(readme).toContain("## 📚 Cara mengutip");
+    expect(readme).toContain(apaProyek("id"));
+    for (const s of SUMBER) expect(readme, s.kunci).toContain(s.url);
+  });
 });

@@ -217,6 +217,33 @@ Ide yang belum dikerjain, urutannya bukan janji:
 
 Riwayat perubahan ada di [`CHANGELOG.md`](CHANGELOG.md).
 
+## 📚 Cara mengutip
+
+Kalau peta, angka, atau kode dari proyek ini kamu pakai di tulisan, presentasi, atau laporan, kutip seperti ini (gaya APA):
+
+> Avalon2222. (2026). Eye of Garuda [Perangkat lunak]. GitHub. https://github.com/Avalon2222/eye-of-garuda. Aplikasi web: https://eye-of-garuda.vercel.app.
+
+Versi BibTeX, kutipan untuk setiap sumber data, dan tombol unduh `.bib` ada di panel data (tombol **D**), bagian
+**Cara mengutip**. GitHub juga membaca [`CITATION.cff`](CITATION.cff), jadi tombol **Cite this repository** di sidebar
+repo langsung memberi format APA dan BibTeX.
+
+Yang paling penting tetap sumber aslinya. Sebutkan juga:
+
+- [adsb.lol API v2 (military aircraft)](https://api.adsb.lol/docs), adsb.lol. Lisensi: ODbL
+- [airplanes.live REST API](https://airplanes.live/api-guide/), airplanes.live
+- [aisstream.io WebSocket API](https://aisstream.io/documentation), aisstream.io
+- [CelesTrak GP element sets](https://celestrak.org/NORAD/elements/), CelesTrak. Lisensi: Bebas dengan atribusi CelesTrak
+- [General Catalog of Artificial Space Objects (GCAT)](https://planet4589.org/space/gcat/), Jonathan C. McDowell. Lisensi: CC BY 4.0
+- [SIPRI Arms Transfers Database](https://www.sipri.org/databases/armstransfers), Stockholm International Peace Research Institute
+- [SIPRI Military Expenditure Database](https://www.sipri.org/databases/milex), Stockholm International Peace Research Institute
+- [Maritime Boundaries Geodatabase, version 12](https://www.marineregions.org/), Flanders Marine Institute. Lisensi: CC BY 4.0
+- [Submarine Cable Map](https://www.submarinecablemap.com/), TeleGeography. Lisensi: CC BY-NC-SA 3.0
+- [OpenSanctions Default dataset](https://www.opensanctions.org/datasets/default/), OpenSanctions. Lisensi: CC BY-NC 4.0
+- [OurAirports open data](https://ourairports.com/data/), OurAirports. Lisensi: Domain publik
+- [Wikidata](https://www.wikidata.org/), Wikimedia Foundation. Lisensi: CC0
+- [OpenStreetMap](https://www.openstreetmap.org/copyright), OpenStreetMap contributors. Lisensi: ODbL
+- [Wikipedia](https://www.wikipedia.org/), Wikimedia Foundation. Lisensi: CC BY-SA 4.0
+
 ## Lisensi
 
 MIT. Data pihak ketiga mengikuti lisensi masing-masing (lihat `data/SUMBER_DATA.md`).
