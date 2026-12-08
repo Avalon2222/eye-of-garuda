@@ -9,6 +9,7 @@ import { ambilSumberKesegaran, hitungKesegaran, kesegaranCsv, ringkasKesegaran, 
 import { cekKualitasSemua, laporanMarkdown, namaBerkasLaporan, ringkasKualitas, teksBagikan } from "@/lib/laporanData";
 import { belanjaPerPersonel, cagrAnggaran, csvKawasan, keCsv, namaBerkasAlutsista, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
 import { useFokusPanel } from "@/lib/useFokusPanel";
+import KutipanData from "./KutipanData";
 
 interface Tabel {
   anggaran_indonesia: { tahun: number; rp_triliun: number; persen_pdb: number; keyakinan: string; catatan: string; sumber: string }[];
@@ -354,6 +355,7 @@ export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () =
                   {disalin ? <Check size={12} /> : <ClipboardCopy size={12} />} {terjemah(lang, disalin ? "data_share_copied" : "data_share_copy")}
                 </button>
               </div>
+              <KutipanData lang={lang} />
               <p className="mt-3 text-[9.5px] text-dim">{terjemah(lang, "data_sources")}</p>
             </>
           )}
