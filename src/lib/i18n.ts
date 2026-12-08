@@ -407,6 +407,11 @@ const KAMUS = {
   data_share_note: { id: "Maks. 280 karakter, siap ditempel ke unggahan media sosial.", en: "Max 280 characters, ready to paste into a social post." },
   data_share_copy: { id: "Salin", en: "Copy" },
   data_share_copied: { id: "Tersalin", en: "Copied" },
+  cite_title: { id: "Cara mengutip", en: "How to cite" },
+  cite_note: { id: "Memakai peta atau angka dari sini? Sebutkan Eye of Garuda dan, yang lebih penting, sumber data aslinya.", en: "Using a map or number from here? Credit Eye of Garuda and, more importantly, the original data sources." },
+  cite_style: { id: "Gaya kutipan", en: "Citation style" },
+  cite_this_app: { id: "Aplikasi ini", en: "This app" },
+  cite_sources: { id: "Sumber data asli ({n})", en: "Original data sources ({n})" },
   // aksesibilitas grafik di panel Data & budget
   alt_empty: { id: "Grafik belum berisi data.", en: "The chart has no data yet." },
   alt_budget: {
