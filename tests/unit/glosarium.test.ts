@@ -144,6 +144,8 @@ describe("jawabIstilah", () => {
     expect(jawabIstilah("what does TLE mean", "en")?.teks).toMatch(/^\*\*TLE\*\*: Two-Line Element/);
     expect(jawabIstilah("TIV itu apa", "id")?.lapisan).toBe("sipri");
     expect(jawabIstilah("what is the nine-dash line?", "en")?.teks).toContain("Nine-dash line");
+    expect(jawabIstilah("apa itu BibTeX?", "id")?.teks).toMatch(/^\*\*BibTeX\*\*: Format daftar pustaka/);
+    expect(jawabIstilah("what is CFF?", "en")?.teks).toContain("Cite this repository");
   });
 
   it("mengenali nama dalam bahasa lain dan tanpa tanda hubung", () => {

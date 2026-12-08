@@ -196,6 +196,22 @@ export const GLOSARIUM: EntriGlosarium[] = [
       en: "Open Source Intelligence: analysis built from open data such as public signals, satellite imagery and official documents. This whole map is built that way.",
     },
   },
+  {
+    kunci: "bibtex",
+    istilah: { id: "BibTeX", en: "BibTeX" },
+    arti: {
+      id: "Format daftar pustaka untuk LaTeX: satu entri @misc{...} per sumber. Panel data (D) bisa mengunduh semua kutipan Eye of Garuda dan sumber datanya sebagai berkas .bib.",
+      en: "Bibliography format for LaTeX: one @misc{...} entry per source. The data panel (D) can download every citation for Eye of Garuda and its data sources as a .bib file.",
+    },
+  },
+  {
+    kunci: "cff",
+    istilah: { id: "CFF (Citation File Format)", en: "CFF (Citation File Format)" },
+    arti: {
+      id: "Berkas CITATION.cff di akar repo yang menjelaskan cara mengutip perangkat lunak. GitHub membacanya untuk tombol Cite this repository.",
+      en: "A CITATION.cff file at the repo root describing how to cite the software. GitHub reads it for the Cite this repository button.",
+    },
+  },
 ];
 
 /** Huruf kecil, tanpa aksen, spasi dirapikan: "  Zóna  EKONOMI " -> "zona ekonomi". */
