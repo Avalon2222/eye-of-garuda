@@ -132,3 +132,14 @@ describe("tip cara mengutip", () => {
     expect(tip?.teks.en).toContain(".bib");
   });
 });
+
+describe("tip apa yang berubah", () => {
+  it("membuka panel data dan menyebut tombol D di kedua bahasa", () => {
+    const tip = TIPS.find((t) => t.kunci === "berubah");
+    expect(tip?.aksi).toEqual({ panel: "data" });
+    expect(tip?.tombol).toBe("D");
+    expect(tip?.teks.id).toContain("Apa yang berubah");
+    expect(tip?.teks.en).toContain("What changed");
+    expect(new Set(TIPS.map((t) => t.kunci)).size).toBe(TIPS.length);
+  });
+});

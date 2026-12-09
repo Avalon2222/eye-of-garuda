@@ -86,6 +86,15 @@ export const TIPS: Tip[] = [
     },
   },
   {
+    kunci: "berubah",
+    tombol: "D",
+    aksi: { panel: "data" },
+    teks: {
+      id: "Panel data (D), bagian Apa yang berubah, menunjukkan berapa kapal dan satelit yang bertambah sejak situs dibangun.",
+      en: "The data panel (D), What changed section, shows how many ships and satellites were added since the site was built.",
+    },
+  },
+  {
     kunci: "kutip",
     tombol: "D",
     aksi: { panel: "data" },
