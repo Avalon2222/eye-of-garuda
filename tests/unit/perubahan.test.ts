@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ambilPerubahan,
   arahPerubahan,
   bandingkanSumber,
   hitungSumber,
@@ -7,8 +8,12 @@ import {
   SUMBER_PERUBAHAN,
   teksDelta,
   teksPerubahan,
+  URL_PERUBAHAN,
   type Hitungan,
 } from "@/lib/perubahan";
+import { URL_SNAPSHOT_RAW } from "@/lib/live/kapal";
+import { URL_KATALOG_RAW } from "@/lib/live/satelit";
+import { URL_SIPRI_RAW } from "@/lib/analisis";
 import { terjemah } from "@/lib/i18n";
 import { bacaData } from "./bantu";
 
@@ -81,5 +86,38 @@ describe("teks perubahan", () => {
     const kosong = bandingkanSumber("sipri", h(9858, "2026-12-01"), h(null));
     expect(teksPerubahan(kosong, "en")).toContain("9,858 → ? (?)");
     expect(teksPerubahan(kosong, "en")).toContain("live ?");
+  });
+});
+
+describe("ambilPerubahan", () => {
+  const isi: Record<string, unknown> = {
+    "/data/kapal.json": { diambil: "2026-11-12T00:00:00Z", kapal: [] },
+    [URL_SNAPSHOT_RAW]: { diambil: "2026-12-09T05:00:00Z", kapal: [{}, {}] },
+    "/data/satelit.json": { dibangun: "2026-11-12", satelit: [{}, {}, {}] },
+    [URL_KATALOG_RAW]: { dibangun: "2026-12-09", satelit: [{}, {}, {}] },
+    "/data/sipri.json": { diambil: "2026-11-01", total_tiv_juta: 9800 },
+  };
+
+  it("memasangkan berkas bawaan dengan versi live dan menoleransi yang gagal", async () => {
+    const diminta: string[] = [];
+    const baris = await ambilPerubahan(async (url) => {
+      diminta.push(url);
+      if (url === URL_SIPRI_RAW) throw new Error("offline");
+      return isi[url];
+    });
+    expect(baris.map((b) => b.sumber)).toEqual(["ships", "satellites", "sipri"]);
+    expect(baris[0]).toMatchObject({ delta: 2, arah: "naik", baru: { nilai: 2, waktu: "2026-12-09T05:00:00Z" } });
+    expect(baris[1]).toMatchObject({ delta: 0, arah: "sama" });
+    expect(baris[2]).toMatchObject({ arah: "kosong", lama: { nilai: 9800 }, baru: { nilai: null, waktu: null } });
+    expect(diminta.sort()).toEqual(Object.values(URL_PERUBAHAN).flatMap((u) => [u.bawaan, u.live]).sort());
+  });
+
+  it("URL bawaan menunjuk berkas di public/data dan URL live ke cabang data", () => {
+    for (const u of Object.values(URL_PERUBAHAN)) {
+      expect(u.bawaan).toMatch(/^\/data\/\w+\.json$/);
+      expect(u.live).toContain("/eye-of-garuda/data/");
+    }
+    expect(URL_PERUBAHAN.ships.live).toBe(URL_SNAPSHOT_RAW);
+    expect(URL_PERUBAHAN.satellites.live).toBe(URL_KATALOG_RAW);
   });
 });
