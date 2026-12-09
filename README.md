@@ -198,6 +198,9 @@ Natuna) ikut teruji setiap kali data berubah. Keduanya jalan di CI pada setiap p
   kelas armada dari halaman publik.
 - Skenario adalah fiksi edukatif: geometri jarak dari data publik, tetapi gerakan, waktu, dan hasilnya ilustrasi.
   Skenario nuklir memakai angka efek dari literatur publik (Glasstone & Dolan, NUKEMAP) yang dibulatkan.
+- Data live dan salinan bawaan bisa berbeda. Snapshot kapal AIS, katalog satelit, dan SIPRI diperbarui ke cabang
+  `data`, sementara situs membawa salinan saat dibangun. Panel data (`D`), bagian **Apa yang berubah**, menampilkan
+  angka bawaan, angka live, selisihnya, dan tanggal kedua versi, lalu bisa diunduh sebagai CSV.
 - Jawaban asisten dibuat model bahasa dan bisa keliru. Jarak dan jumlah dihitung server dari data peta ini, tapi
   penjelasannya tetap ringkasan, bukan intelijen.
 - Hanya pesawat militer yang memancarkan ADS-B yang terlihat; banyak jet tempur terbang gelap.
