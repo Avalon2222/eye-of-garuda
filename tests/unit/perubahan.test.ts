@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   ambilPerubahan,
+  NAMA_BERKAS_PERUBAHAN,
+  perubahanCsv,
   arahPerubahan,
   bandingkanSumber,
   hitungSumber,
@@ -119,5 +121,23 @@ describe("ambilPerubahan", () => {
     }
     expect(URL_PERUBAHAN.ships.live).toBe(URL_SNAPSHOT_RAW);
     expect(URL_PERUBAHAN.satellites.live).toBe(URL_KATALOG_RAW);
+  });
+});
+
+describe("perubahanCsv", () => {
+  it("satu baris per sumber, header ikut bahasa, sel kosong untuk yang tidak terbaca", () => {
+    const baris = [
+      bandingkanSumber("ships", h(0, "2026-11-12T00:00:00Z"), h(1212, "2026-12-09T05:00:00Z")),
+      bandingkanSumber("sipri", h(9858, "2026-12-01"), h(null)),
+    ];
+    const id = perubahanCsv(baris, "id").split("\n");
+    expect(id[0]).toBe("sumber,versi_bawaan,live,selisih,tanggal_bawaan,tanggal_live");
+    expect(id[1]).toBe("Kapal AIS di snapshot,0,1212,1212,2026-11-12T00:00:00Z,2026-12-09T05:00:00Z");
+    expect(id[2]).toBe('"Impor senjata SIPRI (total TIV, juta USD)",9858,,,2026-12-01,');
+    expect(id[3]).toBe("");
+    const en = perubahanCsv(baris, "en");
+    expect(en.startsWith("source,bundled,live,delta,bundled_date,live_date\n")).toBe(true);
+    expect(en).toContain("AIS ships in snapshot,0,1212,1212,");
+    expect(NAMA_BERKAS_PERUBAHAN).toBe("perubahan_data.csv");
   });
 });
