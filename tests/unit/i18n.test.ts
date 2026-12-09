@@ -140,3 +140,12 @@ describe("formatAngka", () => {
     expect(formatAngka(0, "id")).toBe("0");
   });
 });
+
+describe("FAQ apa yang berubah", () => {
+  it("menjawab pertanyaan soal perubahan data di kedua bahasa dan menunjuk panel data", () => {
+    expect(jawabFaq("apa yang berubah sejak kemarin?", "id")?.teks).toContain("Apa yang berubah");
+    expect(jawabFaq("what changed in the data?", "en")?.teks).toContain("What changed");
+    expect(jawabFaq("data bertambah berapa?", "id")?.teks).toContain("panel data");
+    expect(jawabFaq("berapa satelit yang berubah dari versi bawaan", "id")?.teks).toContain("CSV");
+  });
+});

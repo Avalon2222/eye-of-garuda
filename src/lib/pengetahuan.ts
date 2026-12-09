@@ -179,6 +179,13 @@ export const FAQ: Faq[] = [
     },
   },
   {
+    kunci: ["apa yang berubah", "yang berubah", "perubahan data", "what changed", "what has changed", "data changed", "bertambah berapa", "sejak dibangun", "since build", "versi bawaan", "bundled"],
+    jawab: {
+      id: "Buka panel data (tombol D), bagian Apa yang berubah. Di sana snapshot kapal AIS, katalog satelit, dan SIPRI yang live di cabang data dibandingkan dengan salinan yang terpasang saat situs dibangun: angka bawaan, angka live, selisihnya, dan tanggal kedua versi. Hijau berarti semua masih sama, kuning berarti ada yang bertambah atau berkurang. Tabelnya bisa diunduh sebagai CSV.",
+      en: "Open the data panel (key D), What changed section. It compares the live AIS ship snapshot, satellite catalogue and SIPRI data on the data branch with the copy bundled when the site was built: bundled count, live count, the difference and both dates. Green means everything still matches, amber means something was added or removed. The table can be downloaded as CSV.",
+    },
+  },
+  {
     kunci: ["kutip", "mengutip", "kutipan", "sitasi", "cite", "citation", "citing", "bibtex", "daftar pustaka", "bibliography"],
     jawab: {
       id: "Buka panel data (tombol D), bagian Cara mengutip. Di sana ada kutipan Eye of Garuda dan semua sumber data aslinya (CelesTrak, GCAT, SIPRI, TeleGeography, OpenSanctions, dan lainnya) dalam gaya APA atau BibTeX, siap disalin, plus tombol unduh .bib. Di GitHub, tombol Cite this repository membaca berkas CITATION.cff.",
