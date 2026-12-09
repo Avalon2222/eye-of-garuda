@@ -141,3 +141,28 @@ export async function ambilPerubahan(ambil: Pengambil = ambilJson): Promise<Bari
     }),
   );
 }
+
+/** Tabel perbandingan sebagai CSV (header ikut bahasa), untuk diunduh dari panel data. */
+export function perubahanCsv(baris: BarisPerubahan[], lang: Lang): string {
+  const kolom = ["source", "old", "new", "delta", "old_date", "new_date"] as const;
+  const header = kolom.map((k) => terjemah(lang, `change_col_${k}`));
+  const isi = baris.map((b) => [
+    terjemah(lang, b.kunci),
+    b.lama.nilai ?? "",
+    b.baru.nilai ?? "",
+    b.delta ?? "",
+    b.lama.waktu ?? "",
+    b.baru.waktu ?? "",
+  ]);
+  return keCsv([header, ...isi]);
+}
+
+function keCsv(baris: (string | number)[][]): string {
+  const sel = (v: string | number) => {
+    const s = String(v);
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  return baris.map((b) => b.map(sel).join(",")).join("\n") + "\n";
+}
+
+export const NAMA_BERKAS_PERUBAHAN = "perubahan_data.csv";
