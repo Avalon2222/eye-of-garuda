@@ -7,6 +7,10 @@ Tiap versi baru di `package.json` otomatis jadi tag + GitHub Release lewat workf
 ## [Belum dirilis]
 
 ### Ditambah
+- **Apa yang berubah di panel data.** Snapshot kapal AIS, katalog satelit, dan SIPRI yang live di cabang `data`
+  dibandingkan dengan salinan yang terpasang saat situs dibangun: angka bawaan, angka live, selisih bertanda, dan
+  tanggal kedua versi, hijau kalau semua masih sama dan kuning kalau ada yang bertambah atau berkurang. Tabelnya bisa
+  diunduh sebagai CSV, Garuda AI bisa menjawab "apa yang berubah?", glosarium punya istilah Delta, dan ada tip harian baru.
 - **Cara mengutip.** Panel data (`D`) punya bagian baru berisi kutipan Eye of Garuda dan 14 sumber data aslinya
   (CelesTrak, GCAT, SIPRI, TeleGeography, OpenSanctions, Marine Regions, dan lainnya) dalam gaya APA atau BibTeX,
   dua bahasa, siap disalin, plus tombol unduh `.bib`. `CITATION.cff` membuat GitHub menampilkan tombol
