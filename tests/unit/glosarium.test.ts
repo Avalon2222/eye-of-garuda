@@ -174,3 +174,13 @@ describe("istilahUntukLapisan", () => {
     expect(istilahUntukLapisan("tidak-ada", "en")).toEqual([]);
   });
 });
+
+describe("istilah delta", () => {
+  it("ada di glosarium dan bisa dicari lewat Δ maupun kata delta", () => {
+    const delta = GLOSARIUM.find((e) => e.kunci === "delta");
+    expect(delta?.istilah.en).toBe("Delta (Δ)");
+    expect(cariIstilah("delta", "id").map((e) => e.kunci)).toContain("delta");
+    expect(cariIstilah("Δ", "en").map((e) => e.kunci)).toContain("delta");
+    expect(delta?.arti.id).toContain("Apa yang berubah");
+  });
+});

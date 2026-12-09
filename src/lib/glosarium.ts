@@ -205,6 +205,14 @@ export const GLOSARIUM: EntriGlosarium[] = [
     },
   },
   {
+    kunci: "delta",
+    istilah: { id: "Delta (Δ)", en: "Delta (Δ)" },
+    arti: {
+      id: "Selisih antara nilai baru dan nilai lama. Di panel data (D), bagian Apa yang berubah menulis delta bertanda (+212, −3) antara data live di cabang data dan salinan bawaan situs.",
+      en: "The difference between a new value and an old one. In the data panel (D), the What changed section shows a signed delta (+212, −3) between live data on the data branch and the copy bundled with the site.",
+    },
+  },
+  {
     kunci: "cff",
     istilah: { id: "CFF (Citation File Format)", en: "CFF (Citation File Format)" },
     arti: {
