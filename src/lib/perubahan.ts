@@ -10,6 +10,9 @@
 import { formatAngka, terjemah, type Lang } from "./i18n";
 import { formatTanggal } from "./waktu";
 import { waktuSah } from "./kesegaran";
+import { URL_SNAPSHOT_RAW } from "./live/kapal";
+import { URL_KATALOG_RAW } from "./live/satelit";
+import { URL_SIPRI_RAW } from "./analisis";
 
 export type SumberPerubahan = "ships" | "satellites" | "sipri";
 export type Arah = "naik" | "turun" | "sama" | "kosong";
@@ -101,4 +104,40 @@ export function teksPerubahan(b: BarisPerubahan, lang: Lang): string {
     tgl_lama: teksTanggal(b.lama, lang),
     tgl_baru: teksTanggal(b.baru, lang),
   });
+}
+
+/** Pasangan URL per sumber: salinan bawaan situs lalu versi live di cabang `data`. */
+export const URL_PERUBAHAN: Record<SumberPerubahan, { bawaan: string; live: string }> = {
+  ships: { bawaan: "/data/kapal.json", live: URL_SNAPSHOT_RAW },
+  satellites: { bawaan: "/data/satelit.json", live: URL_KATALOG_RAW },
+  sipri: { bawaan: "/data/sipri.json", live: URL_SIPRI_RAW },
+};
+
+export type Pengambil = (url: string) => Promise<unknown>;
+
+const ambilJson: Pengambil = async (url) => {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${res.status}`);
+  return res.json();
+};
+
+async function ambilAman(ambil: Pengambil, url: string): Promise<unknown> {
+  try {
+    return await ambil(url);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Ambil ketiga pasangan berkas dan bandingkan. Berkas yang gagal diambil (offline, cabang data belum ada)
+ * menjadi hitungan kosong, bukan error, supaya panel data tetap tampil.
+ */
+export async function ambilPerubahan(ambil: Pengambil = ambilJson): Promise<BarisPerubahan[]> {
+  return Promise.all(
+    SUMBER_PERUBAHAN.map(async (s) => {
+      const [bawaan, live] = await Promise.all([ambilAman(ambil, URL_PERUBAHAN[s].bawaan), ambilAman(ambil, URL_PERUBAHAN[s].live)]);
+      return bandingkanSumber(s, hitungSumber(s, bawaan), hitungSumber(s, live));
+    }),
+  );
 }
