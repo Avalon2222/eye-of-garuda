@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, type ChangeEvent } from "react";
-import { ArrowLeftRight } from "lucide-react";
-import { bandingkanNegara, daftarNegara, labelMetrik, pasanganBawaan, teksBanding, teksNilai, teksRasio } from "@/lib/banding";
+import { ArrowLeftRight, Download } from "lucide-react";
+import { bandingkanNegara, csvBanding, daftarNegara, labelMetrik, pasanganBawaan, teksBanding, teksNilai, teksRasio } from "@/lib/banding";
+import { unduhTeks } from "@/lib/ekspor";
 import { terjemah, type Lang } from "@/lib/i18n";
 import type { BarisKawasan } from "@/lib/tabelData";
 
@@ -76,6 +77,16 @@ export default function BandingNegara({ data, lang, awal }: { data: BarisKawasan
       </p>
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
         <div className="text-[9.5px] text-dim">{terjemah(lang, "compare_note")}</div>
+        <button
+          type="button"
+          className="flex items-center gap-1 border border-white/10 px-2 py-0.5 text-[10px] text-muted hover:text-text"
+          onClick={() => {
+            const { nama, isi } = csvBanding(hasil, lang);
+            unduhTeks(isi, nama, "text/csv");
+          }}
+        >
+          <Download size={12} /> {terjemah(lang, "compare_csv")}
+        </button>
       </div>
     </section>
   );
