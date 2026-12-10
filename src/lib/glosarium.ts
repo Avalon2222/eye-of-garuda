@@ -220,6 +220,14 @@ export const GLOSARIUM: EntriGlosarium[] = [
       en: "A CITATION.cff file at the repo root describing how to cite the software. GitHub reads it for the Cite this repository button.",
     },
   },
+  {
+    kunci: "rasio",
+    istilah: { id: "Rasio", en: "Ratio" },
+    arti: {
+      id: "Hasil bagi dua angka sejenis, misalnya belanja militer Singapura dibagi Indonesia. Di panel data (D), bagian Bandingkan dua negara menulis rasio seperti 1,4× supaya beda skala langsung terbaca tanpa menghitung sendiri.",
+      en: "One quantity divided by another of the same kind, such as Singapore's military spending divided by Indonesia's. In the data panel (D), the Compare two countries section writes ratios like 1.4× so the gap is readable without doing the maths.",
+    },
+  },
 ];
 
 /** Huruf kecil, tanpa aksen, spasi dirapikan: "  Zóna  EKONOMI " -> "zona ekonomi". */

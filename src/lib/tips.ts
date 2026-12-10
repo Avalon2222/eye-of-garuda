@@ -180,6 +180,15 @@ export const TIPS: Tip[] = [
       en: "Puzzled by terms like ALKI or TLE? Open help with ? and search the glossary.",
     },
   },
+  {
+    kunci: "banding",
+    tombol: "D",
+    aksi: { panel: "data" },
+    teks: {
+      id: "Panel data (D) bisa membandingkan dua negara berdampingan: belanja militer, % PDB, personel, dan rasionya.",
+      en: "The data panel (D) can compare two countries side by side: military spending, % of GDP, personnel and the ratio.",
+    },
+  },
 ];
 
 const MS_HARI = 86_400_000;
