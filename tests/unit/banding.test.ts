@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { bacaData } from "./bantu";
 import { bandingkanMetrik, bandingkanNegara, cariNegara, csvBanding, daftarNegara, labelMetrik, METRIK_BANDING, NEGARA_ACUAN, nilaiMetrik, pasanganBawaan, teksBanding, teksNilai, /* tahap:2 */ teksRasio } from "@/lib/banding";
+import { GLOSARIUM } from "@/lib/glosarium";
 import { jawabFaq } from "@/lib/pengetahuan";
+import { TIPS } from "@/lib/tips";
 import type { BarisKawasan } from "@/lib/tabelData";
 
 const DATA: BarisKawasan[] = [
@@ -148,5 +150,17 @@ describe("Garuda AI menjawab perbandingan negara", () => {
     expect(jawabFaq("bandingkan indonesia dengan singapura", "id")?.teks).toContain("Bandingkan dua negara");
     expect(jawabFaq("how does indonesia compare to australia?", "en")?.teks).toContain("Compare two countries");
     expect(jawabFaq("indonesia vs malaysia military spending", "en")?.teks).toContain("Compare two countries");
+  });
+});
+
+describe("istilah dan tip perbandingan", () => {
+  it("glosarium punya Rasio dan tip harian punya banding yang membuka panel data", () => {
+    const rasio = GLOSARIUM.find((e) => e.kunci === "rasio")!;
+    expect(rasio.istilah).toEqual({ id: "Rasio", en: "Ratio" });
+    expect(rasio.arti.id).toContain("Bandingkan dua negara");
+    const tip = TIPS.find((t) => t.kunci === "banding")!;
+    expect(tip.tombol).toBe("D");
+    expect(tip.aksi).toEqual({ panel: "data" });
+    expect(tip.teks.en).toContain("compare two countries");
   });
 });
