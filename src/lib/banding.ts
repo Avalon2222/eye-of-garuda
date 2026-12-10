@@ -3,6 +3,7 @@
  * dan belanja per personel, lengkap dengan rasionya. Fungsi murni tanpa React supaya bisa diuji dengan vitest.
  */
 
+import { formatAngka, terjemah, type KunciKamus, type Lang } from "./i18n";
 import { belanjaPerPersonel, type BarisKawasan } from "./tabelData";
 
 export type MetrikBanding = "usd" | "pdb" | "personel" | "per_personel";
@@ -72,4 +73,51 @@ export function pasanganBawaan(data: BarisKawasan[]): [string, string] | null {
 /** Daftar nama negara urut abjad untuk kotak pilihan. */
 export function daftarNegara(data: BarisKawasan[]): string[] {
   return [...new Set(data.map((d) => d.negara))].sort((a, b) => a.localeCompare(b));
+}
+
+const KUNCI_METRIK: Record<MetrikBanding, KunciKamus> = {
+  usd: "compare_usd",
+  pdb: "compare_gdp",
+  personel: "compare_personnel",
+  per_personel: "compare_per_personnel",
+};
+
+/** Label metrik dalam bahasa aktif. */
+export function labelMetrik(metrik: MetrikBanding, lang: Lang): string {
+  return terjemah(lang, KUNCI_METRIK[metrik]);
+}
+
+/** Jumlah desimal yang pantas per metrik: USD dan % PDB satu angka, personel bulat. */
+export function desimalMetrik(metrik: MetrikBanding): number {
+  return metrik === "personel" || metrik === "per_personel" ? 0 : 1;
+}
+
+/** Nilai metrik sebagai teks ikut bahasa; strip untuk yang kosong. */
+export function teksNilai(nilai: number | null, metrik: MetrikBanding, lang: Lang): string {
+  return nilai == null ? "–" : formatAngka(nilai, lang, desimalMetrik(metrik));
+}
+
+/** Rasio sebagai "1,4×"; strip kalau tidak bisa dihitung. */
+export function teksRasio(rasio: number | null, lang: Lang): string {
+  if (rasio == null || !Number.isFinite(rasio)) return "–";
+  return `${formatAngka(rasio, lang, rasio >= 10 ? 0 : 1)}×`;
+}
+
+/** Satu kalimat ringkas untuk pembaca layar dan Garuda AI. */
+export function teksBanding(hasil: HasilBanding, lang: Lang): string {
+  const ambil = (m: MetrikBanding) => hasil.baris.find((b) => b.metrik === m)!;
+  const usd = ambil("usd");
+  const pdb = ambil("pdb");
+  const per = ambil("per_personel");
+  return terjemah(lang, "compare_summary", {
+    a: hasil.a.negara,
+    b: hasil.b.negara,
+    usd_a: teksNilai(usd.a, "usd", lang),
+    usd_b: teksNilai(usd.b, "usd", lang),
+    rasio: teksRasio(usd.rasio, lang),
+    pdb_a: teksNilai(pdb.a, "pdb", lang),
+    pdb_b: teksNilai(pdb.b, "pdb", lang),
+    per_a: teksNilai(per.a, "per_personel", lang),
+    per_b: teksNilai(per.b, "per_personel", lang),
+  });
 }
