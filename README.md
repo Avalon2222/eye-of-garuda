@@ -93,7 +93,7 @@ Rincian sumber, lisensi, dan batasan tiap lapisan ada di [`data/SUMBER_DATA.md`]
 | `S` | Peta gelap ↔ citra satelit |
 | `G` | Globe 3D ↔ datar 2D |
 | `L` | Bahasa Indonesia ↔ English |
-| `D` | Panel anggaran & alutsista |
+| `D` | Panel anggaran & alutsista, termasuk **Bandingkan dua negara** (belanja, % PDB, personel, rasio, unduh CSV) |
 | `F` | Layar penuh |
 | `R` | Kembali ke Indonesia |
 | `?` | Bantuan |
@@ -198,6 +198,9 @@ Natuna) ikut teruji setiap kali data berubah. Keduanya jalan di CI pada setiap p
   kelas armada dari halaman publik.
 - Skenario adalah fiksi edukatif: geometri jarak dari data publik, tetapi gerakan, waktu, dan hasilnya ilustrasi.
   Skenario nuklir memakai angka efek dari literatur publik (Glasstone & Dolan, NUKEMAP) yang dibulatkan.
+- Perbandingan dua negara di panel data memakai angka SIPRI/IISS 2024 yang dibulatkan; rasio seperti 1,4× adalah
+  pembagian angka bulat itu, bukan hitungan dari sumber mentah, dan negara dengan personel kosong tidak punya rasio
+  per personel.
 - Data live dan salinan bawaan bisa berbeda. Snapshot kapal AIS, katalog satelit, dan SIPRI diperbarui ke cabang
   `data`, sementara situs membawa salinan saat dibangun. Panel data (`D`), bagian **Apa yang berubah**, menampilkan
   angka bawaan, angka live, selisihnya, dan tanggal kedua versi, lalu bisa diunduh sebagai CSV.

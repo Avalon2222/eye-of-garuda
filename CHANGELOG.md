@@ -7,6 +7,11 @@ Tiap versi baru di `package.json` otomatis jadi tag + GitHub Release lewat workf
 ## [Belum dirilis]
 
 ### Ditambah
+- **Bandingkan dua negara di panel data.** Dua kotak pilihan di bawah tabel kawasan menampilkan belanja militer
+  (USD miliar), belanja per PDB, personel aktif, dan belanja per personel dua negara berdampingan, dengan rasio negara
+  kedua dibanding negara pertama dan pemenang tiap baris ditandai. Urutannya bisa ditukar, hasilnya bisa diunduh
+  sebagai CSV, Garuda AI bisa menjawab "bandingkan Indonesia dengan Singapura", glosarium punya istilah Rasio, dan
+  ada tip harian baru.
 - **Apa yang berubah di panel data.** Snapshot kapal AIS, katalog satelit, dan SIPRI yang live di cabang `data`
   dibandingkan dengan salinan yang terpasang saat situs dibangun: angka bawaan, angka live, selisih bertanda, dan
   tanggal kedua versi, hijau kalau semua masih sama dan kuning kalau ada yang bertambah atau berkurang. Tabelnya bisa
