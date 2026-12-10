@@ -9,6 +9,7 @@ import { ambilSumberKesegaran, hitungKesegaran, kesegaranCsv, ringkasKesegaran, 
 import { cekKualitasSemua, laporanMarkdown, namaBerkasLaporan, ringkasKualitas, teksBagikan } from "@/lib/laporanData";
 import { belanjaPerPersonel, cagrAnggaran, csvKawasan, keCsv, namaBerkasAlutsista, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
 import { useFokusPanel } from "@/lib/useFokusPanel";
+import BandingNegara from "./BandingNegara";
 import KutipanData from "./KutipanData";
 import PerubahanData from "./PerubahanData";
 
@@ -255,6 +256,7 @@ export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () =
               <RingkasLonjakan data={t.anggaran_indonesia} lang={lang} />
               <div className="label-kecil mb-2 mt-4">{terjemah(lang, "data_region_title")}</div>
               <BarHorizontal data={t.anggaran_kawasan} lang={lang} />
+              <BandingNegara data={t.anggaran_kawasan} lang={lang} />
               <div className="label-kecil mb-2 mt-4">{terjemah(lang, "data_equipment_title")}</div>
               <div className="mb-2 grid gap-1 sm:grid-cols-3">
                 {ringkasMatra(t.alutsista).map((r) => (
