@@ -199,6 +199,13 @@ export const FAQ: Faq[] = [
       en: "Press I for the tip of the day: one easy-to-miss feature, changing daily (Jakarta date). The arrows on the card cycle through the other tips, and Try it opens the feature straight away. Every tip is also listed in the help panel (?).",
     },
   },
+  {
+    kunci: ["bandingkan", "bandingkan dengan", "perbandingan", "compare", "compare to", "compare with", "comparison", "vs", "versus", "dibanding", "lebih besar dari"],
+    jawab: {
+      id: "Buka panel data (tombol D), bagian Bandingkan dua negara. Pilih dua negara dari tabel kawasan, lalu tabelnya menampilkan belanja militer (USD miliar), belanja per PDB, personel aktif, dan belanja per personel berdampingan, dengan rasio negara kedua dibanding negara pertama. Tombol tukar membalik urutannya, dan hasilnya bisa diunduh sebagai CSV.",
+      en: "Open the data panel (key D), Compare two countries section. Pick two countries from the regional table and it shows military spending (USD billion), spending per GDP, active personnel and spending per personnel side by side, with the ratio of the second country to the first. The swap button flips the order, and the result can be downloaded as CSV.",
+    },
+  },
 ];
 
 /**

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { bacaData } from "./bantu";
 import { bandingkanMetrik, bandingkanNegara, cariNegara, csvBanding, daftarNegara, labelMetrik, METRIK_BANDING, NEGARA_ACUAN, nilaiMetrik, pasanganBawaan, teksBanding, teksNilai, /* tahap:2 */ teksRasio } from "@/lib/banding";
+import { jawabFaq } from "@/lib/pengetahuan";
 import type { BarisKawasan } from "@/lib/tabelData";
 
 const DATA: BarisKawasan[] = [
@@ -139,5 +140,13 @@ describe("csvBanding", () => {
     const { nama, isi } = csvBanding(bandingkanNegara([...DATA, { negara: "Papua Nugini", usd_miliar: 0.1, persen_pdb: 0.3, personel_ribu: 4 }], "Papua Nugini", "Indonesia")!, "en");
     expect(nama).toBe("banding_papua-nugini_vs_indonesia.csv");
     expect(isi).toContain("Military spending (USD billion),0.1,10.6,106");
+  });
+});
+
+describe("Garuda AI menjawab perbandingan negara", () => {
+  it("pertanyaan bandingkan/compare diarahkan ke bagian Bandingkan dua negara", () => {
+    expect(jawabFaq("bandingkan indonesia dengan singapura", "id")?.teks).toContain("Bandingkan dua negara");
+    expect(jawabFaq("how does indonesia compare to australia?", "en")?.teks).toContain("Compare two countries");
+    expect(jawabFaq("indonesia vs malaysia military spending", "en")?.teks).toContain("Compare two countries");
   });
 });
