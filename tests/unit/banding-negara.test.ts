@@ -49,4 +49,9 @@ describe("bagian Bandingkan dua negara di panel data", () => {
     expect(isi).toContain(">–</td>");
     expect(isi).toContain('aria-live="polite"');
   });
+
+  it("tombol unduh CSV tersedia di kedua bahasa", () => {
+    expect(render("id")).toContain(terjemah("id", "compare_csv"));
+    expect(render("en")).toContain(terjemah("en", "compare_csv"));
+  });
 });

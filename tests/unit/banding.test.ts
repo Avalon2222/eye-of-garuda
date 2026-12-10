@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bacaData } from "./bantu";
-import { bandingkanMetrik, bandingkanNegara, cariNegara, daftarNegara, labelMetrik, METRIK_BANDING, NEGARA_ACUAN, nilaiMetrik, pasanganBawaan, teksBanding, teksNilai, /* tahap:2 */ teksRasio } from "@/lib/banding";
+import { bandingkanMetrik, bandingkanNegara, cariNegara, csvBanding, daftarNegara, labelMetrik, METRIK_BANDING, NEGARA_ACUAN, nilaiMetrik, pasanganBawaan, teksBanding, teksNilai, /* tahap:2 */ teksRasio } from "@/lib/banding";
 import type { BarisKawasan } from "@/lib/tabelData";
 
 const DATA: BarisKawasan[] = [
@@ -118,5 +118,26 @@ describe("teks perbandingan dua bahasa", () => {
     const kosong = bandingkanNegara(DATA, "Indonesia", "Malaysia")!;
     expect(teksBanding(kosong, "en")).toContain("– vs 27 USD thousand per personnel");
     expect(teksBanding(kosong, "en")).not.toMatch(/[{}]/);
+  });
+});
+
+describe("csvBanding", () => {
+  it("satu baris per metrik, kolom kedua negara, rasio dua desimal, kosong untuk yang tidak ada", () => {
+    const { nama, isi } = csvBanding(bandingkanNegara(DATA, "Indonesia", "Malaysia")!, "id");
+    expect(nama).toBe("banding_indonesia_vs_malaysia.csv");
+    const baris = isi.replace(/^﻿/, "").trimEnd().split("\n");
+    expect(baris).toEqual([
+      "metrik,Indonesia,Malaysia,rasio",
+      "Belanja militer (USD miliar),10.6,4,0.38",
+      "Belanja per PDB (%),0.8,1,1.25",
+      "Personel aktif (ribu),400,,",
+      "Belanja per personel (ribu USD),26.5,,",
+    ]);
+  });
+
+  it("label ikut bahasa dan nama berkas aman dari spasi", () => {
+    const { nama, isi } = csvBanding(bandingkanNegara([...DATA, { negara: "Papua Nugini", usd_miliar: 0.1, persen_pdb: 0.3, personel_ribu: 4 }], "Papua Nugini", "Indonesia")!, "en");
+    expect(nama).toBe("banding_papua-nugini_vs_indonesia.csv");
+    expect(isi).toContain("Military spending (USD billion),0.1,10.6,106");
   });
 });

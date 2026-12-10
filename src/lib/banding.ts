@@ -4,7 +4,7 @@
  */
 
 import { formatAngka, terjemah, type KunciKamus, type Lang } from "./i18n";
-import { belanjaPerPersonel, type BarisKawasan } from "./tabelData";
+import { belanjaPerPersonel, keCsv, type BarisKawasan } from "./tabelData";
 
 export type MetrikBanding = "usd" | "pdb" | "personel" | "per_personel";
 export const METRIK_BANDING: readonly MetrikBanding[] = ["usd", "pdb", "personel", "per_personel"];
@@ -120,4 +120,19 @@ export function teksBanding(hasil: HasilBanding, lang: Lang): string {
     per_a: teksNilai(per.a, "per_personel", lang),
     per_b: teksNilai(per.b, "per_personel", lang),
   });
+}
+
+/** CSV perbandingan: satu baris per metrik dengan label ikut bahasa dan rasio dua desimal. */
+export function csvBanding(hasil: HasilBanding, lang: Lang): { nama: string; isi: string } {
+  const baris = hasil.baris.map((b) => ({
+    metrik: labelMetrik(b.metrik, lang),
+    [hasil.a.negara]: b.a,
+    [hasil.b.negara]: b.b,
+    rasio: b.rasio == null ? null : Math.round(b.rasio * 100) / 100,
+  }));
+  const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return {
+    nama: `banding_${slug(hasil.a.negara)}_vs_${slug(hasil.b.negara)}.csv`,
+    isi: keCsv(baris, ["metrik", hasil.a.negara, hasil.b.negara, "rasio"]),
+  };
 }
