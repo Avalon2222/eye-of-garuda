@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bacaData } from "./bantu";
-import { bandingkanMetrik, bandingkanNegara, cariNegara, daftarNegara, METRIK_BANDING, NEGARA_ACUAN, nilaiMetrik, pasanganBawaan, /* tahap:2 */ teksRasio } from "@/lib/banding";
+import { bandingkanMetrik, bandingkanNegara, cariNegara, daftarNegara, labelMetrik, METRIK_BANDING, NEGARA_ACUAN, nilaiMetrik, pasanganBawaan, teksBanding, teksNilai, /* tahap:2 */ teksRasio } from "@/lib/banding";
 import type { BarisKawasan } from "@/lib/tabelData";
 
 const DATA: BarisKawasan[] = [
@@ -86,5 +86,37 @@ describe("data kawasan asli", () => {
     expect(b).not.toBe("Indonesia");
     const hasil = bandingkanNegara(tabel, a, b)!;
     for (const baris of hasil.baris) expect(baris.a, baris.metrik).not.toBeNull();
+  });
+});
+
+describe("teks perbandingan dua bahasa", () => {
+  const hasil = bandingkanNegara(DATA, "Indonesia", "Singapura")!;
+
+  it("label metrik ikut bahasa", () => {
+    expect(labelMetrik("usd", "id")).toBe("Belanja militer (USD miliar)");
+    expect(labelMetrik("per_personel", "en")).toBe("Spending per personnel (USD thousand)");
+  });
+
+  it("nilai dan rasio ikut bahasa, strip untuk yang kosong", () => {
+    expect(teksNilai(10.6, "usd", "id")).toBe("10,6");
+    expect(teksNilai(10.6, "usd", "en")).toBe("10.6");
+    expect(teksNilai(26.5, "per_personel", "id")).toBe("27");
+    expect(teksNilai(null, "usd", "id")).toBe("–");
+    expect(teksRasio(14.9 / 10.6, "id")).toBe("1,4×");
+    expect(teksRasio(14.9 / 10.6, "en")).toBe("1.4×");
+    expect(teksRasio(12.34, "en")).toBe("12×");
+    expect(teksRasio(null, "en")).toBe("–");
+  });
+
+  it("satu kalimat ringkas menyebut kedua negara, belanja, rasio, PDB, dan per personel", () => {
+    expect(teksBanding(hasil, "id")).toBe(
+      "Singapura dibanding Indonesia: belanja 14,9 vs 10,6 USD miliar (1,4×), 2,8% vs 0,8% PDB, 292 vs 27 ribu USD per personel.",
+    );
+    expect(teksBanding(hasil, "en")).toBe(
+      "Singapura vs Indonesia: spending 14.9 vs 10.6 USD billion (1.4×), 2.8% vs 0.8% of GDP, 292 vs 27 USD thousand per personnel.",
+    );
+    const kosong = bandingkanNegara(DATA, "Indonesia", "Malaysia")!;
+    expect(teksBanding(kosong, "en")).toContain("– vs 27 USD thousand per personnel");
+    expect(teksBanding(kosong, "en")).not.toMatch(/[{}]/);
   });
 });
