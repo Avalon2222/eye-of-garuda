@@ -206,6 +206,13 @@ export const FAQ: Faq[] = [
       en: "Open the data panel (key D), Compare two countries section. Pick two countries from the regional table and it shows military spending (USD billion), spending per GDP, active personnel and spending per personnel side by side, with the ratio of the second country to the first. The swap button flips the order, and the result can be downloaded as CSV.",
     },
   },
+  {
+    kunci: ["kamus data", "data dictionary", "dictionary", "jenis kolom", "arti kolom", "kolom apa saja", "column type", "column types", "what columns", "which columns", "keyakinan", "personel_ribu"],
+    jawab: {
+      id: "Buka panel data (tombol D), bagian Kamus data. Pilih tabel anggaran Indonesia, belanja kawasan, atau alutsista, lalu setiap kolomnya dijelaskan: jenis (angka, tanggal, kategori, teks), berapa baris terisi, nilai unik, rentang, dan contoh isinya. Seluruh kamus bisa diunduh sebagai Markdown atau CSV.",
+      en: "Open the data panel (key D), Data dictionary section. Pick the Indonesia budget, regional spending or equipment table and every column is explained: type (number, date, category, text), how many rows are filled, unique values, range and sample values. The whole dictionary can be downloaded as Markdown or CSV.",
+    },
+  },
 ];
 
 /**

@@ -228,6 +228,14 @@ export const GLOSARIUM: EntriGlosarium[] = [
       en: "One quantity divided by another of the same kind, such as Singapore's military spending divided by Indonesia's. In the data panel (D), the Compare two countries section writes ratios like 1.4× so the gap is readable without doing the maths.",
     },
   },
+  {
+    kunci: "kamus-data",
+    istilah: { id: "Kamus data", en: "Data dictionary" },
+    arti: {
+      id: "Daftar yang menjelaskan setiap kolom sebuah tabel: jenisnya (angka, tanggal, kategori, teks), berapa baris yang terisi, berapa nilai uniknya, rentangnya, dan contoh isinya. Di panel data (D), bagian Kamus data membuatnya langsung dari tabel anggaran, kawasan, dan alutsista yang sedang ditampilkan, dan bisa diunduh sebagai Markdown atau CSV.",
+      en: "A list describing every column of a table: its type (number, date, category, text), how many rows are filled, how many unique values it has, its range and sample values. In the data panel (D), the Data dictionary section builds it straight from the budget, regional and equipment tables on display, downloadable as Markdown or CSV.",
+    },
+  },
 ];
 
 /** Huruf kecil, tanpa aksen, spasi dirapikan: "  Zóna  EKONOMI " -> "zona ekonomi". */
