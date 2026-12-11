@@ -10,6 +10,7 @@ import { cekKualitasSemua, laporanMarkdown, namaBerkasLaporan, ringkasKualitas, 
 import { belanjaPerPersonel, cagrAnggaran, csvKawasan, keCsv, namaBerkasAlutsista, lonjakanTerbesar, nilaiKawasan, perubahanTahunan, peringkatKawasan, ringkasMatra, saringAlutsista, urutKawasan, type KunciKawasan } from "@/lib/tabelData";
 import { useFokusPanel } from "@/lib/useFokusPanel";
 import BandingNegara from "./BandingNegara";
+import KamusData from "./KamusData";
 import KutipanData from "./KutipanData";
 import PerubahanData from "./PerubahanData";
 
@@ -347,6 +348,7 @@ export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () =
               })()}
               <KesegaranData lang={lang} />
               <PerubahanData lang={lang} />
+              <KamusData data={t} lang={lang} />
               <div className="label-kecil mb-1 mt-4">{terjemah(lang, "data_share_title")}</div>
               <p className="mb-2 text-[10px] text-muted">{terjemah(lang, "data_share_note")}</p>
               <div className="flex items-start gap-2">
