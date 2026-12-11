@@ -189,6 +189,15 @@ export const TIPS: Tip[] = [
       en: "The data panel (D) can compare two countries side by side: military spending, % of GDP, personnel and the ratio.",
     },
   },
+  {
+    kunci: "kamus",
+    tombol: "D",
+    aksi: { panel: "data" },
+    teks: {
+      id: "Bingung arti kolom keyakinan atau personel_ribu? Kamus data di panel data (D) menjelaskan jenis, rentang, dan contoh tiap kolom.",
+      en: "Unsure what the keyakinan or personel_ribu column means? The Data dictionary in the data panel (D) explains each column with examples.",
+    },
+  },
 ];
 
 const MS_HARI = 86_400_000;
