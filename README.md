@@ -93,7 +93,7 @@ Rincian sumber, lisensi, dan batasan tiap lapisan ada di [`data/SUMBER_DATA.md`]
 | `S` | Peta gelap ↔ citra satelit |
 | `G` | Globe 3D ↔ datar 2D |
 | `L` | Bahasa Indonesia ↔ English |
-| `D` | Panel anggaran & alutsista, termasuk **Bandingkan dua negara** (belanja, % PDB, personel, rasio, unduh CSV) |
+| `D` | Panel anggaran & alutsista, termasuk **Bandingkan dua negara** (belanja, % PDB, personel, rasio, unduh CSV) dan **Kamus data** (jenis, rentang, dan contoh tiap kolom; unduh Markdown/CSV) |
 | `F` | Layar penuh |
 | `R` | Kembali ke Indonesia |
 | `?` | Bantuan |
@@ -204,6 +204,9 @@ Natuna) ikut teruji setiap kali data berubah. Keduanya jalan di CI pada setiap p
 - Data live dan salinan bawaan bisa berbeda. Snapshot kapal AIS, katalog satelit, dan SIPRI diperbarui ke cabang
   `data`, sementara situs membawa salinan saat dibangun. Panel data (`D`), bagian **Apa yang berubah**, menampilkan
   angka bawaan, angka live, selisihnya, dan tanggal kedua versi, lalu bisa diunduh sebagai CSV.
+- Kamus data di panel data dibuat dari tabel yang sedang ditampilkan (anggaran, kawasan, alutsista), bukan dari sumber
+  mentahnya, dan jenis kolomnya ditebak dari isinya: kolom dengan sedikit nilai yang berulang dibaca sebagai kategori,
+  teks berpola ISO 8601 sebagai tanggal. Kolom dengan baris kosong ditandai kuning supaya kekurangannya kelihatan.
 - Jawaban asisten dibuat model bahasa dan bisa keliru. Jarak dan jumlah dihitung server dari data peta ini, tapi
   penjelasannya tetap ringkasan, bukan intelijen.
 - Hanya pesawat militer yang memancarkan ADS-B yang terlihat; banyak jet tempur terbang gelap.

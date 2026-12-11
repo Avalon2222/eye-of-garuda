@@ -7,6 +7,11 @@ Tiap versi baru di `package.json` otomatis jadi tag + GitHub Release lewat workf
 ## [Belum dirilis]
 
 ### Ditambah
+- **Kamus data di panel data.** Bagian baru di panel data (`D`) menjelaskan setiap kolom tabel anggaran Indonesia,
+  belanja kawasan, dan alutsista: jenis (angka, tanggal, boolean, kategori, teks), baris terisi, nilai unik, rentang,
+  dan contoh isinya, dibuat langsung dari data yang ditampilkan. Kolom yang punya baris kosong ditandai kuning, seluruh
+  kamus bisa diunduh sebagai Markdown atau CSV, Garuda AI bisa menjawab "kamus data" atau "arti kolom keyakinan",
+  glosarium punya istilah Kamus data, dan ada tip harian baru.
 - **Bandingkan dua negara di panel data.** Dua kotak pilihan di bawah tabel kawasan menampilkan belanja militer
   (USD miliar), belanja per PDB, personel aktif, dan belanja per personel dua negara berdampingan, dengan rasio negara
   kedua dibanding negara pertama dan pemenang tiap baris ditandai. Urutannya bisa ditukar, hasilnya bisa diunduh
