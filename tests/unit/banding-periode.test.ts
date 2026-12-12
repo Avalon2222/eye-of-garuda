@@ -59,4 +59,8 @@ describe("bagian Bandingkan dua periode di panel data", () => {
     expect(isi).toContain(`aria-live="polite">${teksPeriode(hasil, "en").replace(/"/g, "&quot;")}</p>`);
   });
 
+  it("tombol unduh CSV tersedia di kedua bahasa", () => {
+    expect(render("id")).toContain(terjemah("id", "period_csv"));
+    expect(render("en")).toContain(terjemah("en", "period_csv"));
+  });
 });
