@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { bacaData } from "./bantu";
 import type { DataSipri } from "@/lib/analisis";
+import { GLOSARIUM } from "@/lib/glosarium";
 import { terjemah } from "@/lib/i18n";
 import { jawabFaq } from "@/lib/pengetahuan";
 import { bandingkanPeriode, barisTampil, csvPeriode, hitungArah, jumlahRentang, labelRentang, MAKS_BARIS, namaPemasok, pemisahBawaan, persenPerubahan, rentangDariPemisah, tahunTersedia, teksPeriode, teksPersen, teksSelisih } from "@/lib/periode";
@@ -164,3 +165,12 @@ describe("Garuda AI tahu soal perbandingan periode", () => {
   });
 });
 
+describe("istilah dan tip perbandingan periode", () => {
+  it("glosarium punya Pangsa yang merujuk ke bagian baru", () => {
+    const pangsa = GLOSARIUM.find((e) => e.kunci === "pangsa")!;
+    expect(pangsa.istilah).toEqual({ id: "Pangsa", en: "Share" });
+    expect(pangsa.arti.id).toContain("Bandingkan dua periode");
+    expect(pangsa.lapisan).toBe("sipri");
+  });
+
+});
