@@ -125,6 +125,16 @@ describe("teks dan CSV", () => {
     expect(teksPeriode(h, "en")).toContain("Period 2022–2023 vs 2020–2021");
   });
 
+  it("CSV: baris total di atas, semua pemasok, tajuk memuat rentang tahun, pangsa dua desimal", () => {
+    const { nama, isi } = csvPeriode(bandingkanPeriode(DATA, A, B)!, "en");
+    expect(nama).toBe("sipri_periode_2020-2021_vs_2022-2023.csv");
+    const baris = isi.replace(/^﻿/, "").trim().split("\n");
+    expect(baris[0]).toBe("pemasok,tiv_2020_2021,tiv_2022_2023,pangsa_a,pangsa_b,selisih,perubahan_persen");
+    expect(baris[1]).toBe("Total,150,250,100,100,100,66.67");
+    expect(baris[2]).toBe("France,0,120,0,48,120,");
+    expect(baris[3]).toBe("South Korea,80,100,53.33,40,20,25");
+    expect(baris).toHaveLength(5);
+  });
 });
 
 describe("data SIPRI asli", () => {

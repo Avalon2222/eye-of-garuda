@@ -100,6 +100,16 @@ export default function BandingPeriode({ lang, awal, pemisahAwal }: { lang: Lang
       </p>
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
         <div className="text-[9.5px] text-dim">{terjemah(lang, "period_note")}</div>
+        <button
+          type="button"
+          className="flex items-center gap-1 border border-white/10 px-2 py-0.5 text-[10px] text-muted hover:text-text"
+          onClick={() => {
+            const { nama, isi } = csvPeriode(hasil, lang);
+            unduhTeks(isi, nama, "text/csv");
+          }}
+        >
+          <Download size={12} /> {terjemah(lang, "period_csv")}
+        </button>
       </div>
     </section>
   );
