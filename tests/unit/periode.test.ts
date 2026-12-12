@@ -5,6 +5,7 @@ import { GLOSARIUM } from "@/lib/glosarium";
 import { terjemah } from "@/lib/i18n";
 import { jawabFaq } from "@/lib/pengetahuan";
 import { bandingkanPeriode, barisTampil, csvPeriode, hitungArah, jumlahRentang, labelRentang, MAKS_BARIS, namaPemasok, pemisahBawaan, persenPerubahan, rentangDariPemisah, tahunTersedia, teksPeriode, teksPersen, teksSelisih } from "@/lib/periode";
+import { TIPS } from "@/lib/tips";
 
 const TAHUN = [2020, 2021, 2022, 2023];
 const DATA: DataSipri = {
@@ -173,4 +174,10 @@ describe("istilah dan tip perbandingan periode", () => {
     expect(pangsa.lapisan).toBe("sipri");
   });
 
+  it("tip harian periode membuka panel data dan menyebut tombol D", () => {
+    const tip = TIPS.find((t) => t.kunci === "periode")!;
+    expect(tip.tombol).toBe("D");
+    expect(tip.aksi).toEqual({ panel: "data" });
+    expect(tip.teks.en).toContain("two periods");
+  });
 });

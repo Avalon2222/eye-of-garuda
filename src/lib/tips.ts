@@ -190,6 +190,15 @@ export const TIPS: Tip[] = [
     },
   },
   {
+    kunci: "periode",
+    tombol: "D",
+    aksi: { panel: "data" },
+    teks: {
+      id: "Panel data (D) bisa membagi impor senjata SIPRI 2000–2025 jadi dua periode dan menunjukkan pemasok mana yang naik atau turun.",
+      en: "The data panel (D) can split SIPRI arms imports 2000–2025 into two periods and show which suppliers rose or fell.",
+    },
+  },
+  {
     kunci: "kamus",
     tombol: "D",
     aksi: { panel: "data" },
