@@ -93,7 +93,7 @@ Rincian sumber, lisensi, dan batasan tiap lapisan ada di [`data/SUMBER_DATA.md`]
 | `S` | Peta gelap ↔ citra satelit |
 | `G` | Globe 3D ↔ datar 2D |
 | `L` | Bahasa Indonesia ↔ English |
-| `D` | Panel anggaran & alutsista, termasuk **Bandingkan dua negara** (belanja, % PDB, personel, rasio, unduh CSV) dan **Kamus data** (jenis, rentang, dan contoh tiap kolom; unduh Markdown/CSV) |
+| `D` | Panel anggaran & alutsista, termasuk **Bandingkan dua negara** (belanja, % PDB, personel, rasio, unduh CSV), **Bandingkan dua periode impor senjata** (deret SIPRI dibagi di satu tahun pemisah, pemasok yang naik/turun, unduh CSV) dan **Kamus data** (jenis, rentang, dan contoh tiap kolom; unduh Markdown/CSV) |
 | `F` | Layar penuh |
 | `R` | Kembali ke Indonesia |
 | `?` | Bantuan |
@@ -196,6 +196,9 @@ Natuna) ikut teruji setiap kali data berubah. Keduanya jalan di CI pada setiap p
   `kurasi` membedakannya), yang sudah tutup atau duplikat dibuang lewat `data/pangkalan_asing_buang.csv`.
 - Kapal selam tidak bisa dilacak live oleh siapa pun dengan data publik. Lapisannya hanya pangkalan induk, jumlah, dan
   kelas armada dari halaman publik.
+- Perbandingan dua periode impor senjata menjumlahkan TIV SIPRI per rentang tahun. TIV mengukur volume kemampuan
+  yang dikirim, bukan harga kontrak, dan tahun terakhir deret bisa belum lengkap saat SIPRI memperbarui datanya, jadi
+  pembagian yang mengisolasi satu tahun terakhir perlu dibaca hati-hati.
 - Skenario adalah fiksi edukatif: geometri jarak dari data publik, tetapi gerakan, waktu, dan hasilnya ilustrasi.
   Skenario nuklir memakai angka efek dari literatur publik (Glasstone & Dolan, NUKEMAP) yang dibulatkan.
 - Perbandingan dua negara di panel data memakai angka SIPRI/IISS 2024 yang dibulatkan; rasio seperti 1,4× adalah
