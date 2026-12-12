@@ -229,6 +229,15 @@ export const GLOSARIUM: EntriGlosarium[] = [
     },
   },
   {
+    kunci: "pangsa",
+    istilah: { id: "Pangsa", en: "Share" },
+    arti: {
+      id: "Bagian satu pemasok dari total impor senjata dalam satu periode, dalam persen. Di panel data (D), bagian Bandingkan dua periode menulis pangsa tiap pemasok di periode A dan B supaya pergeseran pemasok utama terlihat tanpa menghitung sendiri.",
+      en: "One supplier's slice of total arms imports in a period, in percent. In the data panel (D), the Compare two periods section shows each supplier's share in period A and B so shifts between main suppliers are visible without doing the maths.",
+    },
+    lapisan: "sipri",
+  },
+  {
     kunci: "kamus-data",
     istilah: { id: "Kamus data", en: "Data dictionary" },
     arti: {
