@@ -207,6 +207,13 @@ export const FAQ: Faq[] = [
     },
   },
   {
+    kunci: ["dua periode", "bandingkan dua periode", "periode impor senjata", "two periods", "compare two periods", "sebelum dan sesudah", "before and after", "imports before", "paruh", "naik atau turun", "impor senjata naik", "impor senjata turun", "rose or fell", "which suppliers", "up or down", "sejak 2013", "since 2013", "tren impor", "import trend", "bagi di tahun", "split at"],
+    jawab: {
+      id: "Buka panel data (tombol D), bagian Bandingkan dua periode impor senjata. Deret SIPRI 2000–2025 dibagi di satu tahun pemisah (bawaannya 2013), lalu total TIV dan nilai tiap pemasok di periode A dan B tampil berdampingan, dengan pangsa, selisih bertanda, dan persen perubahan; hijau berarti naik, kuning berarti turun. Ganti tahun pemisahnya untuk membandingkan rentang lain, dan tabelnya bisa diunduh sebagai CSV.",
+      en: "Open the data panel (key D), Compare two arms-import periods section. The SIPRI 2000–2025 series is split at one year (2013 by default), then total TIV and each supplier's value in period A and B appear side by side with share, signed change and percent change; green means up, amber means down. Change the split year to compare other ranges, and the table can be downloaded as CSV.",
+    },
+  },
+  {
     kunci: ["kamus data", "data dictionary", "dictionary", "jenis kolom", "arti kolom", "kolom apa saja", "column type", "column types", "what columns", "which columns", "keyakinan", "personel_ribu"],
     jawab: {
       id: "Buka panel data (tombol D), bagian Kamus data. Pilih tabel anggaran Indonesia, belanja kawasan, atau alutsista, lalu setiap kolomnya dijelaskan: jenis (angka, tanggal, kategori, teks), berapa baris terisi, nilai unik, rentang, dan contoh isinya. Seluruh kamus bisa diunduh sebagai Markdown atau CSV.",

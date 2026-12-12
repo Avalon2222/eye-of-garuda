@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { bacaData } from "./bantu";
 import type { DataSipri } from "@/lib/analisis";
 import { terjemah } from "@/lib/i18n";
+import { jawabFaq } from "@/lib/pengetahuan";
 import { bandingkanPeriode, barisTampil, csvPeriode, hitungArah, jumlahRentang, labelRentang, MAKS_BARIS, namaPemasok, pemisahBawaan, persenPerubahan, rentangDariPemisah, tahunTersedia, teksPeriode, teksPersen, teksSelisih } from "@/lib/periode";
 
 const TAHUN = [2020, 2021, 2022, 2023];
@@ -153,4 +154,13 @@ describe("data SIPRI asli", () => {
   });
 });
 
+describe("Garuda AI tahu soal perbandingan periode", () => {
+  it("pertanyaan dua periode / before and after mengarah ke bagian baru di panel data", () => {
+    expect(jawabFaq("bandingkan dua periode impor senjata", "id")?.teks).toContain("Bandingkan dua periode");
+    expect(jawabFaq("impor senjata naik atau turun sejak 2013?", "id")?.teks).toContain("Bandingkan dua periode");
+    expect(jawabFaq("arms imports before and after 2013", "en")?.teks).toContain("Compare two arms-import periods");
+    expect(jawabFaq("which suppliers rose or fell?", "en")?.teks).toContain("Compare two arms-import periods");
+    expect(jawabFaq("bandingkan indonesia dengan singapura", "id")?.teks).toContain("Bandingkan dua negara");
+  });
+});
 
