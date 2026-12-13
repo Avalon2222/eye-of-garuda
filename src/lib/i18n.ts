@@ -514,6 +514,27 @@ const KAMUS = {
   dict_row: { id: "{kolom} ({jenis}): {terisi} dari {baris} baris terisi, {unik} nilai unik", en: "{kolom} ({jenis}): {terisi} of {baris} rows filled, {unik} unique values" },
   dict_md: { id: "Unduh kamus data (Markdown)", en: "Download data dictionary (Markdown)" },
   dict_csv: { id: "Unduh kamus data (CSV)", en: "Download data dictionary (CSV)" },
+  // klasemen lapisan (panel data)
+  rank_title: { id: "Klasemen lapisan", en: "Layer leaderboard" },
+  rank_source: { id: "Kelompokkan", en: "Group" },
+  rank_show: { id: "Tampilkan", en: "Show" },
+  rank_top: { id: "{n} teratas", en: "Top {n}" },
+  rank_col_name: { id: "Kelompok", en: "Group" },
+  rank_col_value: { id: "Jumlah", en: "Count" },
+  rank_col_share: { id: "Pangsa", en: "Share" },
+  rank_others: { id: "{n} kelompok lain", en: "{n} other groups" },
+  rank_total: { id: "Total", en: "Total" },
+  rank_summary: { id: "{sumber}: {pertama} di posisi 1 dengan {nilai} ({pangsa} dari total); {n} teratas dari {kelompok} kelompok.", en: "{sumber}: {pertama} ranks first with {nilai} ({pangsa} of the total); top {n} of {kelompok} groups." },
+  rank_empty: { id: "Tidak ada data untuk diurutkan.", en: "Nothing to rank yet." },
+  rank_note: { id: "Peringkat kompetisi: nilai sama berbagi posisi dan posisi berikutnya dilompati. Pangsa = bagian dari total lapisan; yang dihitung adalah titik di peta, bukan angka resmi.", en: "Competition ranking: equal values share a position and the next one is skipped. Share = slice of the layer total; map points are counted, not official figures." },
+  rank_skipped: { id: "{n} titik tanpa {properti} tidak ikut.", en: "{n} points without {properti} are left out." },
+  rank_csv: { id: "Unduh klasemen (CSV)", en: "Download leaderboard (CSV)" },
+  rank_src_tni_prov: { id: "Markas TNI per provinsi", en: "TNI bases by province" },
+  rank_src_tni_matra: { id: "Markas TNI per matra", en: "TNI bases by branch" },
+  rank_src_asing: { id: "Pangkalan asing per negara operator", en: "Foreign bases by operating country" },
+  rank_src_bandara: { id: "Bandara per negara", en: "Airports by country" },
+  rank_src_pelabuhan: { id: "Pelabuhan per negara", en: "Ports by country" },
+  rank_src_kapalselam: { id: "Kapal selam per negara (jumlah kapal)", en: "Submarines by country (hull count)" },
 } satisfies Kamus;
 
 export type KunciKamus = keyof typeof KAMUS;
