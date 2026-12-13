@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { bacaData, DIR_DATA } from "./bantu";
 import { terjemah } from "@/lib/i18n";
 import { hitungKelompok, labelSumber, N_BAWAAN, peringkatKompetisi, PILIHAN_N, SUMBER_BAWAAN, SUMBER_KLASEMEN, susunKlasemen, teksKlasemen, teksPangsa, type KoleksiKlasemen } from "@/lib/klasemen";
+import { csvKlasemen } from "@/lib/klasemen";
 import { lapisanDariId } from "@/lib/layers";
 
 const MARKAS: KoleksiKlasemen = {
@@ -144,6 +145,19 @@ describe("SUMBER_KLASEMEN dan data asli", () => {
     const matra = susunKlasemen(data, SUMBER_KLASEMEN[1], 4);
     expect(matra.baris[0].nama).toBe("AD");
     expect(matra.baris[0].pangsa!).toBeGreaterThan(50);
+  });
+});
+
+describe("csvKlasemen", () => {
+  it("angka mentah, baris sisa tanpa peringkat, nama berkas menyebut sumber dan N", () => {
+    const h = susunKlasemen(MARKAS, TNI_PROV, 2);
+    const { nama, isi } = csvKlasemen(h, "id");
+    expect(nama).toBe("klasemen_tni-provinsi_2.csv");
+    const baris = isi.replace(/^﻿/, "").trimEnd().split("\n");
+    expect(baris[0]).toBe("peringkat,kelompok,nilai,fitur,pangsa_persen");
+    expect(baris[1]).toBe("1,Jawa Tengah,2,2,40");
+    expect(baris[3]).toBe(",1 kelompok lain,1,1,20");
+    expect(csvKlasemen(susunKlasemen(MARKAS, TNI_PROV, 10), "en").isi).not.toContain("other groups");
   });
 });
 

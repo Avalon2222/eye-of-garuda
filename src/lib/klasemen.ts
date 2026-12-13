@@ -6,6 +6,7 @@
 
 import { formatAngka, terjemah, type KunciKamus, type Lang } from "./i18n";
 import type { LayerId } from "./layers";
+import { keCsv } from "./tabelData";
 
 export interface FiturKlasemen {
   properties?: Record<string, unknown> | null;
@@ -140,3 +141,12 @@ export function teksKlasemen(h: HasilKlasemen, lang: Lang): string {
   });
 }
 
+/** CSV dengan angka mentah: baris klasemen lalu baris sisa (tanpa peringkat), nama berkas menyebut sumber dan N. */
+export function csvKlasemen(h: HasilKlasemen, lang: Lang): { nama: string; isi: string } {
+  const bulat2 = (v: number | null) => (v == null ? null : Math.round(v * 100) / 100);
+  const baris = h.baris.map((r) => ({ peringkat: r.peringkat as number | null, kelompok: r.nama, nilai: r.nilai, fitur: r.fitur, pangsa_persen: bulat2(r.pangsa) }));
+  if (h.sisa) {
+    baris.push({ peringkat: null, kelompok: terjemah(lang, "rank_others", { n: h.sisa.kelompok }), nilai: h.sisa.nilai, fitur: h.sisa.fitur, pangsa_persen: bulat2(h.sisa.pangsa) });
+  }
+  return { nama: `klasemen_${h.sumber.kunci}_${h.n}.csv`, isi: keCsv(baris, ["peringkat", "kelompok", "nilai", "fitur", "pangsa_persen"]) };
+}
