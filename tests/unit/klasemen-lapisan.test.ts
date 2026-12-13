@@ -69,4 +69,8 @@ describe("bagian Klasemen lapisan di panel data", () => {
     expect(lebarBatang(0)).toBe(0);
   });
 
+  it("tombol unduh CSV tersedia di kedua bahasa", () => {
+    expect(render("id")).toContain(terjemah("id", "rank_csv"));
+    expect(render("en")).toContain(terjemah("en", "rank_csv"));
+  });
 });

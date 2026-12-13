@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useState, type ChangeEvent } from "react";
+import { Download } from "lucide-react";
+import { unduhTeks } from "@/lib/ekspor";
 import { formatAngka, terjemah, type Lang } from "@/lib/i18n";
 import { labelSumber, N_BAWAAN, PILIHAN_N, SUMBER_BAWAAN, SUMBER_KLASEMEN, susunKlasemen, teksKlasemen, teksPangsa, type KoleksiKlasemen } from "@/lib/klasemen";
+import { csvKlasemen } from "@/lib/klasemen";
 
 const KOTAK = "border border-white/10 bg-transparent px-1.5 py-0.5 text-[11px] text-text outline-none focus:border-accent/60";
 
@@ -110,6 +113,16 @@ export default function KlasemenLapisan({ lang, awal, sumberAwal, nAwal }: { lan
           {terjemah(lang, "rank_note")}
           {hasil.kosong > 0 && ` ${terjemah(lang, "rank_skipped", { n: hasil.kosong, properti: sumber.properti })}`}
         </div>
+        <button
+          type="button"
+          className="flex items-center gap-1 border border-white/10 px-2 py-0.5 text-[10px] text-muted hover:text-text"
+          onClick={() => {
+            const { nama, isi } = csvKlasemen(hasil, lang);
+            unduhTeks(isi, nama, "text/csv");
+          }}
+        >
+          <Download size={12} /> {terjemah(lang, "rank_csv")}
+        </button>
       </div>
     </section>
   );
