@@ -7,6 +7,12 @@ Tiap versi baru di `package.json` otomatis jadi tag + GitHub Release lewat workf
 ## [Belum dirilis]
 
 ### Ditambah
+- **Klasemen lapisan di panel data.** Bagian baru di panel data (`D`) mengurutkan titik satu lapisan menurut satu
+  pengelompok: markas TNI per provinsi atau matra, pangkalan asing per negara operator, bandara dan pelabuhan per
+  negara, serta kapal selam per negara (jumlah kapal). Peringkatnya memakai aturan kompetisi (nilai sama berbagi
+  posisi), pangsa tiap kelompok terhadap total lapisan digambar sebagai batang kecil, kelompok di luar N teratas
+  dilipat jadi satu baris, dan tabelnya bisa diunduh sebagai CSV. Garuda AI bisa menjawab "provinsi mana yang paling
+  banyak markasnya?", glosarium punya istilah Klasemen, dan ada tip harian baru.
 - **Bandingkan dua periode impor senjata di panel data.** Deret SIPRI 2000–2025 dibagi di satu tahun pemisah
   (bawaannya 2013, bisa diganti), lalu total TIV dan nilai tiap pemasok di periode A dan B tampil berdampingan dengan
   pangsa, selisih bertanda, dan persen perubahan; pemasok di luar delapan teratas dilipat jadi satu baris. Tabelnya
