@@ -6,6 +6,7 @@ import { terjemah } from "@/lib/i18n";
 import { hitungKelompok, labelSumber, N_BAWAAN, peringkatKompetisi, PILIHAN_N, SUMBER_BAWAAN, SUMBER_KLASEMEN, susunKlasemen, teksKlasemen, teksPangsa, type KoleksiKlasemen } from "@/lib/klasemen";
 import { csvKlasemen } from "@/lib/klasemen";
 import { lapisanDariId } from "@/lib/layers";
+import { jawabFaq } from "@/lib/pengetahuan";
 
 const MARKAS: KoleksiKlasemen = {
   features: [
@@ -158,6 +159,16 @@ describe("csvKlasemen", () => {
     expect(baris[1]).toBe("1,Jawa Tengah,2,2,40");
     expect(baris[3]).toBe(",1 kelompok lain,1,1,20");
     expect(csvKlasemen(susunKlasemen(MARKAS, TNI_PROV, 10), "en").isi).not.toContain("other groups");
+  });
+});
+
+describe("Garuda AI menjawab soal klasemen", () => {
+  it("menunjuk ke bagian Klasemen lapisan di panel data", () => {
+    expect(jawabFaq("provinsi mana yang paling banyak markasnya?", "id")?.teks).toContain("Klasemen lapisan");
+    expect(jawabFaq("tampilkan klasemen", "id")?.teks).toContain("Klasemen lapisan");
+    expect(jawabFaq("which province has the most bases?", "en")?.teks).toContain("Layer leaderboard");
+    expect(jawabFaq("show me the leaderboard", "en")?.teks).toContain("Layer leaderboard");
+    expect(jawabFaq("bandingkan indonesia dengan singapura", "id")?.teks).toContain("Bandingkan dua negara");
   });
 });
 

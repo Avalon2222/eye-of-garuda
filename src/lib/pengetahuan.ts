@@ -220,6 +220,13 @@ export const FAQ: Faq[] = [
       en: "Open the data panel (key D), Data dictionary section. Pick the Indonesia budget, regional spending or equipment table and every column is explained: type (number, date, category, text), how many rows are filled, unique values, range and sample values. The whole dictionary can be downloaded as Markdown or CSV.",
     },
   },
+  {
+    kunci: ["klasemen", "leaderboard", "peringkat", "ranking", "rank the", "urutkan", "terbanyak", "paling banyak", "the most", "top 10", "top ten", "provinsi mana", "which province", "negara mana paling", "which country has"],
+    jawab: {
+      id: "Buka panel data (tombol D), bagian Klasemen lapisan. Pilih pengelompoknya: markas TNI per provinsi atau matra, pangkalan asing per negara operator, bandara atau pelabuhan per negara, dan kapal selam per negara (jumlah kapal). Kelompok diurutkan dengan peringkat kompetisi (nilai sama berbagi posisi), pangsanya terhadap total lapisan ikut tampil, dan tabelnya bisa diunduh sebagai CSV. Yang dihitung adalah titik yang ada di peta, bukan angka resmi.",
+      en: "Open the data panel (key D), Layer leaderboard section. Pick the grouping: TNI bases by province or branch, foreign bases by operating country, airports or ports by country, and submarines by country (hull count). Groups are sorted with competition ranking (equal values share a position), each group's share of the layer total is shown, and the table can be downloaded as CSV. It counts the points on the map, not official figures.",
+    },
+  },
 ];
 
 /**
