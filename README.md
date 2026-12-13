@@ -93,7 +93,7 @@ Rincian sumber, lisensi, dan batasan tiap lapisan ada di [`data/SUMBER_DATA.md`]
 | `S` | Peta gelap ↔ citra satelit |
 | `G` | Globe 3D ↔ datar 2D |
 | `L` | Bahasa Indonesia ↔ English |
-| `D` | Panel anggaran & alutsista, termasuk **Bandingkan dua negara** (belanja, % PDB, personel, rasio, unduh CSV), **Bandingkan dua periode impor senjata** (deret SIPRI dibagi di satu tahun pemisah, pemasok yang naik/turun, unduh CSV) dan **Kamus data** (jenis, rentang, dan contoh tiap kolom; unduh Markdown/CSV) |
+| `D` | Panel anggaran & alutsista, termasuk **Bandingkan dua negara** (belanja, % PDB, personel, rasio, unduh CSV), **Bandingkan dua periode impor senjata** (deret SIPRI dibagi di satu tahun pemisah, pemasok yang naik/turun, unduh CSV), **Kamus data** (jenis, rentang, dan contoh tiap kolom; unduh Markdown/CSV) dan **Klasemen lapisan** (markas TNI per provinsi/matra, pangkalan asing per negara operator, bandara/pelabuhan/kapal selam per negara; peringkat kompetisi + pangsa, unduh CSV) |
 | `F` | Layar penuh |
 | `R` | Kembali ke Indonesia |
 | `?` | Bantuan |
@@ -204,6 +204,9 @@ Natuna) ikut teruji setiap kali data berubah. Keduanya jalan di CI pada setiap p
 - Perbandingan dua negara di panel data memakai angka SIPRI/IISS 2024 yang dibulatkan; rasio seperti 1,4× adalah
   pembagian angka bulat itu, bukan hitungan dari sumber mentah, dan negara dengan personel kosong tidak punya rasio
   per personel.
+- Klasemen lapisan menghitung titik yang ada di berkas lapisan, bukan angka resmi: markas TNI per provinsi ikut
+  menghitung Kodim dan Yonif, pangkalan asing bergantung pada Wikidata yang belum diverifikasi penuh, dan kapal selam
+  memakai jumlah kapal per pangkalan dari halaman publik.
 - Data live dan salinan bawaan bisa berbeda. Snapshot kapal AIS, katalog satelit, dan SIPRI diperbarui ke cabang
   `data`, sementara situs membawa salinan saat dibangun. Panel data (`D`), bagian **Apa yang berubah**, menampilkan
   angka bawaan, angka live, selisihnya, dan tanggal kedua versi, lalu bisa diunduh sebagai CSV.
