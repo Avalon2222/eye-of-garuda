@@ -245,6 +245,15 @@ export const GLOSARIUM: EntriGlosarium[] = [
       en: "A list describing every column of a table: its type (number, date, category, text), how many rows are filled, how many unique values it has, its range and sample values. In the data panel (D), the Data dictionary section builds it straight from the budget, regional and equipment tables on display, downloadable as Markdown or CSV.",
     },
   },
+  {
+    kunci: "klasemen",
+    istilah: { id: "Klasemen", en: "Leaderboard" },
+    arti: {
+      id: "Daftar kelompok yang diurutkan menurut satu angka, seperti tabel liga. Di panel data (D), bagian Klasemen lapisan mengurutkan markas TNI per provinsi, pangkalan asing per negara operator, dan sebagainya dengan peringkat kompetisi: nilai sama berbagi posisi dan posisi berikutnya dilompati (1, 1, 3).",
+      en: "A list of groups sorted by one number, like a league table. In the data panel (D), the Layer leaderboard section sorts TNI bases by province, foreign bases by operating country and so on with competition ranking: equal values share a position and the next one is skipped (1, 1, 3).",
+    },
+    lapisan: "asing",
+  },
 ];
 
 /** Huruf kecil, tanpa aksen, spasi dirapikan: "  Zóna  EKONOMI " -> "zona ekonomi". */
