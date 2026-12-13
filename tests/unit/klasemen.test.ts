@@ -8,6 +8,7 @@ import { hitungKelompok, labelSumber, N_BAWAAN, peringkatKompetisi, PILIHAN_N, S
 import { csvKlasemen } from "@/lib/klasemen";
 import { lapisanDariId } from "@/lib/layers";
 import { jawabFaq } from "@/lib/pengetahuan";
+import { TIPS } from "@/lib/tips";
 
 const MARKAS: KoleksiKlasemen = {
   features: [
@@ -183,3 +184,12 @@ describe("glosarium", () => {
   });
 });
 
+describe("tip harian", () => {
+  it("ada tip klasemen yang membuka panel data", () => {
+    const tip = TIPS.find((t) => t.kunci === "klasemen")!;
+    expect(tip.tombol).toBe("D");
+    expect(tip.aksi).toEqual({ panel: "data" });
+    expect(tip.teks.id.toLowerCase()).toContain("klasemen");
+    expect(tip.teks.en.toLowerCase()).toContain("leaderboard");
+  });
+});
