@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { bacaData, DIR_DATA } from "./bantu";
+import { GLOSARIUM } from "@/lib/glosarium";
 import { terjemah } from "@/lib/i18n";
 import { hitungKelompok, labelSumber, N_BAWAAN, peringkatKompetisi, PILIHAN_N, SUMBER_BAWAAN, SUMBER_KLASEMEN, susunKlasemen, teksKlasemen, teksPangsa, type KoleksiKlasemen } from "@/lib/klasemen";
 import { csvKlasemen } from "@/lib/klasemen";
@@ -169,6 +170,16 @@ describe("Garuda AI menjawab soal klasemen", () => {
     expect(jawabFaq("which province has the most bases?", "en")?.teks).toContain("Layer leaderboard");
     expect(jawabFaq("show me the leaderboard", "en")?.teks).toContain("Layer leaderboard");
     expect(jawabFaq("bandingkan indonesia dengan singapura", "id")?.teks).toContain("Bandingkan dua negara");
+  });
+});
+
+describe("glosarium", () => {
+  it("punya Klasemen yang merujuk ke bagian baru dan lapisan pangkalan asing", () => {
+    const e = GLOSARIUM.find((x) => x.kunci === "klasemen")!;
+    expect(e.istilah).toEqual({ id: "Klasemen", en: "Leaderboard" });
+    expect(e.arti.id).toContain("peringkat kompetisi");
+    expect(e.arti.en).toContain("competition ranking");
+    expect(e.lapisan).toBe("asing");
   });
 });
 
