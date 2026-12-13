@@ -207,6 +207,15 @@ export const TIPS: Tip[] = [
       en: "Unsure what the keyakinan or personel_ribu column means? The Data dictionary in the data panel (D) explains each column with examples.",
     },
   },
+  {
+    kunci: "klasemen",
+    tombol: "D",
+    aksi: { panel: "data" },
+    teks: {
+      id: "Provinsi mana yang paling banyak markas TNI-nya? Klasemen lapisan di panel data (D) mengurutkannya, lengkap dengan pangsa.",
+      en: "Which province has the most TNI bases? The Layer leaderboard in the data panel (D) ranks them, share included.",
+    },
+  },
 ];
 
 const MS_HARI = 86_400_000;
