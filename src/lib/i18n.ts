@@ -535,6 +535,12 @@ const KAMUS = {
   rank_src_bandara: { id: "Bandara per negara", en: "Airports by country" },
   rank_src_pelabuhan: { id: "Pelabuhan per negara", en: "Ports by country" },
   rank_src_kapalselam: { id: "Kapal selam per negara (jumlah kapal)", en: "Submarines by country (hull count)" },
+  // penyaring lapisan (panel data)
+  filter_src_tni: { id: "Markas TNI", en: "TNI bases" },
+  filter_src_asing: { id: "Pangkalan asing", en: "Foreign bases" },
+  filter_src_bandara: { id: "Bandara", en: "Airports" },
+  filter_src_pelabuhan: { id: "Pelabuhan", en: "Ports" },
+  filter_src_kapalselam: { id: "Kapal selam", en: "Submarines" },
 } satisfies Kamus;
 
 export type KunciKamus = keyof typeof KAMUS;
