@@ -7,6 +7,12 @@ Tiap versi baru di `package.json` otomatis jadi tag + GitHub Release lewat workf
 ## [Belum dirilis]
 
 ### Ditambah
+- **Penyaring lapisan di panel data.** Bagian baru di panel data (`D`) menyaring titik satu lapisan (markas TNI,
+  pangkalan asing, bandara, pelabuhan, kapal selam) menurut syarat per properti: jenis propertinya ditebak dari isinya,
+  angka disaring dengan rentang, kategori dengan tombol pilihan, teks dengan potongan kata. Semua syarat berlaku
+  sekaligus, jumlah titik yang lolos selalu disebut (juga kalau nol), 50 titik pertama tampil sebagai tabel, dan hasil
+  lengkapnya bisa diunduh sebagai CSV. Garuda AI bisa menjawab "tampilkan hanya markas AL di Jawa Timur", glosarium
+  punya istilah Penyaring, dan ada tip harian baru.
 - **Klasemen lapisan di panel data.** Bagian baru di panel data (`D`) mengurutkan titik satu lapisan menurut satu
   pengelompok: markas TNI per provinsi atau matra, pangkalan asing per negara operator, bandara dan pelabuhan per
   negara, serta kapal selam per negara (jumlah kapal). Peringkatnya memakai aturan kompetisi (nilai sama berbagi
