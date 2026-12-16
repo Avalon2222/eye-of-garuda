@@ -227,6 +227,13 @@ export const FAQ: Faq[] = [
       en: "Open the data panel (key D), Layer leaderboard section. Pick the grouping: TNI bases by province or branch, foreign bases by operating country, airports or ports by country, and submarines by country (hull count). Groups are sorted with competition ranking (equal values share a position), each group's share of the layer total is shown, and the table can be downloaded as CSV. It counts the points on the map, not official figures.",
     },
   },
+  {
+    kunci: ["penyaring", "saring", "menyaring", "filter", "tampilkan hanya", "hanya yang", "show only", "only the", "only show"],
+    jawab: {
+      id: "Buka panel data (tombol D), bagian Penyaring lapisan. Pilih lapisannya (markas TNI, pangkalan asing, bandara, pelabuhan, kapal selam) lalu tambahkan syarat per properti: rentang untuk angka, tombol pilihan untuk kategori, potongan kata untuk teks. Semua syarat berlaku sekaligus, jumlah titik yang lolos selalu disebut, dan hasilnya bisa diunduh sebagai CSV. Yang disaring adalah titik di berkas lapisan, bukan angka resmi.",
+      en: "Open the data panel (key D), Layer filter section. Pick the layer (TNI bases, foreign bases, airports, ports, submarines) and add a condition per property: a range for numbers, toggle buttons for categories, part of a word for text. All conditions apply together, the number of passing points is always stated, and the result can be downloaded as CSV. It filters the points in the layer file, not official figures.",
+    },
+  },
 ];
 
 /**

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { terjemah } from "@/lib/i18n";
+import { jawabFaq } from "@/lib/pengetahuan";
 import {
   MAKS_PILIHAN,
   SUMBER_BAWAAN,
@@ -117,5 +118,15 @@ describe("keterangan, ringkasan, dan CSV", () => {
     expect(isi.split("\n").slice(0, 2)).toEqual(["﻿id,nama,matra,provinsi,peringkat", "tni-3,Lanál Batam,AL,Kepulauan Riau,3"]);
     expect(csvSaring([], SUMBER_SARING[2], []).nama).toBe("saring_bandara_semua.csv");
     expect(csvSaring([], SUMBER_SARING[2], []).isi).toBe("﻿\n");
+  });
+});
+
+describe("Garuda AI menjawab soal penyaring lapisan", () => {
+  it("menunjuk ke bagian Penyaring lapisan di panel data", () => {
+    expect(jawabFaq("tampilkan hanya yang di Jawa Timur", "id")?.teks).toContain("Penyaring lapisan");
+    expect(jawabFaq("cara menyaring titik di peta", "id")?.teks).toContain("Penyaring lapisan");
+    expect(jawabFaq("how do I filter points by property?", "en")?.teks).toContain("Layer filter");
+    expect(jawabFaq("show only the military ones", "en")?.teks).toContain("Layer filter");
+    expect(jawabFaq("provinsi mana yang paling banyak markasnya?", "id")?.teks).toContain("Klasemen lapisan");
   });
 });
