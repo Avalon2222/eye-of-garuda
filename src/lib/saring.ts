@@ -5,8 +5,9 @@
  */
 
 import { normalkan } from "./glosarium";
-import { terjemah, type KunciKamus, type Lang } from "./i18n";
+import { formatAngka, terjemah, type KunciKamus, type Lang } from "./i18n";
 import type { LayerId } from "./layers";
+import { keCsv } from "./tabelData";
 
 export interface FiturSaring {
   properties?: Record<string, unknown> | null;
@@ -133,4 +134,42 @@ export function cocok(f: FiturSaring, s: Syarat): boolean {
 export function terapkan(k: KoleksiSaring, daftar: Syarat[]): FiturSaring[] {
   const aktif = syaratAktif(daftar);
   return (k.features ?? []).filter((f) => aktif.every((s) => cocok(f, s)));
+}
+
+/** Kalimat pendek satu syarat sesuai bahasa: "jumlah antara 2 dan 6" · "matra = AL" · "nama mengandung “lanud”". */
+export function keterangan(s: Syarat, lang: Lang): string {
+  if (s.jenis === "angka") {
+    if (s.bawah === s.atas) return terjemah(lang, "filter_desc_eq", { p: s.properti, v: formatAngka(s.bawah, lang, Number.isInteger(s.bawah) ? 0 : 2) });
+    return terjemah(lang, "filter_desc_range", { p: s.properti, a: formatAngka(s.bawah, lang, Number.isInteger(s.bawah) ? 0 : 2), b: formatAngka(s.atas, lang, Number.isInteger(s.atas) ? 0 : 2) });
+  }
+  if (s.jenis === "kategori") {
+    if (s.nilai.length === 1) return terjemah(lang, "filter_desc_eq", { p: s.properti, v: s.nilai[0] });
+    return terjemah(lang, "filter_desc_in", { p: s.properti, v: s.nilai.join(", ") });
+  }
+  return terjemah(lang, "filter_desc_text", { p: s.properti, v: s.potongan.trim() });
+}
+
+/** Satu kalimat ringkasan: belum ada syarat · N dari total lolos · tidak ada yang lolos. */
+export function teksRingkasan(total: number, lolos: number, daftar: Syarat[], lang: Lang): string {
+  const aktif = syaratAktif(daftar);
+  if (!aktif.length) return terjemah(lang, "filter_none", { n: formatAngka(total, lang) });
+  const rincian = aktif.map((s) => keterangan(s, lang)).join("; ");
+  if (lolos === 0) return terjemah(lang, "filter_zero", { n: aktif.length, rincian });
+  const pangsa = total > 0 ? `${formatAngka((lolos / total) * 100, lang, 1)}%` : "—";
+  return terjemah(lang, "filter_summary", { lolos: formatAngka(lolos, lang), total: formatAngka(total, lang), pangsa, n: aktif.length, rincian });
+}
+
+/** Semua nama properti menurut urutan kemunculan di seluruh titik (pengenal dan tautan ikut, supaya CSV-nya lengkap). */
+export function kolomSaring(fitur: FiturSaring[]): string[] {
+  const kolom: string[] = [];
+  for (const f of fitur) for (const p of Object.keys(f?.properties ?? {})) if (!kolom.includes(p)) kolom.push(p);
+  return kolom;
+}
+
+/** CSV hasil saringan dengan semua properti sebagai teks; nama berkas menyebut lapisan dan jumlah syarat aktif. */
+export function csvSaring(hasil: FiturSaring[], sumber: SumberSaring, daftar: Syarat[]): { nama: string; isi: string } {
+  const kolom = kolomSaring(hasil);
+  const baris = hasil.map((f) => Object.fromEntries(kolom.map((p) => [p, teksNilai(f?.properties?.[p])])) as Record<string, string>);
+  const n = syaratAktif(daftar).length;
+  return { nama: `saring_${sumber.kunci}_${n ? `${n}syarat` : "semua"}.csv`, isi: keCsv(baris, kolom) };
 }
