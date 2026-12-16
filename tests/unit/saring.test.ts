@@ -19,6 +19,7 @@ import {
   type KoleksiSaring,
   type Syarat,
 } from "@/lib/saring";
+import { TIPS } from "@/lib/tips";
 
 const MARKAS: KoleksiSaring = {
   features: [
@@ -142,5 +143,15 @@ describe("glosarium", () => {
     expect(jawabIstilah("what is a filter", "en")?.teks).toContain("Layer filter");
     expect(istilahUntukLapisan("pelabuhan", "id").map((x) => x.kunci)).toContain("penyaring");
     expect(istilahUntukLapisan("bandara", "id")).toEqual([]);
+  });
+});
+
+describe("tip harian", () => {
+  it("ada tip penyaring yang membuka panel data", () => {
+    const tip = TIPS.find((t) => t.kunci === "penyaring")!;
+    expect(tip.tombol).toBe("D");
+    expect(tip.aksi).toEqual({ panel: "data" });
+    expect(tip.teks.id).toContain("Penyaring lapisan");
+    expect(tip.teks.en).toContain("Layer filter");
   });
 });

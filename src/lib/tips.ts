@@ -216,6 +216,15 @@ export const TIPS: Tip[] = [
       en: "Which province has the most TNI bases? The Layer leaderboard in the data panel (D) ranks them, share included.",
     },
   },
+  {
+    kunci: "penyaring",
+    tombol: "D",
+    aksi: { panel: "data" },
+    teks: {
+      id: "Hanya mau lihat Lanud di Jawa Timur? Penyaring lapisan di panel data (D) menyaring titik per properti, hasilnya bisa diunduh sebagai CSV.",
+      en: "Only want the air bases in East Java? The Layer filter in the data panel (D) filters points by property, with a CSV download.",
+    },
+  },
 ];
 
 const MS_HARI = 86_400_000;
