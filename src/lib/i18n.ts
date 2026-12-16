@@ -541,6 +541,13 @@ const KAMUS = {
   filter_src_bandara: { id: "Bandara", en: "Airports" },
   filter_src_pelabuhan: { id: "Pelabuhan", en: "Ports" },
   filter_src_kapalselam: { id: "Kapal selam", en: "Submarines" },
+  filter_desc_range: { id: "{p} antara {a} dan {b}", en: "{p} between {a} and {b}" },
+  filter_desc_eq: { id: "{p} = {v}", en: "{p} = {v}" },
+  filter_desc_in: { id: "{p} salah satu dari {v}", en: "{p} is one of {v}" },
+  filter_desc_text: { id: "{p} mengandung “{v}”", en: "{p} contains “{v}”" },
+  filter_none: { id: "Belum ada syarat; semua {n} titik tampil.", en: "No conditions yet; all {n} points shown." },
+  filter_summary: { id: "{lolos} dari {total} titik ({pangsa}) lolos {n} syarat: {rincian}.", en: "{lolos} of {total} points ({pangsa}) pass {n} condition(s): {rincian}." },
+  filter_zero: { id: "Tidak ada titik yang lolos {n} syarat: {rincian}.", en: "No point passes {n} condition(s): {rincian}." },
 } satisfies Kamus;
 
 export type KunciKamus = keyof typeof KAMUS;

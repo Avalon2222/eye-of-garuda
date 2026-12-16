@@ -5,10 +5,14 @@ import {
   SUMBER_BAWAAN,
   SUMBER_SARING,
   cocok,
+  csvSaring,
   jenisProperti,
+  keterangan,
+  kolomSaring,
   pilihan,
   rentang,
   syaratAktif,
+  teksRingkasan,
   terapkan,
   type KoleksiSaring,
   type Syarat,
@@ -76,5 +80,42 @@ describe("syarat dan penerapannya", () => {
       expect(terjemah("id", s.label)).not.toBe(terjemah("en", s.label));
       expect(s.tampil.length).toBeGreaterThanOrEqual(2);
     }
+  });
+});
+
+describe("keterangan, ringkasan, dan CSV", () => {
+  const rentangS: Syarat = { properti: "jumlah", jenis: "angka", bawah: 2, atas: 6.5 };
+  const satu: Syarat = { properti: "matra", jenis: "kategori", nilai: ["AL"] };
+  const banyak: Syarat = { properti: "matra", jenis: "kategori", nilai: ["AD", "AL"] };
+  const teks: Syarat = { properti: "nama", jenis: "teks", potongan: " lanud " };
+
+  it("keterangan satu syarat mengikuti bahasa dan format angka", () => {
+    expect(keterangan(rentangS, "id")).toBe("jumlah antara 2 dan 6,50");
+    expect(keterangan(rentangS, "en")).toBe("jumlah between 2 and 6.50");
+    expect(keterangan({ ...rentangS, atas: 2 }, "id")).toBe("jumlah = 2");
+    expect(keterangan(satu, "id")).toBe("matra = AL");
+    expect(keterangan(banyak, "id")).toBe("matra salah satu dari AD, AL");
+    expect(keterangan(banyak, "en")).toBe("matra is one of AD, AL");
+    expect(keterangan(teks, "id")).toBe("nama mengandung “lanud”");
+    expect(keterangan(teks, "en")).toBe("nama contains “lanud”");
+  });
+
+  it("ringkasan: belum ada syarat, sebagian lolos, tidak ada yang lolos", () => {
+    expect(teksRingkasan(914, 914, [], "id")).toBe("Belum ada syarat; semua 914 titik tampil.");
+    expect(teksRingkasan(1234, 1234, [{ properti: "x", jenis: "teks", potongan: "" }], "en")).toBe("No conditions yet; all 1,234 points shown.");
+    expect(teksRingkasan(914, 123, [satu, teks], "id")).toBe("123 dari 914 titik (13,5%) lolos 2 syarat: matra = AL; nama mengandung “lanud”.");
+    expect(teksRingkasan(914, 123, [satu], "en")).toBe("123 of 914 points (13.5%) pass 1 condition(s): matra = AL.");
+    expect(teksRingkasan(914, 0, [satu], "id")).toBe("Tidak ada titik yang lolos 1 syarat: matra = AL.");
+    expect(teksRingkasan(0, 0, [satu], "en")).toBe("No point passes 1 condition(s): matra = AL.");
+  });
+
+  it("CSV memuat semua properti sebagai teks, nama berkas menyebut lapisan dan jumlah syarat aktif", () => {
+    const hasil = terapkan(MARKAS, [satu]);
+    expect(kolomSaring(MARKAS.features!)).toEqual(["id", "nama", "matra", "provinsi", "peringkat", "url"]);
+    const { nama, isi } = csvSaring(hasil, SUMBER_BAWAAN, [satu, { properti: "nama", jenis: "teks", potongan: "" }]);
+    expect(nama).toBe("saring_tni_1syarat.csv");
+    expect(isi.split("\n").slice(0, 2)).toEqual(["﻿id,nama,matra,provinsi,peringkat", "tni-3,Lanál Batam,AL,Kepulauan Riau,3"]);
+    expect(csvSaring([], SUMBER_SARING[2], []).nama).toBe("saring_bandara_semua.csv");
+    expect(csvSaring([], SUMBER_SARING[2], []).isi).toBe("﻿\n");
   });
 });
