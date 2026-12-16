@@ -15,6 +15,7 @@ import KamusData from "./KamusData";
 import KlasemenLapisan from "./KlasemenLapisan";
 import KutipanData from "./KutipanData";
 import PerubahanData from "./PerubahanData";
+import SaringLapisan from "./SaringLapisan";
 
 interface Tabel {
   anggaran_indonesia: { tahun: number; rp_triliun: number; persen_pdb: number; keyakinan: string; catatan: string; sumber: string }[];
@@ -353,6 +354,7 @@ export default function DataPanel({ lang, onTutup }: { lang: Lang; onTutup: () =
               <PerubahanData lang={lang} />
               <KamusData data={t} lang={lang} />
               <KlasemenLapisan lang={lang} />
+              <SaringLapisan lang={lang} />
               <div className="label-kecil mb-1 mt-4">{terjemah(lang, "data_share_title")}</div>
               <p className="mb-2 text-[10px] text-muted">{terjemah(lang, "data_share_note")}</p>
               <div className="flex items-start gap-2">

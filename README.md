@@ -93,7 +93,7 @@ Rincian sumber, lisensi, dan batasan tiap lapisan ada di [`data/SUMBER_DATA.md`]
 | `S` | Peta gelap ↔ citra satelit |
 | `G` | Globe 3D ↔ datar 2D |
 | `L` | Bahasa Indonesia ↔ English |
-| `D` | Panel anggaran & alutsista, termasuk **Bandingkan dua negara** (belanja, % PDB, personel, rasio, unduh CSV), **Bandingkan dua periode impor senjata** (deret SIPRI dibagi di satu tahun pemisah, pemasok yang naik/turun, unduh CSV), **Kamus data** (jenis, rentang, dan contoh tiap kolom; unduh Markdown/CSV) dan **Klasemen lapisan** (markas TNI per provinsi/matra, pangkalan asing per negara operator, bandara/pelabuhan/kapal selam per negara; peringkat kompetisi + pangsa, unduh CSV) |
+| `D` | Panel anggaran & alutsista, termasuk **Bandingkan dua negara** (belanja, % PDB, personel, rasio, unduh CSV), **Bandingkan dua periode impor senjata** (deret SIPRI dibagi di satu tahun pemisah, pemasok yang naik/turun, unduh CSV), **Kamus data** (jenis, rentang, dan contoh tiap kolom; unduh Markdown/CSV), **Klasemen lapisan** (markas TNI per provinsi/matra, pangkalan asing per negara operator, bandara/pelabuhan/kapal selam per negara; peringkat kompetisi + pangsa, unduh CSV) dan **Penyaring lapisan** (titik satu lapisan disaring per properti: rentang angka, pilihan kategori, potongan teks; semua syarat sekaligus, unduh CSV) |
 | `F` | Layar penuh |
 | `R` | Kembali ke Indonesia |
 | `?` | Bantuan |
