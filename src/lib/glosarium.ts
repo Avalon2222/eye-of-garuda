@@ -254,6 +254,15 @@ export const GLOSARIUM: EntriGlosarium[] = [
     },
     lapisan: "asing",
   },
+  {
+    kunci: "penyaring",
+    istilah: { id: "Penyaring", en: "Filter" },
+    arti: {
+      id: "Aturan yang hanya meloloskan baris atau titik yang memenuhi syarat tertentu: angka dalam rentang, nilai dari daftar pilihan, atau teks yang memuat potongan kata. Di panel data (D), bagian Penyaring lapisan menyaring markas TNI, pangkalan asing, bandara, pelabuhan, dan kapal selam menurut propertinya; semua syarat berlaku sekaligus dan titik yang nilainya kosong tidak pernah lolos.",
+      en: "A rule that keeps only the rows or points meeting given conditions: a number within a range, a value from a chosen list, or text containing part of a word. In the data panel (D), the Layer filter section filters TNI bases, foreign bases, airports, ports and submarines by their properties; all conditions apply together and points with an empty value never pass.",
+    },
+    lapisan: "pelabuhan",
+  },
 ];
 
 /** Huruf kecil, tanpa aksen, spasi dirapikan: "  Zóna  EKONOMI " -> "zona ekonomi". */

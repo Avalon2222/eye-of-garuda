@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { GLOSARIUM, istilahUntukLapisan, jawabIstilah } from "@/lib/glosarium";
 import { terjemah } from "@/lib/i18n";
 import { jawabFaq } from "@/lib/pengetahuan";
 import {
@@ -128,5 +129,18 @@ describe("Garuda AI menjawab soal penyaring lapisan", () => {
     expect(jawabFaq("how do I filter points by property?", "en")?.teks).toContain("Layer filter");
     expect(jawabFaq("show only the military ones", "en")?.teks).toContain("Layer filter");
     expect(jawabFaq("provinsi mana yang paling banyak markasnya?", "id")?.teks).toContain("Klasemen lapisan");
+  });
+});
+
+describe("glosarium", () => {
+  it("punya Penyaring yang merujuk ke bagian baru dan lapisan pelabuhan", () => {
+    const e = GLOSARIUM.find((x) => x.kunci === "penyaring")!;
+    expect(e.lapisan).toBe("pelabuhan");
+    expect(e.arti.id).toContain("Penyaring lapisan");
+    expect(e.arti.en).toContain("Layer filter");
+    expect(jawabIstilah("apa itu penyaring", "id")?.lapisan).toBe("pelabuhan");
+    expect(jawabIstilah("what is a filter", "en")?.teks).toContain("Layer filter");
+    expect(istilahUntukLapisan("pelabuhan", "id").map((x) => x.kunci)).toContain("penyaring");
+    expect(istilahUntukLapisan("bandara", "id")).toEqual([]);
   });
 });
