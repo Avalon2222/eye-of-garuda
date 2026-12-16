@@ -204,6 +204,10 @@ Natuna) ikut teruji setiap kali data berubah. Keduanya jalan di CI pada setiap p
 - Perbandingan dua negara di panel data memakai angka SIPRI/IISS 2024 yang dibulatkan; rasio seperti 1,4× adalah
   pembagian angka bulat itu, bukan hitungan dari sumber mentah, dan negara dengan personel kosong tidak punya rasio
   per personel.
+- Penyaring lapisan bekerja pada properti yang ada di berkas lapisan, dan jenis propertinya ditebak dari isinya:
+  properti dengan 30 nilai berbeda atau kurang dibaca sebagai kategori, yang 80 % isinya angka sebagai angka. Titik
+  yang propertinya kosong tidak pernah lolos syarat, jadi jumlah yang lolos bisa lebih kecil dari yang diharapkan
+  kalau datanya belum lengkap.
 - Klasemen lapisan menghitung titik yang ada di berkas lapisan, bukan angka resmi: markas TNI per provinsi ikut
   menghitung Kodim dan Yonif, pangkalan asing bergantung pada Wikidata yang belum diverifikasi penuh, dan kapal selam
   memakai jumlah kapal per pangkalan dari halaman publik.
