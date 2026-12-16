@@ -548,6 +548,20 @@ const KAMUS = {
   filter_none: { id: "Belum ada syarat; semua {n} titik tampil.", en: "No conditions yet; all {n} points shown." },
   filter_summary: { id: "{lolos} dari {total} titik ({pangsa}) lolos {n} syarat: {rincian}.", en: "{lolos} of {total} points ({pangsa}) pass {n} condition(s): {rincian}." },
   filter_zero: { id: "Tidak ada titik yang lolos {n} syarat: {rincian}.", en: "No point passes {n} condition(s): {rincian}." },
+  filter_title: { id: "Penyaring lapisan", en: "Layer filter" },
+  filter_source: { id: "Lapisan", en: "Layer" },
+  filter_property: { id: "Tambah syarat pada", en: "Add a condition on" },
+  filter_pick: { id: "— pilih properti —", en: "— pick a property —" },
+  filter_type_angka: { id: "angka", en: "number" },
+  filter_type_kategori: { id: "kategori", en: "category" },
+  filter_type_teks: { id: "teks", en: "text" },
+  filter_from: { id: "dari", en: "from" },
+  filter_to: { id: "sampai", en: "to" },
+  filter_text_placeholder: { id: "potongan kata", en: "part of a word" },
+  filter_remove: { id: "Hapus syarat {p}", en: "Remove condition {p}" },
+  filter_more: { id: "Hanya {n} titik pertama yang tampil; CSV-nya memuat semua.", en: "Only the first {n} points are shown; the CSV holds them all." },
+  filter_note: { id: "Yang disaring adalah titik di berkas lapisan, bukan angka resmi; jenis properti ditebak dari isinya.", en: "Filtering runs on the points in the layer file, not official figures; property types are guessed from the values." },
+  filter_csv: { id: "Unduh hasil saringan (CSV)", en: "Download filtered points (CSV)" },
 } satisfies Kamus;
 
 export type KunciKamus = keyof typeof KAMUS;
