@@ -24,6 +24,17 @@ for berkas in "$@"; do
   cp "$berkas" "cabang-data/$(basename "$berkas")"
 done
 
+# Cabang ini cuma berisi data, jadi Vercel tidak perlu membangunnya. Tanpa ini tiap snapshot jadi satu
+# deploy gagal (sekitar 48 sehari) dan jatah 100 deploy per hari di akun gratis cepat habis.
+cat > cabang-data/vercel.json <<'JSON'
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": false
+  }
+}
+JSON
+
 cd cabang-data
 git add -A
 if git diff --cached --quiet; then
