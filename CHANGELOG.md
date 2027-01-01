@@ -58,6 +58,10 @@ Tiap versi baru di `package.json` otomatis jadi tag + GitHub Release lewat workf
 - Bahasa bawaan sekarang English. Tautan bersama menulis `lang=id` hanya untuk tampilan berbahasa Indonesia.
 
 ### Diperbaiki
+- **Satelit di balik bumi ikut tergambar.** Sejak MapLibre 6.20, kanvas jatuh ke proyeksi datar sehingga satelit dari
+  seluruh dunia menumpuk di layar di semua zoom. Matriks globe kini diambil lewat custom layer (API publik MapLibre),
+  dan ada test browser yang gagal kalau satelit di balik bumi tergambar lagi.
+- **Jumlah satelit, pesawat, dan kapal di panel lapisan dan ticker** tampil lagi; sebelumnya selalu kosong atau 0.
 - **Angka ikut bahasa.** Di versi Indonesia, jarak skenario tampil "1.112 km · ±30,1 jam" (dulu "1,112 km",
   yang terbaca 1,1 km), dan hal yang sama berlaku untuk jumlah entitas di HUD, jumlah objek per lapisan,
   total TIV di legenda SIPRI, serta ketinggian satelit di jadwal lintasan. Durasi lintasan kini memakai "menit"
