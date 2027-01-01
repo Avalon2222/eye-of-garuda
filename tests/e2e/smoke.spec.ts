@@ -119,3 +119,26 @@ test.describe("worker MapLibre (EOG-26)", () => {
     expect(unduhWorker).toHaveLength(1);
   });
 });
+
+test("satelit di balik bumi tidak tergambar", async ({ page }) => {
+  await bukaKonsol(page);
+  interface Jendela {
+    __eog?: { getCenter: () => { lng: number; lat: number }; jumpTo: (o: object) => void };
+    __eogKanvas?: { satelit: { jumlah: number } | null; hits: { jenis: string; lon: number; lat: number }[] };
+  }
+  await page.waitForFunction(() => ((window as unknown as Jendela).__eogKanvas?.satelit?.jumlah ?? 0) > 0, null, { timeout: 40_000 });
+  await page.evaluate(() => (window as unknown as Jendela).__eog!.jumpTo({ center: [116, 0], zoom: 3.4, pitch: 0, bearing: 0 }));
+  // jarak sudut terjauh satelit yang tergambar dari tengah peta; lewat 130° berarti di balik bumi
+  const terjauh = () =>
+    page.evaluate(() => {
+      const j = window as unknown as Jendela;
+      const c = j.__eog!.getCenter();
+      const r = Math.PI / 180;
+      const sudut = j.__eogKanvas!.hits
+        .filter((h) => h.jenis === "satelit")
+        .map((h) => Math.acos(Math.min(1, Math.max(-1, Math.sin(c.lat * r) * Math.sin(h.lat * r) + Math.cos(c.lat * r) * Math.cos(h.lat * r) * Math.cos((h.lon - c.lng) * r)))) / r);
+      return sudut.length ? Math.max(...sudut) : -1;
+    });
+  await expect.poll(terjauh, { timeout: 15_000 }).toBeGreaterThan(0);
+  expect(await terjauh()).toBeLessThan(130);
+});

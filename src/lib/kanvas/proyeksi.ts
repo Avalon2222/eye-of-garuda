@@ -30,16 +30,50 @@ export interface TitikLayar {
   terlihat: boolean;
 }
 
-interface TransformInternal {
-  getProjectionDataForCustomLayer(applyGlobeMatrix: boolean): { mainMatrix: Float64Array | number[]; projectionTransition: number };
-  cameraPosition: [number, number, number] | Float64Array;
-  width: number;
-  height: number;
+interface MatriksGlobe {
+  /** matriks bola satuan -> ruang klip dari frame peta terakhir */
+  M: Float64Array;
+  cam: [number, number, number];
+  /** 0 = mercator, 1 = globe penuh */
+  transisi: number;
 }
 
-function transformDari(map: MapLibre): TransformInternal | null {
-  const m = map as unknown as { _camera?: { transform?: TransformInternal }; transform?: TransformInternal };
-  return m.transform ?? m._camera?.transform ?? null;
+const ID_PENANGKAP = "penangkap-matriks";
+const matriksPeta = new WeakMap<MapLibre, MatriksGlobe>();
+
+/**
+ * Posisi kamera (satuan jari-jari bumi) dari matriks proyeksinya: titik yang membuat x, y, dan w
+ * ruang klip sama-sama nol. Mengembalikan null bila matriksnya singular.
+ */
+export function kameraDariMatriks(M: ArrayLike<number>): [number, number, number] | null {
+  const silang = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const baris = (i: number) => [M[i], M[4 + i], M[8 + i]];
+  const X = baris(0), Y = baris(1), W = baris(3);
+  const yw = silang(Y, W), wx = silang(W, X), xy = silang(X, Y);
+  const det = X[0] * yw[0] + X[1] * yw[1] + X[2] * yw[2];
+  if (!Number.isFinite(det) || det === 0) return null;
+  const k = (i: number) => -(M[12] * yw[i] + M[13] * wx[i] + M[15] * xy[i]) / det;
+  return [k(0), k(1), k(2)];
+}
+
+/**
+ * Pasang custom layer yang tidak menggambar apa pun, hanya mencatat matriks globe tiap frame peta.
+ *
+ * Dulu matriksnya dibaca dari isi dalam MapLibre (`map._camera.transform`). Letaknya pindah di 6.20,
+ * kanvas diam-diam jatuh ke mercator, dan satelit di balik bumi ikut tergambar di semua zoom.
+ * Custom layer adalah API publik, jadi aman saat MapLibre diperbarui.
+ */
+export function pasangPenangkapMatriks(map: MapLibre): void {
+  if (map.getLayer(ID_PENANGKAP)) return;
+  map.addLayer({
+    id: ID_PENANGKAP,
+    type: "custom",
+    render: (_gl, { defaultProjectionData: d }) => {
+      const M = Float64Array.from(d.mainMatrix);
+      const cam = kameraDariMatriks(M);
+      if (cam) matriksPeta.set(map, { M, cam, transisi: d.projectionTransition });
+    },
+  });
 }
 
 export function titikKosong(): TitikLayar {
@@ -54,21 +88,15 @@ export function tinggiVisual(altKm: number, camAlt: number): number {
   return Math.min(nyata, Math.max(camAlt, 0.002) * g);
 }
 
-/** Ambil matriks globe MapLibre untuk frame ini; jatuh ke mercator bila globe belum/tidak aktif. */
-export function buatProyektor(map: MapLibre, w: number, h: number): Proyektor {
-  const tr = transformDari(map);
-  const proj = map.getProjection?.()?.type;
-  if (tr && proj === "globe" && typeof tr.getProjectionDataForCustomLayer === "function") {
-    try {
-      const pd = tr.getProjectionDataForCustomLayer(true);
-      if (pd.projectionTransition > 0.999) {
-        const cam = tr.cameraPosition;
-        const c: [number, number, number] = [cam[0], cam[1], cam[2]];
-        return { map, globe: true, M: pd.mainMatrix, cam: c, camAlt: Math.hypot(c[0], c[1], c[2]) - 1, w, h };
-      }
-    } catch {
-      /* jatuh ke mercator */
-    }
+/**
+ * Proyektor untuk frame ini: matriks globe yang dicatat penangkap, atau mercator di mode datar dan
+ * zoom dekat. Null bila peta globe belum pernah tergambar (matriksnya belum ada).
+ */
+export function buatProyektor(map: MapLibre, w: number, h: number): Proyektor | null {
+  if (map.getProjection?.()?.type === "globe") {
+    const g = matriksPeta.get(map);
+    if (!g) return null;
+    if (g.transisi > 0.999) return { map, globe: true, M: g.M, cam: g.cam, camAlt: Math.hypot(...g.cam) - 1, w, h };
   }
   return { map, globe: false, M: null, cam: [0, 0, 0], camAlt: 1, w, h };
 }

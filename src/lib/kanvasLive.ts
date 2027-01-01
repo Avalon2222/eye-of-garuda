@@ -21,7 +21,7 @@ import type { PelacakSatelit } from "./live/satelit";
 import type { PelacakPesawat } from "./live/pesawat";
 import type { Lang } from "./i18n";
 import type { BusurKomet, Frame, HitKanvas, JenisKanvas } from "./kanvas/jenis";
-import { buatProyektor } from "./kanvas/proyeksi";
+import { buatProyektor, pasangPenangkapMatriks } from "./kanvas/proyeksi";
 import { ZOOM_SAT_PUDAR, pudar } from "./kanvas/gaya";
 import { PenataLabel } from "./kanvas/label";
 import { gambarSatelit, type OrbitCache } from "./kanvas/satelit";
@@ -69,6 +69,7 @@ export class KanvasLive {
     this.canvas.className = "kanvas-live";
     Object.assign(this.canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", pointerEvents: "none" });
     wadah.appendChild(this.canvas);
+    pasangPenangkapMatriks(map);
     this.ctx = this.canvas.getContext("2d")!;
     this.ukur();
     this.ro = new ResizeObserver(() => this.ukur());
@@ -153,9 +154,11 @@ export class KanvasLive {
       this.label.bersihkan();
       return;
     }
+    const p = buatProyektor(this.map, this.lebar, this.tinggi);
+    if (!p) return;
     const mulai = performance.now();
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    const fr: Frame = { ctx, p: buatProyektor(this.map, this.lebar, this.tinggi), zoom, now, lang: this.lang, hits: this.hits, label: this.label };
+    const fr: Frame = { ctx, p, zoom, now, lang: this.lang, hits: this.hits, label: this.label };
     if (this.alpha.sipri > 0) {
       ctx.globalAlpha = this.alpha.sipri;
       gambarKomet(fr, this.busurSipri);
