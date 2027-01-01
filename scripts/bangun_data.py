@@ -364,6 +364,11 @@ def bangun_tabel() -> dict:
     }
 
 
+def bangun_sanksi() -> dict[str, str]:
+    """MMSI kapal tersanksi -> programnya, dicocokkan di browser dengan kapal yang sedang memancar."""
+    return {b["mmsi"]: b["program"] or "OpenSanctions" for b in baca_csv("kapal_tersanksi.csv")}
+
+
 def main() -> None:
     print("Membangun public/data/ ...")
     markas = bangun_markas()
@@ -381,6 +386,7 @@ def main() -> None:
     simpan("kabel.geojson", kabel)
     simpan("landing_station.geojson", landing)
     simpan("tabel.json", tabel)
+    simpan("kapal_tersanksi.json", bangun_sanksi())
     simpan(
         "meta.json",
         {

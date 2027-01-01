@@ -347,7 +347,7 @@ export default function Console() {
       t.push(
         terjemah(lang, "ticker_ships", { n: live.kapal.jumlah }) +
           (live.kapal.live ? ` · ${live.kapal.live} ${terjemah(lang, "ticker_ships_live")}` : "") +
-          (umur != null ? ` · ${umur === 0 ? terjemah(lang, "updated_now") : terjemah(lang, "updated_ago", { n: umur })}` : ` · ${terjemah(lang, "no_snapshot")}`),
+          (umur != null ? ` · ${umur === 0 ? terjemah(lang, "updated_now") : terjemah(lang, "updated_ago", { n: umur })}` : ` · ${terjemah(lang, "no_ships")}`),
       );
     }
     if (jumlah.kapalselam != null) t.push(terjemah(lang, "ticker_subs", { n: jumlah.kapalselam }));

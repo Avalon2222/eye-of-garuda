@@ -125,8 +125,8 @@ export const TIPS: Tip[] = [
     tombol: "6",
     aksi: { lapisan: "kapal" },
     teks: {
-      id: "Di lapisan kapal, kapal bercincin LIVE datang dari stream AIS langsung, sisanya dari snapshot berkala.",
-      en: "On the ships layer, ships with a LIVE ring come from the live AIS stream, the rest from a periodic snapshot.",
+      id: "Di lapisan kapal, cincin LIVE berarti posisinya dilaporkan kurang dari 10 menit lalu.",
+      en: "On the ships layer, a LIVE ring means the position was reported less than 10 minutes ago.",
     },
   },
   {

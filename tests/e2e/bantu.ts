@@ -9,6 +9,20 @@ export function pantauCsp(page: Page): string[] {
   return pelanggaran;
 }
 
+/** Satu kapal di Singapura dan satu di Surabaya, supaya tes tidak membebani API Open Waters yang dibatasi per alamat. */
+async function palsukanKapal(page: Page) {
+  const fitur = (mmsi: number, name: string, lon: number, lat: number) => ({
+    type: "Feature",
+    geometry: { type: "Point", coordinates: [lon, lat] },
+    properties: { kind: "vessel", mmsi, name, type: 70, sog: 0, position_at: new Date().toISOString() },
+  });
+  await page.route("https://ais.openwaters.io/**", (rute) => {
+    const barat = rute.request().url().includes("bbox=-3,");
+    const isi = barat ? fitur(563000001, "MV UJI SATU", 103.9, 1.2) : fitur(525000002, "KM UJI DUA", 112.7, -7.15);
+    return rute.fulfill({ json: { type: "FeatureCollection", features: [isi] }, headers: { "access-control-allow-origin": "*" } });
+  });
+}
+
 /**
  * Buka konsol, lewati layar boot, dan tandai panduan sudah dilihat supaya tidak menutupi tombol.
  * Bahasa bawaan tes Indonesia (sudah "dipilih", jadi pemilih bahasa tidak muncul); `lang: null`
@@ -24,6 +38,7 @@ export async function bukaKonsol(page: Page, jalur = "/", { lang = "id" }: { lan
       /* penyimpanan diblokir: abaikan */
     }
   }, lang);
+  await palsukanKapal(page);
   await page.goto(jalur);
   // layar boot bisa selesai sendiri sebelum sempat diklik, jadi kliknya boleh gagal
   const lewati = page.getByRole("button", { name: /Lewati|Skip/ });

@@ -1,5 +1,6 @@
 "use client";
 
+import { KREDIT_AIS } from "@/lib/live/kapal";
 import { useState } from "react";
 import { X, ExternalLink, Crosshair, Copy, Check, MapPin } from "lucide-react";
 import { lapisanDariId, type LayerId } from "@/lib/layers";
@@ -125,7 +126,7 @@ function barisUntuk(p: Pilihan, lang: Lang): { judul: string; sub: string; baris
       const sog = formatKnot(pr.sog, lang, 1);
       return {
         judul: s(pr.label) || s(pr.nama),
-        sub: `${s(pr.kelas)}${s(pr.sumber) === "live" ? " · LIVE" : ""}${pr.tersanksi ? " · " + t("sanctioned") : ""}`,
+        sub: `${s(pr.kelas)}${pr.live ? " · LIVE" : ""}${pr.tersanksi ? " · " + t("sanctioned") : ""}`,
         baris: [
           [t("mmsi"), s(pr.mmsi)],
           [t("ship_type"), `${s(pr.kelas)}${pr.tipe != null ? ` (AIS ${s(pr.tipe)})` : ""}`],
@@ -135,9 +136,9 @@ function barisUntuk(p: Pilihan, lang: Lang): { judul: string; sub: string; baris
           [t("destination"), s(pr.tujuan)],
           [t("last_seen"), pr.waktu ? new Date(s(pr.waktu)).toUTCString().replace("GMT", "Z") : ""],
           ...(pr.tersanksi ? ([["Program", s(pr.program)]] as Baris[]) : []),
-          [t("source"), "aisstream.io (AIS) · OpenSanctions"],
+          [t("source"), `${KREDIT_AIS} (openwaters.io) · OpenSanctions`],
         ],
-        catatan: s(pr.sumber) === "live" ? "ships_live_note" : "ships_caveat",
+        catatan: "ships_caveat",
         url: pr.mmsi ? `https://www.marinetraffic.com/en/ais/details/ships/mmsi:${s(pr.mmsi)}` : undefined,
       };
     }

@@ -17,7 +17,7 @@ function ringkasan(lang: Lang): string {
 LAYERS (id [key] name: content):
 ${lapisan}
 
-SOURCES: Wikipedia and official unit pages (TNI bases), Wikidata + CSIS AMTI (foreign bases), public fleet pages (submarine home ports), OurAirports, Wikidata (ports), TeleGeography (cables), Marine Regions (EEZ), CelesTrak TLE propagated with SGP4 in the browser (satellites), adsb.lol / airplanes.live (military ADS-B, every 10 s), aisstream.io (ships: live stream plus periodic snapshot), SIPRI Arms Transfers Database 2000–2025 (TIV), Keppres 6/2017 (outer islands).
+SOURCES: Wikipedia and official unit pages (TNI bases), Wikidata + CSIS AMTI (foreign bases), public fleet pages (submarine home ports), OurAirports, Wikidata (ports), TeleGeography (cables), Marine Regions (EEZ), CelesTrak TLE propagated with SGP4 in the browser (satellites), adsb.lol / airplanes.live (military ADS-B, every 10 s), Open Waters AIS (ships, every 2 min, only around Singapore/Batam and Surabaya), SIPRI Arms Transfers Database 2000–2025 (TIV), Keppres 6/2017 (outer islands).
 
 HONESTY: coordinates are approximate public locations, never operational data. Nobody can track submarines live from public data; that layer shows home ports and fleet sizes only. Only aircraft broadcasting ADS-B are visible; warships often switch AIS off. The nine-dash line and sea lanes are illustrative. Combat radius is plain geometry. SIPRI TIV is a volume indicator, not money. The three War Room scenarios (key W: North Natuna Sea crisis, Cable Cut: Singapore Strait, Nuclear exchange and Indonesia) are fictional and educational.
 
@@ -29,7 +29,7 @@ SHORTCUTS: ${pintasan}.`;
 LAPISAN (id [tombol] nama: isi):
 ${lapisan}
 
-SUMBER: Wikipedia dan situs resmi satuan (markas TNI), Wikidata + CSIS AMTI (pangkalan asing), halaman armada publik (pangkalan kapal selam), OurAirports, Wikidata (pelabuhan), TeleGeography (kabel), Marine Regions (ZEE), TLE CelesTrak yang dipropagasi SGP4 di browser (satelit), adsb.lol / airplanes.live (ADS-B militer, tiap 10 detik), aisstream.io (kapal: stream live plus snapshot berkala), SIPRI Arms Transfers Database 2000–2025 (TIV), Keppres 6/2017 (pulau terluar).
+SUMBER: Wikipedia dan situs resmi satuan (markas TNI), Wikidata + CSIS AMTI (pangkalan asing), halaman armada publik (pangkalan kapal selam), OurAirports, Wikidata (pelabuhan), TeleGeography (kabel), Marine Regions (ZEE), TLE CelesTrak yang dipropagasi SGP4 di browser (satelit), adsb.lol / airplanes.live (ADS-B militer, tiap 10 detik), Open Waters AIS (kapal, tiap 2 menit, hanya sekitar Singapura/Batam dan Surabaya), SIPRI Arms Transfers Database 2000–2025 (TIV), Keppres 6/2017 (pulau terluar).
 
 KEJUJURAN: koordinat adalah perkiraan lokasi umum, bukan data operasional. Kapal selam tidak bisa dilacak live dengan data publik; lapisannya hanya pangkalan induk dan jumlah armada. Hanya pesawat yang memancarkan ADS-B yang terlihat; kapal perang sering mematikan AIS. Sembilan garis putus dan ALKI digambar ilustratif. Radius tempur hanya geometri. TIV SIPRI indikator volume, bukan uang. Tiga skenario War Room (tombol W: North Natuna Sea Crisis, Cable Cut: Singapore Strait, Nuclear War) fiktif dan edukatif.
 

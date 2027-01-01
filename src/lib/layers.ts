@@ -137,7 +137,7 @@ export const LAPISAN: LayerDef[] = [
     id: "kapal",
     tombol: "6",
     nama: { id: "Kapal (AIS)", en: "Ships (AIS)" },
-    deskripsi: { id: "Live AIS via aisstream + snapshot 30 menit; militer, patroli, tanker, kargo", en: "Live AIS via aisstream + 30-min snapshot; military, patrol, tanker, cargo" },
+    deskripsi: { id: "AIS live dari Open Waters, sekitar Singapura/Batam dan Surabaya; tanker, kargo, patroli", en: "Live AIS from Open Waters around Singapore/Batam and Surabaya; tanker, cargo, patrol" },
     grup: "laut",
     warna: "#a3e635",
     jenis: "live",

@@ -58,6 +58,10 @@ Tiap versi baru di `package.json` otomatis jadi tag + GitHub Release lewat workf
 - Bahasa bawaan sekarang English. Tautan bersama menulis `lang=id` hanya untuk tampilan berbahasa Indonesia.
 
 ### Diperbaiki
+- **Lapisan kapal hidup lagi.** aisstream.io tutup permanen 31 Desember 2026 dan datanya sudah kosong sejak 19 Desember.
+  Kapal kini diambil browser langsung dari Open Waters AIS (tanpa kunci) tiap 2 menit, sekitar Singapura/Batam dan
+  Surabaya. Snapshot 30 menit, `/api/kapal`, dan workflow "Snapshot AIS" dihapus, begitu juga baris kapal di
+  Kesegaran data dan Apa yang berubah.
 - **Satelit di balik bumi ikut tergambar.** Sejak MapLibre 6.20, kanvas jatuh ke proyeksi datar sehingga satelit dari
   seluruh dunia menumpuk di layar di semua zoom. Matriks globe kini diambil lewat custom layer (API publik MapLibre),
   dan ada test browser yang gagal kalau satelit di balik bumi tergambar lagi.

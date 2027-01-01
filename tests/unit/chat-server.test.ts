@@ -5,7 +5,7 @@ import { DEFINISI_ALAT } from "@/lib/chat/alat";
 import { MODEL_BAWAAN, daftarModel, tanyaModel, type PesanModel } from "@/lib/chat/model";
 import { pesanPengguna, promptSistem } from "@/lib/chat/prompt";
 import { SUMBER_LUAR, headerKeamanan, kebijakanKonten } from "@/lib/keamanan";
-import { URL_SNAPSHOT_RAW } from "@/lib/live/kapal";
+import { URL_AIS } from "@/lib/live/kapal";
 import { URL_KATALOG_RAW } from "@/lib/live/satelit";
 import { URL_CITRA_ESRI, URL_STYLE_GELAP } from "@/lib/mapStyle";
 import { LAPISAN } from "@/lib/layers";
@@ -93,7 +93,7 @@ describe("header keamanan", () => {
   it("CSP mengizinkan semua host yang diambil browser", () => {
     const csp = kebijakanKonten();
     const sambung = csp.split("; ").find((a) => a.startsWith("connect-src"))!;
-    for (const url of [URL_STYLE_GELAP, URL_CITRA_ESRI, URL_SNAPSHOT_RAW, URL_KATALOG_RAW]) expect(sambung, url).toContain(new URL(url.replace(/\{.\}/g, "0")).origin);
+    for (const url of [URL_STYLE_GELAP, URL_CITRA_ESRI, URL_AIS, URL_KATALOG_RAW]) expect(sambung, url).toContain(new URL(url.replace(/\{.\}/g, "0")).origin);
     for (const host of SUMBER_LUAR.sambung) expect(host).toMatch(/^https:\/\/[a-z0-9.-]+$/);
   });
 

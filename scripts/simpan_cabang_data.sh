@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Menyalin berkas hasil ke cabang `data` (orphan) dan mendorongnya. Dipakai GitHub Actions.
 # Aman dipanggil berulang kali dalam satu job (worktree lama dibersihkan dulu).
-#   bash scripts/simpan_cabang_data.sh keluar/kapal.json [berkas lain...]
+#   bash scripts/simpan_cabang_data.sh keluar/satelit.json [berkas lain...]
 set -euo pipefail
 
 git config user.name "github-actions[bot]"
@@ -17,7 +17,7 @@ if git fetch origin data 2>/dev/null; then
   (cd cabang-data && git checkout -q -B data origin/data)
 else
   git worktree add -q --detach cabang-data
-  (cd cabang-data && git checkout -q --orphan data && git rm -rfq . && echo "Cabang data: snapshot live (AIS, satelit). Ditulis otomatis oleh GitHub Actions." > README.md)
+  (cd cabang-data && git checkout -q --orphan data && git rm -rfq . && echo "Cabang data: data live (satelit, SIPRI). Ditulis otomatis oleh GitHub Actions." > README.md)
 fi
 
 for berkas in "$@"; do

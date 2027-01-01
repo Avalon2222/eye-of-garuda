@@ -62,17 +62,15 @@ export function useLive({ mapRef, kanvasRef, setJumlah }: Opsi) {
         const k = new PelacakKapal();
         kapalRef.current = k;
         const laporkan = () => {
-          setLive((st): StatusLive => ({ ...st, kapal: { jumlah: k.jumlah, umurMenit: k.umurMenit(Date.now()), galat: k.galat, live: k.jumlahLive } }));
+          setLive((st): StatusLive => ({ ...st, kapal: { jumlah: k.jumlah, umurMenit: k.umurMenit(Date.now()), galat: k.galat, live: k.jumlahLive(Date.now()) } }));
           setJumlah((j): JumlahLapisan => ({ ...j, kapal: k.jumlah }));
         };
         k.muat().then(laporkan);
-        k.muatLive().then(laporkan);
-        const idSnap = setInterval(() => k.muat().then(laporkan), 5 * 60_000);
-        const idLive = setInterval(() => k.muatLive().then(laporkan), 60_000);
-        (k as unknown as { stop: () => void }).stop = () => {
-          clearInterval(idSnap);
-          clearInterval(idLive);
-        };
+        // tab yang tidak dilihat tidak perlu ikut membebani API publiknya
+        const idInt = setInterval(() => {
+          if (!document.hidden) k.muat().then(laporkan);
+        }, 2 * 60_000);
+        (k as unknown as { stop: () => void }).stop = () => clearInterval(idInt);
       }
     },
     [cakupan, mapRef, kanvasRef, setJumlah],

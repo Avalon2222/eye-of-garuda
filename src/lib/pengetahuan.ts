@@ -59,8 +59,8 @@ export const FAQ: Faq[] = [
   {
     kunci: ["kapal", "ship", "ais", "vessel", "tanker"],
     jawab: {
-      id: "Lapisan kapal (tombol 6) menggabungkan stream AIS live dari aisstream.io (kapal dengan cincin LIVE, diperbarui tiap menit saat kunci terpasang) dengan snapshot tiap 30 menit dari GitHub Actions, lalu posisinya diekstrapolasi dari haluan dan kecepatan. Cakupan tipis di luar Singapura/Batam, dan kapal perang sering mematikan AIS.",
-      en: "The ships layer (key 6) merges a live AIS stream from aisstream.io (ships with a LIVE ring, refreshed every minute when the key is set) with a 30-minute snapshot from GitHub Actions, extrapolating positions from course and speed. Coverage is thin outside Singapore/Batam, and warships often switch AIS off.",
+      id: "Lapisan kapal (tombol 6) menampilkan AIS live dari Open Waters AIS, jaringan stasiun penerima relawan, diambil tiap 2 menit lalu posisinya diekstrapolasi dari haluan dan kecepatan. Cincin LIVE berarti laporannya kurang dari 10 menit. Cakupannya hanya sekitar Singapura/Batam dan Surabaya, dan kapal perang sering mematikan AIS.",
+      en: "The ships layer (key 6) shows live AIS from Open Waters AIS, a network of volunteer receivers, fetched every 2 minutes with positions extrapolated from course and speed. A LIVE ring means the report is under 10 minutes old. It only covers the area around Singapore/Batam and Surabaya, and warships often switch AIS off.",
     },
     lapisan: "kapal",
   },
@@ -160,8 +160,8 @@ export const FAQ: Faq[] = [
   {
     kunci: ["sumber", "source", "data dari", "akurat", "accurate", "valid"],
     jawab: {
-      id: "Semua data publik: Wikipedia, Wikidata, CSIS AMTI, OurAirports, TeleGeography, Marine Regions, CelesTrak, adsb.lol, aisstream.io, SIPRI. Koordinat adalah perkiraan lokasi umum, bukan data operasional. Rincian ada di data/SUMBER_DATA.md di repositori.",
-      en: "All data is public: Wikipedia, Wikidata, CSIS AMTI, OurAirports, TeleGeography, Marine Regions, CelesTrak, adsb.lol, aisstream.io, SIPRI. Coordinates are approximate public locations, not operational data. Details in data/SUMBER_DATA.md in the repository.",
+      id: "Semua data publik: Wikipedia, Wikidata, CSIS AMTI, OurAirports, TeleGeography, Marine Regions, CelesTrak, adsb.lol, Open Waters AIS, SIPRI. Koordinat adalah perkiraan lokasi umum, bukan data operasional. Rincian ada di data/SUMBER_DATA.md di repositori.",
+      en: "All data is public: Wikipedia, Wikidata, CSIS AMTI, OurAirports, TeleGeography, Marine Regions, CelesTrak, adsb.lol, Open Waters AIS, SIPRI. Coordinates are approximate public locations, not operational data. Details in data/SUMBER_DATA.md in the repository.",
     },
   },
   {
@@ -174,15 +174,15 @@ export const FAQ: Faq[] = [
   {
     kunci: ["kesegaran", "freshness", "how fresh", "diperbarui kapan", "kapan diperbarui", "last updated", "update terakhir", "data basi", "stale"],
     jawab: {
-      id: "Buka panel data (tombol D), bagian Kesegaran data. Di sana ada cap waktu snapshot kapal AIS (tiap 2 jam), katalog satelit (harian), SIPRI (bulanan), dan lapisan statis, lengkap dengan umurnya. Titik hijau berarti sesuai jadwal, kuning mulai terlambat, merah berarti workflow pembaruannya perlu dicek. Tabelnya bisa diunduh sebagai CSV.",
-      en: "Open the data panel (key D), Data freshness section. It lists the timestamps of the AIS ship snapshot (every 2 h), satellite catalogue (daily), SIPRI (monthly) and the static layers, with their age. Green means on schedule, amber is running late, red means the update workflow needs a look. The table can be downloaded as CSV.",
+      id: "Buka panel data (tombol D), bagian Kesegaran data. Di sana ada cap waktu katalog satelit (harian), SIPRI (bulanan), dan lapisan statis, lengkap dengan umurnya. Titik hijau berarti sesuai jadwal, kuning mulai terlambat, merah berarti workflow pembaruannya perlu dicek. Tabelnya bisa diunduh sebagai CSV.",
+      en: "Open the data panel (key D), Data freshness section. It lists the timestamps of the satellite catalogue (daily), SIPRI (monthly) and the static layers, with their age. Green means on schedule, amber is running late, red means the update workflow needs a look. The table can be downloaded as CSV.",
     },
   },
   {
     kunci: ["apa yang berubah", "yang berubah", "perubahan data", "what changed", "what has changed", "data changed", "bertambah berapa", "sejak dibangun", "since build", "versi bawaan", "bundled"],
     jawab: {
-      id: "Buka panel data (tombol D), bagian Apa yang berubah. Di sana snapshot kapal AIS, katalog satelit, dan SIPRI yang live di cabang data dibandingkan dengan salinan yang terpasang saat situs dibangun: angka bawaan, angka live, selisihnya, dan tanggal kedua versi. Hijau berarti semua masih sama, kuning berarti ada yang bertambah atau berkurang. Tabelnya bisa diunduh sebagai CSV.",
-      en: "Open the data panel (key D), What changed section. It compares the live AIS ship snapshot, satellite catalogue and SIPRI data on the data branch with the copy bundled when the site was built: bundled count, live count, the difference and both dates. Green means everything still matches, amber means something was added or removed. The table can be downloaded as CSV.",
+      id: "Buka panel data (tombol D), bagian Apa yang berubah. Di sana katalog satelit dan SIPRI yang live di cabang data dibandingkan dengan salinan yang terpasang saat situs dibangun: angka bawaan, angka live, selisihnya, dan tanggal kedua versi. Hijau berarti semua masih sama, kuning berarti ada yang bertambah atau berkurang. Tabelnya bisa diunduh sebagai CSV.",
+      en: "Open the data panel (key D), What changed section. It compares the live satellite catalogue and SIPRI data on the data branch with the copy bundled when the site was built: bundled count, live count, the difference and both dates. Green means everything still matches, amber means something was added or removed. The table can be downloaded as CSV.",
     },
   },
   {

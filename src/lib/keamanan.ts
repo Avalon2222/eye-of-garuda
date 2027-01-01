@@ -5,8 +5,8 @@
  */
 
 export const SUMBER_LUAR = {
-  /** fetch/XHR dari browser: gaya dan ubin peta, citra satelit, data live di cabang `data` */
-  sambung: ["https://tiles.openfreemap.org", "https://server.arcgisonline.com", "https://raw.githubusercontent.com"],
+  /** fetch/XHR dari browser: gaya dan ubin peta, citra satelit, data live di cabang `data`, posisi kapal */
+  sambung: ["https://tiles.openfreemap.org", "https://server.arcgisonline.com", "https://raw.githubusercontent.com", "https://ais.openwaters.io"],
   gambar: ["https://tiles.openfreemap.org", "https://server.arcgisonline.com"],
   // font dimuat lewat next/font dari domain sendiri, jadi tidak ada host font di sini
   gaya: [] as string[],
