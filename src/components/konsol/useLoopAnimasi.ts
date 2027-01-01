@@ -64,7 +64,7 @@ export function useLoopAnimasi({ mapRef, kanvasRef, petaSudahLoadRef, aktifRef, 
         if (now - tStatus > 30_000 && kapalRef.current) {
           tStatus = now;
           const kp = kapalRef.current;
-          setLive((st) => ({ ...st, kapalRef: { ...st.kapal, umurMenit: kp.umurMenit(now), live: kp.jumlahLive } }));
+          setLive((st): StatusLive => ({ ...st, kapal: { ...st.kapal, umurMenit: kp.umurMenit(now), live: kp.jumlahLive } }));
         }
       }
       raf = requestAnimationFrame(tik);
