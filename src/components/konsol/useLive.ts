@@ -7,6 +7,9 @@ import { PelacakSatelit } from "@/lib/live/satelit";
 import { PelacakKapal } from "@/lib/live/kapal";
 import type { StatusLive } from "@/lib/types";
 
+/** Jenis balikan ditulis eksplisit di setLive/setJumlah supaya salah ketik nama lapisan ditolak TypeScript. */
+type JumlahLapisan = Partial<Record<LayerId, number>>;
+
 interface Opsi {
   mapRef: RefObject<MapLibre | null>;
   kanvasRef: RefObject<KanvasLive | null>;
@@ -39,8 +42,8 @@ export function useLive({ mapRef, kanvasRef, setJumlah }: Opsi) {
         if (kanvasRef.current) kanvasRef.current.pesawat = p;
         const ambil = () =>
           p.ambil().then(() => {
-            setLive((s) => ({ ...s, pesawatRef: { jumlah: p.jumlah, totalDunia: 0, galat: p.galat, terakhir: p.terakhirAmbil } }));
-            setJumlah((j) => ({ ...j, pesawatRef: p.jumlah }));
+            setLive((s): StatusLive => ({ ...s, pesawat: { jumlah: p.jumlah, totalDunia: 0, galat: p.galat, terakhir: p.terakhirAmbil } }));
+            setJumlah((j): JumlahLapisan => ({ ...j, pesawat: p.jumlah }));
           });
         ambil();
         const idInt = setInterval(ambil, 10_000);
@@ -51,16 +54,16 @@ export function useLive({ mapRef, kanvasRef, setJumlah }: Opsi) {
         satelitRef.current = s;
         if (kanvasRef.current) kanvasRef.current.satelit = s;
         s.muat().then(() => {
-          setLive((st) => ({ ...st, satelitRef: { jumlah: s.jumlah, epoch: s.katalog?.epoch_tle ?? "", galat: s.galat } }));
-          setJumlah((j) => ({ ...j, satelitRef: s.jumlah }));
+          setLive((st): StatusLive => ({ ...st, satelit: { jumlah: s.jumlah, epoch: s.katalog?.epoch_tle ?? "", galat: s.galat } }));
+          setJumlah((j): JumlahLapisan => ({ ...j, satelit: s.jumlah }));
         });
       }
       if (id === "kapal" && !kapalRef.current) {
         const k = new PelacakKapal();
         kapalRef.current = k;
         const laporkan = () => {
-          setLive((st) => ({ ...st, kapalRef: { jumlah: k.jumlah, umurMenit: k.umurMenit(Date.now()), galat: k.galat, live: k.jumlahLive } }));
-          setJumlah((j) => ({ ...j, kapalRef: k.jumlah }));
+          setLive((st): StatusLive => ({ ...st, kapal: { jumlah: k.jumlah, umurMenit: k.umurMenit(Date.now()), galat: k.galat, live: k.jumlahLive } }));
+          setJumlah((j): JumlahLapisan => ({ ...j, kapal: k.jumlah }));
         };
         k.muat().then(laporkan);
         k.muatLive().then(laporkan);
@@ -81,8 +84,8 @@ export function useLive({ mapRef, kanvasRef, setJumlah }: Opsi) {
       pesawatRef.current.cakupan = cakupan;
       pesawatRef.current.ambil().then(() => {
         const p = pesawatRef.current!;
-        setJumlah((j) => ({ ...j, pesawatRef: p.jumlah }));
-        setLive((s) => ({ ...s, pesawatRef: { ...s.pesawat, jumlah: p.jumlah, galat: p.galat, terakhir: p.terakhirAmbil } }));
+        setJumlah((j): JumlahLapisan => ({ ...j, pesawat: p.jumlah }));
+        setLive((s): StatusLive => ({ ...s, pesawat: { ...s.pesawat, jumlah: p.jumlah, galat: p.galat, terakhir: p.terakhirAmbil } }));
       });
     }
   }, [cakupan, setJumlah]);
