@@ -289,7 +289,8 @@ function pasangPesawat() {
 }
 
 function pasangKapal(map: MapLibre) {
-  tambahSourceKosong(map, "kapal");
+  // kredit Open Waters AIS wajib tampil di tempat datanya tampil
+  if (!map.getSource("kapal")) map.addSource("kapal", { type: "geojson", data: KOSONG, attribution: '<a href="https://openwaters.io/ais/" target="_blank" rel="noopener">Open Waters AIS</a>' });
   for (const [k, w] of Object.entries(WARNA_KAPAL)) daftarkanIkon(map, `ikon-kapal-${k}`, "kapal", w, 24);
   daftar(map, {
     id: "kapal-sanksi",
@@ -308,7 +309,7 @@ function pasangKapal(map: MapLibre) {
     id: "kapal-live",
     type: "circle",
     source: "kapal",
-    filter: ["==", ["get", "sumber"], "live"],
+    filter: ["==", ["get", "live"], true],
     paint: {
       "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 5, 9, 11],
       "circle-color": "transparent",

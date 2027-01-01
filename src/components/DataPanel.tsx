@@ -167,7 +167,7 @@ const WARNA_KESEGARAN: Record<StatusKesegaran, string> = {
   kosong: "text-dim",
 };
 
-/** Umur tiap sumber data (snapshot kapal, katalog satelit, SIPRI, lapisan statis) dibanding jadwalnya. */
+/** Umur tiap sumber data (katalog satelit, SIPRI, lapisan statis) dibanding jadwalnya. */
 function KesegaranData({ lang }: { lang: Lang }) {
   const [baris, setBaris] = useState<BarisKesegaran[] | null>(null);
   useEffect(() => {

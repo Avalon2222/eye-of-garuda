@@ -13,7 +13,6 @@ import {
   URL_PERUBAHAN,
   type Hitungan,
 } from "@/lib/perubahan";
-import { URL_SNAPSHOT_RAW } from "@/lib/live/kapal";
 import { URL_KATALOG_RAW } from "@/lib/live/satelit";
 import { URL_SIPRI_RAW } from "@/lib/analisis";
 import { terjemah } from "@/lib/i18n";
@@ -22,12 +21,8 @@ import { bacaData } from "./bantu";
 const h = (nilai: number | null, waktu: string | null = null): Hitungan => ({ nilai, waktu });
 
 describe("hitungSumber", () => {
-  it("menghitung daftar kapal dan satelit, memakai total TIV untuk SIPRI", () => {
-    expect(hitungSumber("ships", { diambil: "2026-12-09T05:00:00Z", jumlah: 99, kapal: [{}, {}, {}] })).toEqual({
-      nilai: 3,
-      waktu: "2026-12-09T05:00:00Z",
-    });
-    expect(hitungSumber("satellites", { dibangun: "2026-12-09", satelit: new Array(900).fill({}) })).toEqual({
+  it("menghitung daftar satelit, memakai total TIV untuk SIPRI", () => {
+    expect(hitungSumber("satellites", { dibangun: "2026-12-09", jumlah: 99, satelit: new Array(900).fill({}) })).toEqual({
       nilai: 900,
       waktu: "2026-12-09",
     });
@@ -35,15 +30,14 @@ describe("hitungSumber", () => {
   });
 
   it("jatuh ke kolom jumlah kalau daftarnya tidak ada, dan null kalau isinya rusak", () => {
-    expect(hitungSumber("ships", { jumlah: 12 })).toEqual({ nilai: 12, waktu: null });
-    expect(hitungSumber("ships", { diambil: "1970-01-01T00:00:00Z", kapal: [] })).toEqual({ nilai: 0, waktu: null });
+    expect(hitungSumber("satellites", { jumlah: 12 })).toEqual({ nilai: 12, waktu: null });
+    expect(hitungSumber("satellites", { dibangun: "1970-01-01T00:00:00Z", satelit: [] })).toEqual({ nilai: 0, waktu: null });
     expect(hitungSumber("satellites", null)).toEqual({ nilai: null, waktu: null });
     expect(hitungSumber("sipri", "bukan objek")).toEqual({ nilai: null, waktu: null });
     expect(hitungSumber("sipri", { total_tiv_juta: "9858" })).toEqual({ nilai: null, waktu: null });
   });
 
   it("membaca berkas bawaan situs tanpa error", () => {
-    expect(hitungSumber("ships", bacaData("kapal.json")).nilai).toBe(0);
     expect(hitungSumber("satellites", bacaData("satelit.json")).nilai).toBe(900);
     const sipri = hitungSumber("sipri", bacaData("sipri.json"));
     expect(sipri.nilai).toBeGreaterThan(0);
@@ -53,7 +47,7 @@ describe("hitungSumber", () => {
 
 describe("bandingkanSumber", () => {
   it("menentukan arah dan selisih", () => {
-    expect(bandingkanSumber("ships", h(0), h(212))).toMatchObject({ kunci: "change_src_ships", delta: 212, arah: "naik" });
+    expect(bandingkanSumber("satellites", h(0), h(212))).toMatchObject({ kunci: "change_src_satellites", delta: 212, arah: "naik" });
     expect(bandingkanSumber("satellites", h(900), h(897))).toMatchObject({ delta: -3, arah: "turun" });
     expect(bandingkanSumber("sipri", h(9858), h(9858))).toMatchObject({ delta: 0, arah: "sama" });
     expect(bandingkanSumber("sipri", h(9858), h(null))).toMatchObject({ delta: null, arah: "kosong" });
@@ -62,13 +56,12 @@ describe("bandingkanSumber", () => {
 
   it("ringkasan menghitung yang berubah termasuk yang tidak terbaca", () => {
     const baris = [
-      bandingkanSumber("ships", h(0), h(212)),
       bandingkanSumber("satellites", h(900), h(900)),
       bandingkanSumber("sipri", h(9858), h(null)),
     ];
-    expect(ringkasPerubahan(baris)).toEqual({ total: 3, berubah: 2 });
+    expect(ringkasPerubahan(baris)).toEqual({ total: 2, berubah: 1 });
     expect(ringkasPerubahan([])).toEqual({ total: 0, berubah: 0 });
-    expect(SUMBER_PERUBAHAN).toEqual(["ships", "satellites", "sipri"]);
+    expect(SUMBER_PERUBAHAN).toEqual(["satellites", "sipri"]);
   });
 });
 
@@ -82,9 +75,9 @@ describe("teks perubahan", () => {
   });
 
   it("satu kalimat per sumber dengan tanggal kedua versi", () => {
-    const b = bandingkanSumber("ships", h(0, "2026-11-12T00:00:00Z"), h(1212, "2026-12-09T05:00:00Z"));
-    expect(teksPerubahan(b, "id")).toBe(`${terjemah("id", "change_src_ships")}: 0 → 1.212 (+1.212), versi bawaan 12 Nov 2026, live 9 Des 2026`);
-    expect(teksPerubahan(b, "en")).toBe(`${terjemah("en", "change_src_ships")}: 0 → 1,212 (+1,212), bundled 12 Nov 2026, live 9 Dec 2026`);
+    const b = bandingkanSumber("satellites", h(0, "2026-11-12T00:00:00Z"), h(1212, "2026-12-09T05:00:00Z"));
+    expect(teksPerubahan(b, "id")).toBe(`${terjemah("id", "change_src_satellites")}: 0 → 1.212 (+1.212), versi bawaan 12 Nov 2026, live 9 Des 2026`);
+    expect(teksPerubahan(b, "en")).toBe(`${terjemah("en", "change_src_satellites")}: 0 → 1,212 (+1,212), bundled 12 Nov 2026, live 9 Dec 2026`);
     const kosong = bandingkanSumber("sipri", h(9858, "2026-12-01"), h(null));
     expect(teksPerubahan(kosong, "en")).toContain("9,858 → ? (?)");
     expect(teksPerubahan(kosong, "en")).toContain("live ?");
@@ -93,10 +86,8 @@ describe("teks perubahan", () => {
 
 describe("ambilPerubahan", () => {
   const isi: Record<string, unknown> = {
-    "/data/kapal.json": { diambil: "2026-11-12T00:00:00Z", kapal: [] },
-    [URL_SNAPSHOT_RAW]: { diambil: "2026-12-09T05:00:00Z", kapal: [{}, {}] },
     "/data/satelit.json": { dibangun: "2026-11-12", satelit: [{}, {}, {}] },
-    [URL_KATALOG_RAW]: { dibangun: "2026-12-09", satelit: [{}, {}, {}] },
+    [URL_KATALOG_RAW]: { dibangun: "2026-12-09", satelit: [{}, {}, {}, {}, {}] },
     "/data/sipri.json": { diambil: "2026-11-01", total_tiv_juta: 9800 },
   };
 
@@ -107,10 +98,9 @@ describe("ambilPerubahan", () => {
       if (url === URL_SIPRI_RAW) throw new Error("offline");
       return isi[url];
     });
-    expect(baris.map((b) => b.sumber)).toEqual(["ships", "satellites", "sipri"]);
-    expect(baris[0]).toMatchObject({ delta: 2, arah: "naik", baru: { nilai: 2, waktu: "2026-12-09T05:00:00Z" } });
-    expect(baris[1]).toMatchObject({ delta: 0, arah: "sama" });
-    expect(baris[2]).toMatchObject({ arah: "kosong", lama: { nilai: 9800 }, baru: { nilai: null, waktu: null } });
+    expect(baris.map((b) => b.sumber)).toEqual(["satellites", "sipri"]);
+    expect(baris[0]).toMatchObject({ delta: 2, arah: "naik", baru: { nilai: 5, waktu: "2026-12-09" } });
+    expect(baris[1]).toMatchObject({ arah: "kosong", lama: { nilai: 9800 }, baru: { nilai: null, waktu: null } });
     expect(diminta.sort()).toEqual(Object.values(URL_PERUBAHAN).flatMap((u) => [u.bawaan, u.live]).sort());
   });
 
@@ -119,7 +109,6 @@ describe("ambilPerubahan", () => {
       expect(u.bawaan).toMatch(/^\/data\/\w+\.json$/);
       expect(u.live).toContain("/eye-of-garuda/data/");
     }
-    expect(URL_PERUBAHAN.ships.live).toBe(URL_SNAPSHOT_RAW);
     expect(URL_PERUBAHAN.satellites.live).toBe(URL_KATALOG_RAW);
   });
 });
@@ -127,17 +116,17 @@ describe("ambilPerubahan", () => {
 describe("perubahanCsv", () => {
   it("satu baris per sumber, header ikut bahasa, sel kosong untuk yang tidak terbaca", () => {
     const baris = [
-      bandingkanSumber("ships", h(0, "2026-11-12T00:00:00Z"), h(1212, "2026-12-09T05:00:00Z")),
+      bandingkanSumber("satellites", h(0, "2026-11-12T00:00:00Z"), h(1212, "2026-12-09T05:00:00Z")),
       bandingkanSumber("sipri", h(9858, "2026-12-01"), h(null)),
     ];
     const id = perubahanCsv(baris, "id").split("\n");
     expect(id[0]).toBe("sumber,versi_bawaan,live,selisih,tanggal_bawaan,tanggal_live");
-    expect(id[1]).toBe("Kapal AIS di snapshot,0,1212,1212,2026-11-12T00:00:00Z,2026-12-09T05:00:00Z");
+    expect(id[1]).toBe("Satelit di katalog,0,1212,1212,2026-11-12T00:00:00Z,2026-12-09T05:00:00Z");
     expect(id[2]).toBe('"Impor senjata SIPRI (total TIV, juta USD)",9858,,,2026-12-01,');
     expect(id[3]).toBe("");
     const en = perubahanCsv(baris, "en");
     expect(en.startsWith("source,bundled,live,delta,bundled_date,live_date\n")).toBe(true);
-    expect(en).toContain("AIS ships in snapshot,0,1212,1212,");
+    expect(en).toContain("Satellites in catalogue,0,1212,1212,");
     expect(NAMA_BERKAS_PERUBAHAN).toBe("perubahan_data.csv");
   });
 });

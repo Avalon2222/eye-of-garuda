@@ -1,20 +1,18 @@
 /**
- * Apa yang berubah sejak situs dibangun: data live di cabang `data` (snapshot kapal AIS, katalog satelit,
- * SIPRI) dibandingkan dengan salinan yang ikut terpasang di situs (`/data/*.json`).
+ * Apa yang berubah sejak situs dibangun: data live di cabang `data` (katalog satelit, SIPRI) dibandingkan dengan salinan yang ikut terpasang di situs (`/data/*.json`).
  *
  * Panel kesegaran hanya menjawab "seberapa tua data ini"; modul ini menjawab "berapa banyak yang berubah":
- * kapal yang bertambah sejak snapshot bawaan, satelit yang masuk katalog, TIV SIPRI yang direvisi. Semua
+ * satelit yang masuk katalog, TIV SIPRI yang direvisi. Semua
  * fungsi murni supaya bisa dites; pengambilan data lewat `ambilPerubahan` bisa diganti di tes.
  */
 
 import { formatAngka, terjemah, type Lang } from "./i18n";
 import { formatTanggal } from "./waktu";
 import { waktuSah } from "./kesegaran";
-import { URL_SNAPSHOT_RAW } from "./live/kapal";
 import { URL_KATALOG_RAW } from "./live/satelit";
 import { URL_SIPRI_RAW } from "./analisis";
 
-export type SumberPerubahan = "ships" | "satellites" | "sipri";
+export type SumberPerubahan = "satellites" | "sipri";
 export type Arah = "naik" | "turun" | "sama" | "kosong";
 
 /** Satu angka ukuran per sumber beserta cap waktunya. */
@@ -25,7 +23,7 @@ export interface Hitungan {
 
 export interface BarisPerubahan {
   sumber: SumberPerubahan;
-  /** kunci kamus nama sumber, mis. "change_src_ships" */
+  /** kunci kamus nama sumber, mis. "change_src_satellites" */
   kunci: `change_src_${SumberPerubahan}`;
   lama: Hitungan;
   baru: Hitungan;
@@ -33,7 +31,7 @@ export interface BarisPerubahan {
   arah: Arah;
 }
 
-export const SUMBER_PERUBAHAN: SumberPerubahan[] = ["ships", "satellites", "sipri"];
+export const SUMBER_PERUBAHAN: SumberPerubahan[] = ["satellites", "sipri"];
 
 function angka(v: unknown): number | null {
   return typeof v === "number" && Number.isFinite(v) ? v : null;
@@ -48,13 +46,12 @@ function cap(v: unknown): string | null {
 }
 
 /**
- * Ukuran satu berkas data: jumlah kapal di snapshot, jumlah satelit di katalog, atau total TIV SIPRI
+ * Ukuran satu berkas data: jumlah satelit di katalog, atau total TIV SIPRI
  * (juta USD). Daftar isinya dihitung langsung; kolom `jumlah` hanya cadangan kalau daftarnya tidak ada.
  */
 export function hitungSumber(sumber: SumberPerubahan, isi: unknown): Hitungan {
   const o = isi && typeof isi === "object" ? (isi as Record<string, unknown>) : null;
   if (!o) return { nilai: null, waktu: null };
-  if (sumber === "ships") return { nilai: panjang(o.kapal) ?? angka(o.jumlah), waktu: cap(o.diambil) };
   if (sumber === "satellites") return { nilai: panjang(o.satelit) ?? angka(o.jumlah), waktu: cap(o.dibangun) };
   return { nilai: angka(o.total_tiv_juta), waktu: cap(o.diambil) };
 }
@@ -94,7 +91,7 @@ function teksTanggal(h: Hitungan, lang: Lang): string {
   return d ? formatTanggal(d, lang) : "?";
 }
 
-/** Satu kalimat per sumber: "Kapal AIS: 0 → 212 (+212), versi bawaan 12 Nov 2026, live 9 Des 2026". */
+/** Satu kalimat per sumber: "Satelit: 900 → 912 (+12), versi bawaan 12 Nov 2026, live 9 Des 2026". */
 export function teksPerubahan(b: BarisPerubahan, lang: Lang): string {
   return terjemah(lang, "change_row", {
     nama: terjemah(lang, b.kunci),
@@ -108,7 +105,6 @@ export function teksPerubahan(b: BarisPerubahan, lang: Lang): string {
 
 /** Pasangan URL per sumber: salinan bawaan situs lalu versi live di cabang `data`. */
 export const URL_PERUBAHAN: Record<SumberPerubahan, { bawaan: string; live: string }> = {
-  ships: { bawaan: "/data/kapal.json", live: URL_SNAPSHOT_RAW },
   satellites: { bawaan: "/data/satelit.json", live: URL_KATALOG_RAW },
   sipri: { bawaan: "/data/sipri.json", live: URL_SIPRI_RAW },
 };
@@ -130,7 +126,7 @@ async function ambilAman(ambil: Pengambil, url: string): Promise<unknown> {
 }
 
 /**
- * Ambil ketiga pasangan berkas dan bandingkan. Berkas yang gagal diambil (offline, cabang data belum ada)
+ * Ambil kedua pasangan berkas dan bandingkan. Berkas yang gagal diambil (offline, cabang data belum ada)
  * menjadi hitungan kosong, bukan error, supaya panel data tetap tampil.
  */
 export async function ambilPerubahan(ambil: Pengambil = ambilJson): Promise<BarisPerubahan[]> {

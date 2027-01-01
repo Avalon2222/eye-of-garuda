@@ -7,8 +7,7 @@ import { bandingkanSumber, teksPerubahan, type BarisPerubahan, type Hitungan } f
 
 const h = (nilai: number | null, waktu: string | null = null): Hitungan => ({ nilai, waktu });
 const BARIS: BarisPerubahan[] = [
-  bandingkanSumber("ships", h(0, "2026-11-12T00:00:00Z"), h(1212, "2026-12-09T05:00:00Z")),
-  bandingkanSumber("satellites", h(900, "2026-11-12"), h(900, "2026-12-09")),
+  bandingkanSumber("satellites", h(0, "2026-11-12T00:00:00Z"), h(1212, "2026-12-09T05:00:00Z")),
   bandingkanSumber("sipri", h(9858, "2026-12-01"), h(null)),
 ];
 
@@ -27,7 +26,7 @@ describe("bagian Apa yang berubah di panel data", () => {
   });
 
   it("ringkasan menyebut jumlah sumber yang berubah, hijau kalau semua sama", () => {
-    expect(render("id")).toContain(terjemah("id", "change_attention", { n: 2, total: 3 }));
+    expect(render("id")).toContain(terjemah("id", "change_attention", { n: 2, total: 2 }));
     const sama = [bandingkanSumber("satellites", h(900, "2026-11-12"), h(900, "2026-12-09"))];
     const isi = render("en", sama);
     expect(isi).toContain(terjemah("en", "change_ok", { total: 1 }));
@@ -38,7 +37,7 @@ describe("bagian Apa yang berubah di panel data", () => {
     const isi = render("id");
     for (const b of BARIS) expect(isi, b.sumber).toContain(`aria-label="${html(teksPerubahan(b, "id"))}"`);
     expect(isi).toContain("+1.212 · bertambah");
-    expect(isi).toContain("0 · sama");
+    expect(render("id", [bandingkanSumber("sipri", h(9858), h(9858))])).toContain("0 · sama");
     expect(isi).toContain("? · tidak terbaca");
     expect(isi).toContain("12 Nov 2026");
     const en = render("en");

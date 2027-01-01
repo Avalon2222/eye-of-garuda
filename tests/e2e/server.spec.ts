@@ -4,7 +4,7 @@ test.describe("server", () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) < 1000, "cukup dijalankan sekali");
 
   test("header keamanan terpasang di halaman dan API", async ({ request }) => {
-    for (const jalur of ["/", "/api/kapal?mode=x", "/data/markas_tni.geojson"]) {
+    for (const jalur of ["/", "/api/pesawat", "/data/markas_tni.geojson"]) {
       const h = (await request.get(jalur)).headers();
       expect(h["content-security-policy"], jalur).toContain("default-src 'self'");
       expect(h["content-security-policy"], jalur).toContain("frame-ancestors 'self'");
@@ -30,7 +30,7 @@ test.describe("server", () => {
   });
 
   test("galat API cuma berupa kode", async ({ request }) => {
-    for (const jalur of ["/api/kapal", "/api/pesawat"]) {
+    for (const jalur of ["/api/pesawat"]) {
       const res = await request.get(jalur);
       if (res.ok()) continue;
       const badan = (await res.json()) as Record<string, unknown>;

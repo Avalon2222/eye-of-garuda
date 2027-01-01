@@ -1,7 +1,7 @@
 /**
  * Kesegaran data: seberapa baru tiap sumber data yang sedang dipakai konsol.
  *
- * Snapshot kapal, katalog satelit, dan SIPRI diperbarui GitHub Actions ke cabang `data`. Kalau workflow
+ * Katalog satelit dan SIPRI diperbarui GitHub Actions ke cabang `data`. Kalau workflow
  * macet, peta tetap jalan dengan data lama tanpa tanda apa pun. Modul ini membaca cap waktu tiap sumber
  * dan memberi status menurut jadwal pembaruannya, supaya data basi kelihatan di panel Data.
  */
@@ -9,11 +9,10 @@
 import { formatTanggal, formatUmur } from "./waktu";
 import { terjemah, type Lang } from "./i18n";
 import { keCsv } from "./tabelData";
-import { URL_SNAPSHOT_RAW } from "./live/kapal";
 import { URL_KATALOG_RAW } from "./live/satelit";
 import { URL_SIPRI_RAW } from "./analisis";
 
-export type Irama = "snapshot" | "harian" | "bulanan" | "statis";
+export type Irama = "harian" | "bulanan" | "statis";
 export type StatusKesegaran = "segar" | "agak_lama" | "lama" | "statis" | "kosong";
 
 const JAM = 3_600_000;
@@ -21,14 +20,13 @@ const HARI = 24 * JAM;
 
 /** Batas umur [segar, agak lama] per irama pembaruan; lewat batas kedua berarti lama. */
 export const BATAS_IRAMA: Record<Irama, [number, number] | null> = {
-  snapshot: [3 * JAM, 12 * JAM],
   harian: [2 * HARI, 7 * HARI],
   bulanan: [35 * HARI, 90 * HARI],
   statis: null,
 };
 
 /**
- * Cap waktu ISO menjadi Date; teks rusak dan nilai pengganti "1970-01-01" (snapshot kapal kosong)
+ * Cap waktu ISO menjadi Date; teks rusak dan nilai pengganti "1970-01-01"
  * dianggap tidak ada.
  */
 export function waktuSah(teks: string | null | undefined): Date | null {
@@ -49,8 +47,8 @@ export function statusKesegaran(umurMs: number | null, irama: Irama): StatusKese
 }
 
 export interface SumberKesegaran {
-  /** kunci kamus untuk nama sumber, mis. "fresh_src_ships" */
-  kunci: "fresh_src_ships" | "fresh_src_satellites" | "fresh_src_sipri" | "fresh_src_layers";
+  /** kunci kamus untuk nama sumber, mis. "fresh_src_satellites" */
+  kunci: "fresh_src_satellites" | "fresh_src_sipri" | "fresh_src_layers";
   waktu: string | null;
   irama: Irama;
 }
@@ -88,7 +86,7 @@ export function teksWaktu(b: BarisKesegaran, lang: Lang): string {
   return `${formatTanggal(b.tanggal, lang)} · ${formatUmur(b.umurMs, lang)}`;
 }
 
-/** Satu kalimat untuk pembaca layar dan teks bagikan: "Ship snapshot: 4 Dec 2026 · 2 h ago (fresh)". */
+/** Satu kalimat untuk pembaca layar dan teks bagikan: "Satellite catalogue: 4 Dec 2026 · 2 h ago (fresh)". */
 export function teksKesegaran(b: BarisKesegaran, lang: Lang): string {
   return `${terjemah(lang, b.kunci)}: ${teksWaktu(b, lang)} (${terjemah(lang, `fresh_${b.status}`)})`;
 }
@@ -134,16 +132,14 @@ const ambilJson: Pengambil = async (url) => {
   return res.json();
 };
 
-/** Kumpulkan cap waktu keempat sumber data. ``ambil`` bisa diganti di tes. */
+/** Kumpulkan cap waktu ketiga sumber data. ``ambil`` bisa diganti di tes. */
 export async function ambilSumberKesegaran(ambil: Pengambil = ambilJson): Promise<SumberKesegaran[]> {
-  const [kapal, satelit, sipri, lapisan] = await Promise.all([
-    capWaktu(ambil, [URL_SNAPSHOT_RAW, "/data/kapal.json"], "diambil"),
+  const [satelit, sipri, lapisan] = await Promise.all([
     capWaktu(ambil, [URL_KATALOG_RAW, "/data/satelit.json"], "dibangun"),
     capWaktu(ambil, [URL_SIPRI_RAW, "/data/sipri.json"], "diambil"),
     capWaktu(ambil, ["/data/meta.json"], "dibangun"),
   ]);
   return [
-    { kunci: "fresh_src_ships", waktu: kapal, irama: "snapshot" },
     { kunci: "fresh_src_satellites", waktu: satelit, irama: "harian" },
     { kunci: "fresh_src_sipri", waktu: sipri, irama: "bulanan" },
     { kunci: "fresh_src_layers", waktu: lapisan, irama: "statis" },

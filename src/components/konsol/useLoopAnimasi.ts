@@ -23,7 +23,7 @@ interface Opsi {
 
 /**
  * Loop animasi: kanvas (satelit + pesawat + komet SIPRI + skenario) tiap frame, posisi kapal tiap 2 s,
- * panel detail objek bergerak tiap 1 s, umur snapshot kapal tiap 30 s.
+ * panel detail objek bergerak tiap 1 s, umur data kapal tiap 30 s.
  */
 export function useLoopAnimasi({ mapRef, kanvasRef, petaSudahLoadRef, aktifRef, pilihanRef, pesawatRef, satelitRef, kapalRef, setPilihan, setLive }: Opsi) {
   useEffect(() => {
@@ -64,7 +64,7 @@ export function useLoopAnimasi({ mapRef, kanvasRef, petaSudahLoadRef, aktifRef, 
         if (now - tStatus > 30_000 && kapalRef.current) {
           tStatus = now;
           const kp = kapalRef.current;
-          setLive((st): StatusLive => ({ ...st, kapal: { ...st.kapal, umurMenit: kp.umurMenit(now), live: kp.jumlahLive } }));
+          setLive((st): StatusLive => ({ ...st, kapal: { ...st.kapal, umurMenit: kp.umurMenit(now), live: kp.jumlahLive(now) } }));
         }
       }
       raf = requestAnimationFrame(tik);

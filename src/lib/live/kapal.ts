@@ -1,16 +1,17 @@
 /**
- * Kapal dari AIS: dua sumber digabung.
- *  1. Snapshot (scripts/ambil_ais.py, GitHub Actions menyimak terus dan menulis tiap 30 menit, cabang `data`): cakupan luas.
- *  2. Live (/api/kapal, aisstream.io lewat server, tiap ±60 detik): posisi segar untuk kapal yang
- *     sedang memancar. Kalau rute live tidak tersedia (kunci belum dipasang), hanya snapshot yang dipakai.
+ * Kapal dari AIS lewat Open Waters AIS (openwaters.io), jaringan stasiun penerima milik relawan.
+ * Browser mengambilnya langsung (API publik, CORS terbuka, tanpa kunci), jadi tidak lewat server situs ini.
+ * Yang dicakup hanya sekitar stasiun yang aktif: Selat Singapura/Batam dan Surabaya.
  * Posisi diekstrapolasi dari haluan (COG) dan kecepatan (SOG) sejak waktu laporan terakhir.
+ *
+ * Sampai akhir 2026 datanya dari aisstream.io, yang tutup permanen 31 Desember 2026.
  */
 
 import type { GeoJSON } from "geojson";
 import { titikTujuan } from "../geo";
 import { negaraDariMmsi } from "../negara";
 
-export interface KapalSnapshot {
+export interface KapalAis {
   mmsi: number;
   nama: string;
   lat: number;
@@ -23,36 +24,57 @@ export interface KapalSnapshot {
   tujuan: string;
   bendera: string;
   waktu: string; // ISO
-  tersanksi: boolean;
-  program?: string;
-  /** "live" bila dari aisstream langsung, "snapshot" bila dari berkas 30 menit */
-  sumber?: "live" | "snapshot";
+  /** kategori sanksi dari OpenSanctions, kosong kalau tidak tersanksi */
+  program: string;
 }
 
-export interface SnapshotAis {
-  diambil: string;
-  durasi_detik: number;
-  kotak?: number[];
-  jumlah: number;
-  kapal: KapalSnapshot[];
-  sumber?: string;
-}
-
-export const URL_SNAPSHOT_RAW = "https://raw.githubusercontent.com/Avalon2222/eye-of-garuda/data/kapal.json";
+export const URL_AIS = "https://ais.openwaters.io/v1/vessels";
+export const URL_SANKSI = "/data/kapal_tersanksi.json";
+/** Kredit yang wajib tampil di tempat datanya tampil. */
+export const KREDIT_AIS = "Open Waters AIS";
+/**
+ * Kotak yang diminta [selatan, barat, utara, timur]; tanpa kunci maksimal 100 derajat persegi per permintaan.
+ * Dipilih yang ada stasiunnya; kotak kedua sekalian mencakup Jakarta dan Semarang kalau nanti ada stasiun baru.
+ */
+export const KOTAK_AIS: [number, number, number, number][] = [
+  [-3, 99, 7, 109],
+  [-10, 105, 0, 115],
+];
+/** Kapal yang posisinya lebih tua dari ini tidak diminta (yang sedang melaju dibatasi 30 menit oleh API-nya). */
+const UMUR_MAKS = "3h";
+/** Laporan yang lebih muda dari ini diberi cincin LIVE. */
+const BATAS_LIVE_MS = 10 * 60_000;
 const MAKS_EKSTRAPOLASI_MENIT = 90;
 
-/** COG AIS dalam derajat; 360 berarti "tidak tersedia" dan dijadikan null (sama seperti snapshot). */
+/** Jenis kapal dari kode tipe AIS (ITU-R M.1371). */
+export function kelasDariTipe(tipe: number | null): string {
+  if (tipe == null || tipe <= 0) return "lainnya";
+  if (tipe === 35) return "militer";
+  if (tipe === 55) return "patroli";
+  if (tipe === 51) return "sar";
+  if (tipe === 30) return "nelayan";
+  if (tipe >= 80 && tipe <= 89) return "tanker";
+  if (tipe >= 70 && tipe <= 79) return "kargo";
+  if (tipe >= 60 && tipe <= 69) return "penumpang";
+  if (tipe === 31 || tipe === 32 || tipe === 52) return "tunda";
+  if (tipe === 36 || tipe === 37) return "rekreasi";
+  if (tipe >= 40 && tipe <= 49) return "cepat";
+  if ([33, 34, 50, 53, 54, 56, 57, 58, 59].includes(tipe)) return "khusus";
+  return "lainnya";
+}
+
+/** COG AIS dalam derajat; 360 berarti "tidak tersedia" dan dijadikan null. */
 export function nilaiCog(v: number | null | undefined): number | null {
   return typeof v === "number" && Number.isFinite(v) && v >= 0 && v < 360 ? v : null;
 }
 
-/** SOG AIS dalam knot; 102,3 berarti "tidak tersedia" dan dijadikan null (sama seperti snapshot). */
+/** SOG AIS dalam knot; 102,3 berarti "tidak tersedia" dan dijadikan null. */
 export function nilaiSog(v: number | null | undefined): number | null {
   return typeof v === "number" && Number.isFinite(v) && v >= 0 && v < 102.3 ? v : null;
 }
 
 /** Koordinat yang bisa digambar: angka hingga, lintang ±90 dan bujur ±180. */
-function koordinatSah(k: Pick<KapalSnapshot, "lat" | "lon">): boolean {
+function koordinatSah(k: Pick<KapalAis, "lat" | "lon">): boolean {
   return Number.isFinite(k.lat) && Number.isFinite(k.lon) && Math.abs(k.lat) <= 90 && Math.abs(k.lon) <= 180;
 }
 
@@ -68,85 +90,84 @@ function lebihTua(baru: string, lama: string): boolean {
   return Number.isFinite(tLama) && tLama > tBaru;
 }
 
+const teks = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
+const angka = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+/** Satu fitur GeoJSON dari API menjadi kapal; null untuk yang bukan kapal atau koordinatnya rusak. */
+export function bacaKapal(f: unknown): KapalAis | null {
+  const { geometry, properties: p } = (f ?? {}) as { geometry?: { coordinates?: unknown }; properties?: Record<string, unknown> };
+  const mmsi = angka(p?.mmsi);
+  const c = geometry?.coordinates;
+  // stasiun pantai, alat bantu navigasi, dan penanda jaring ikut dikirim dengan kind lain
+  if (!p || mmsi == null || !Array.isArray(c) || (p.kind != null && p.kind !== "vessel")) return null;
+  const tipe = angka(p.type);
+  const heading = angka(p.heading);
+  const k: KapalAis = {
+    mmsi,
+    nama: teks(p.name),
+    lon: Number(c[0]),
+    lat: Number(c[1]),
+    cog: nilaiCog(angka(p.cog)),
+    sog: nilaiSog(angka(p.sog)),
+    heading: heading != null && heading < 360 ? heading : null,
+    tipe,
+    kelas: kelasDariTipe(tipe),
+    tujuan: teks(p.destination),
+    bendera: negaraDariMmsi(mmsi)?.nama.id ?? "",
+    waktu: teks(p.position_at),
+    program: "",
+  };
+  return koordinatSah(k) ? k : null;
+}
+
+async function ambilJson(url: string): Promise<unknown> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
 export class PelacakKapal {
-  snapshot: SnapshotAis | null = null;
-  live: SnapshotAis | null = null;
+  /** terisi kalau semua kotak gagal di pengambilan terakhir */
   galat: string | null = null;
-  /** null = belum dicoba, false = rute live tidak tersedia (kunci belum dipasang) */
-  liveTersedia: boolean | null = null;
-  private gabungan = new Map<number, KapalSnapshot>();
+  /** kapan data terakhir berhasil diambil (ms), null bila belum pernah */
+  diambil: number | null = null;
+  /** isi terakhir tiap kotak; kotak yang gagal diambil tetap memakai isi sebelumnya */
+  private perKotak: KapalAis[][] = KOTAK_AIS.map(() => []);
+  private sanksi: Record<string, string> | null = null;
+  private gabungan = new Map<number, KapalAis>();
   private waktuMs = new Map<number, number>();
 
   async muat(): Promise<void> {
-    for (const url of [URL_SNAPSHOT_RAW, "/data/kapal.json"]) {
-      try {
-        const res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const s = (await res.json()) as SnapshotAis;
-        if (!Array.isArray(s.kapal)) throw new Error("format snapshot tidak dikenal");
-        this.snapshot = s;
-        this.galat = null;
-        this.gabung();
-        return;
-      } catch (e) {
-        this.galat = e instanceof Error ? e.message : String(e);
-      }
-    }
-  }
-
-  /** Ambil posisi live dari /api/kapal. Diam-diam menyerah bila rute membalas 503 (kunci belum ada). */
-  async muatLive(): Promise<void> {
-    if (this.liveTersedia === false) return;
-    try {
-      const res = await fetch("/api/kapal", { cache: "no-store" });
-      if (res.status === 503) {
-        this.liveTersedia = false;
-        return;
-      }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const s = (await res.json()) as SnapshotAis;
-      if (!Array.isArray(s.kapal)) throw new Error("format live tidak dikenal");
-      this.live = s;
-      this.liveTersedia = true;
+    const sanksi = this.sanksi ? null : ambilJson(URL_SANKSI).catch(() => null);
+    const hasil = await Promise.allSettled(
+      KOTAK_AIS.map(async (kotak) => {
+        const isi = (await ambilJson(`${URL_AIS}?bbox=${kotak.join(",")}&max_age=${UMUR_MAKS}`)) as { features?: unknown };
+        if (!Array.isArray(isi?.features)) throw new Error("format AIS tidak dikenal");
+        return isi.features.map(bacaKapal).filter((k): k is KapalAis => k !== null);
+      }),
+    );
+    if (sanksi) this.sanksi = (await sanksi) as Record<string, string> | null;
+    hasil.forEach((h, i) => {
+      if (h.status === "fulfilled") this.perKotak[i] = h.value;
+    });
+    if (hasil.some((h) => h.status === "fulfilled")) {
+      this.diambil = Date.now();
+      this.galat = null;
       this.gabung();
-    } catch {
-      /* biarkan snapshot yang bekerja */
+    } else {
+      const alasan = (hasil[0] as PromiseRejectedResult).reason;
+      this.galat = alasan instanceof Error ? alasan.message : String(alasan);
     }
   }
 
   private gabung(): void {
     this.gabungan.clear();
     this.waktuMs.clear();
-    for (const k of this.snapshot?.kapal ?? []) {
-      if (!koordinatSah(k)) continue;
-      // Snapshot bisa memuat satu MMSI dua kali (dua laporan dalam jendela 30 menit). Yang dipakai laporan
-      // terbaru, bukan yang kebetulan tertulis terakhir; kalau tidak, kapal bisa tampil di posisi lamanya.
+    for (const k of this.perKotak.flat()) {
+      // Kotaknya bertumpuk sedikit, jadi satu kapal bisa muncul dua kali; yang dipakai laporan terbaru.
       const lama = this.gabungan.get(k.mmsi);
       if (lama && lebihTua(k.waktu, lama.waktu)) continue;
-      this.gabungan.set(k.mmsi, { ...k, sumber: "snapshot" });
-    }
-    for (const k of this.live?.kapal ?? []) {
-      // Posisi live yang rusak (null, NaN, lat 91) tidak boleh menimpa posisi snapshot yang masih benar.
-      if (!koordinatSah(k)) continue;
-      const lama = this.gabungan.get(k.mmsi);
-      // Laporan live bisa lebih tua dari snapshot (cache rute live, kapal berhenti memancar); dulu posisi
-      // basi itu menimpa posisi snapshot yang lebih baru dan kapal melompat mundur.
-      if (lama && lebihTua(k.waktu, lama.waktu)) continue;
-      this.gabungan.set(k.mmsi, {
-        ...(lama ?? {}),
-        ...k,
-        nama: k.nama || lama?.nama || "",
-        tipe: k.tipe ?? lama?.tipe ?? null,
-        kelas: k.tipe != null || !lama ? k.kelas : lama.kelas,
-        tujuan: k.tujuan || lama?.tujuan || "",
-        bendera: k.bendera || lama?.bendera || "",
-        tersanksi: lama?.tersanksi ?? k.tersanksi,
-        program: lama?.program,
-        sumber: "live",
-      });
-    }
-    for (const k of this.gabungan.values()) {
-      if (!k.bendera) k.bendera = negaraDariMmsi(k.mmsi)?.nama.id ?? "";
+      this.gabungan.set(k.mmsi, { ...k, program: this.sanksi?.[k.mmsi] ?? "" });
       this.waktuMs.set(k.mmsi, Date.parse(k.waktu));
     }
   }
@@ -155,28 +176,30 @@ export class PelacakKapal {
     return this.gabungan.size;
   }
 
-  get jumlahLive(): number {
-    return this.live?.kapal.length ?? 0;
+  private baru(k: KapalAis, t: number): boolean {
+    return t - (this.waktuMs.get(k.mmsi) ?? NaN) < BATAS_LIVE_MS;
   }
 
-  /** Menit sejak data terbaru (live bila ada, kalau tidak snapshot). */
+  /** Kapal yang laporannya kurang dari 10 menit. */
+  jumlahLive(t: number): number {
+    let n = 0;
+    for (const k of this.gabungan.values()) if (this.baru(k, t)) n++;
+    return n;
+  }
+
+  /** Menit sejak data terakhir berhasil diambil. */
   umurMenit(t: number): number | null {
-    if (this.gabungan.size === 0) return null;
-    // "diambil" yang rusak dulu tampil sebagai "NaN menit lalu" di panel status. Kalau waktu live rusak,
-    // waktu snapshot yang masih benar dipakai, bukan langsung menyerah.
-    const ms = [this.live?.diambil, this.snapshot?.diambil].map((v) => (v ? Date.parse(v) : NaN)).find(Number.isFinite);
-    if (ms === undefined) return null;
-    return Math.max(0, Math.round((t - ms) / 60000));
+    return this.diambil == null ? null : Math.max(0, Math.round((t - this.diambil) / 60_000));
   }
 
-  cari(mmsi: number): KapalSnapshot | undefined {
+  cari(mmsi: number): KapalAis | undefined {
     return this.gabungan.get(mmsi);
   }
 
-  posisi(k: KapalSnapshot, t: number): [number, number] {
+  posisi(k: KapalAis, t: number): [number, number] {
     const t0 = this.waktuMs.get(k.mmsi) ?? t;
-    // AIS memakai COG 360 dan SOG 102,3 sebagai "tidak tersedia". Data live dari /api/kapal belum disaring
-    // seperti snapshot, jadi tanpa cek ini kapal bisa digeser ke utara dengan kecepatan 190 km/jam.
+    // AIS memakai COG 360 dan SOG 102,3 sebagai "tidak tersedia". Tanpa cek ini
+    // kapal bisa digeser ke utara dengan kecepatan 190 km/jam.
     if (k.sog == null || k.cog == null || k.sog < 0.5 || k.sog >= 102.3 || k.cog >= 360) return [k.lon, k.lat];
     // Waktu laporan rusak membuat Date.parse NaN; dulu ekstrapolasinya ikut NaN dan kapal hilang dari peta.
     if (!Number.isFinite(t0)) return [k.lon, k.lat];
@@ -207,9 +230,9 @@ export class PelacakKapal {
           tujuan: k.tujuan,
           bendera: k.bendera,
           waktu: k.waktu,
-          tersanksi: k.tersanksi,
-          program: k.program ?? "",
-          sumber: k.sumber ?? "snapshot",
+          tersanksi: k.program !== "",
+          program: k.program,
+          live: this.baru(k, t),
           lon,
           lat,
         },

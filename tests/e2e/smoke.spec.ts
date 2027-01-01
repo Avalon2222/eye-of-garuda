@@ -142,3 +142,17 @@ test("satelit di balik bumi tidak tergambar", async ({ page }) => {
   await expect.poll(terjauh, { timeout: 15_000 }).toBeGreaterThan(0);
   expect(await terjauh()).toBeLessThan(130);
 });
+
+test("lapisan kapal terisi dan kreditnya tampil", async ({ page }) => {
+  const csp = pantauCsp(page);
+  await bukaKonsol(page);
+  interface Jendela {
+    __eog?: { jumpTo: (o: object) => void; querySourceFeatures: (s: string) => { properties: Record<string, unknown> }[] };
+  }
+  await page.waitForFunction(() => Boolean((window as unknown as Jendela).__eog), null, { timeout: 40_000 });
+  await page.evaluate(() => (window as unknown as Jendela).__eog!.jumpTo({ center: [108, -3], zoom: 4 }));
+  const nama = () => page.evaluate(() => [...new Set((window as unknown as Jendela).__eog!.querySourceFeatures("kapal").map((f) => f.properties.nama))].sort());
+  await expect.poll(nama, { timeout: 30_000 }).toEqual(["KM UJI DUA", "MV UJI SATU"]);
+  await expect(page.locator(".maplibregl-ctrl-attrib a[href='https://openwaters.io/ais/']")).toHaveCount(1);
+  expect(csp).toEqual([]);
+});

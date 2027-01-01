@@ -34,8 +34,8 @@ scales with their orbit, so LEO, MEO and GEO look different.
   ports, 500+ airports and 600+ ports, outer islands and border posts, the three archipelagic sea lanes and 118 undersea
   cables, each with its public source. Level of detail follows the zoom: major HQs from orbit, Korem and Lanal closer in, Kodim and Yonif at city level.
 - **Watch** military aircraft and helicopters broadcasting ADS-B (labelled by country, e.g. `RCH123 (USA)`), ~900
-  military and reconnaissance satellites overhead with a pass schedule for Indonesia (`O`), and AIS ships merged from a
-  live stream and a 30-minute snapshot.
+  military and reconnaissance satellites overhead with a pass schedule for Indonesia (`O`), and live AIS ships
+  around Singapore/Batam and Surabaya.
 - **Analyse** Indonesia's EEZ against the nine-dash line, combat-radius rings from each air base, SIPRI arms-import arcs
   pulled monthly from the SIPRI database (2000–2025), and a draggable timeline of Natuna incidents and joint exercises.
 - **Play** three fictional, educational War Room scenarios (`W`): a North Natuna Sea crisis, a cable cut in the
@@ -69,7 +69,7 @@ publik tentang pertahanan Indonesia terasa hidup dan mudah dijelajahi.
 | 5 | Kabel bawah laut + landing station | statis | TeleGeography |
 | `]` | Pelabuhan laut di kawasan (606) | statis | Wikidata |
 | `;` | Pangkalan kapal selam di kawasan + jumlah & kelas armada (16) | statis | halaman armada publik, Wikipedia |
-| 6 | Kapal (stream AIS live + snapshot 30 menit, posisi diekstrapolasi) | live | aisstream.io, OpenSanctions |
+| 6 | Kapal (AIS live sekitar Singapura/Batam dan Surabaya, posisi diekstrapolasi) | live | Open Waters AIS, OpenSanctions |
 | 7 | Pesawat & helikopter militer (ADS-B tiap 10 detik, kategori + negara) | live | adsb.lol, airplanes.live |
 | 8 | Satelit strategis: militer asing, pengintai sipil & komersial, dan satelit Indonesia (SGP4 di browser, kelas orbit LEO/MEO/GEO/HEO, jadwal lintasan) | live | CelesTrak, GCAT |
 | 9 | ZEE Indonesia & sembilan garis putus | analisis | Marine Regions |
@@ -112,8 +112,7 @@ OSM/OurAirports ─scripts/koreksi_lokasi.py▶ data/markas_tni.csv   (geocoding
 Wikipedia + OSM ─scripts/ambil_satuan_ad.py▶ data/markas_tni_satuan.csv (Kodim & Yonif, sekali jalan)
 data/*.csv  ──scripts/cek_tautan.py─────▶ laporan tautan mati         (bulanan, GitHub Actions)
 TLE + GCAT  ──scripts/bangun_satelit.py─▶ cabang `data`/satelit.json  (harian, GitHub Actions)
-aisstream   ──scripts/ambil_ais.py──────▶ cabang `data`/kapal.json    (tiap 30 menit, GitHub Actions jalan terus)
-aisstream   ──app/api/kapal─────────────▶ browser, tiap 60 detik (live, kalau AISSTREAM_API_KEY ada di Vercel)
+Open Waters AIS ────────────────────────▶ browser, tiap 2 menit (langsung, tanpa kunci)
 SIPRI API   ──scripts/ambil_sipri.py────▶ cabang `data`/sipri.json    (bulanan, GitHub Actions)
 adsb.lol    ──app/api/pesawat───────────▶ browser, tiap 10 detik
 ```
@@ -152,7 +151,7 @@ adsb.lol    ──app/api/pesawat───────────▶ browser, t
   Semua halaman dikirim dengan Content-Security-Policy, X-Frame-Options, dan Referrer-Policy (`src/lib/keamanan.ts`);
   host baru yang diambil browser harus didaftarkan di sana. Galat API ke browser hanya berupa kode pendek, rinciannya
   ada di log server.
-- **Data live tanpa redeploy.** Snapshot AIS dan katalog satelit ditulis GitHub Actions ke cabang `data`, dibaca
+- **Data live tanpa redeploy.** Katalog satelit dan SIPRI ditulis GitHub Actions ke cabang `data`, dibaca
   browser lewat raw.githubusercontent.com. Cabang `main` tetap bersih dan Vercel tidak perlu build ulang.
 - **URL sebagai state.** Kamera, lapisan, bahasa, mode, dan pilihan disimpan di hash URL, jadi setiap tampilan bisa
   dibagikan.
@@ -165,10 +164,8 @@ python scripts/bangun_data.py      # CSV -> GeoJSON (opsional, hasilnya sudah ad
 npm run dev                        # http://localhost:3000
 ```
 
-Untuk snapshot AIS, tambahkan secret `AISSTREAM_API_KEY` di repositori (Settings → Secrets and variables → Actions),
-lalu jalankan workflow "Snapshot AIS" secara manual sekali. Untuk kapal **live** di browser, set variabel lingkungan
-yang sama (`AISSTREAM_API_KEY`) di Vercel → Settings → Environment Variables, lalu redeploy; tanpa itu aplikasi
-memakai snapshot saja.
+Kapal AIS tidak butuh kunci: browser mengambilnya langsung dari [Open Waters AIS](https://openwaters.io/ais/), yang
+gratis untuk pemakaian non-komersial asalkan kreditnya ditampilkan.
 
 Untuk memperbarui angka SIPRI secara manual: `python scripts/ambil_sipri.py` (workflow "SIPRI bulanan" melakukannya
 tiap bulan ke cabang `data`). Untuk mencocokkan ulang koordinat markas ke OpenStreetMap: `python scripts/koreksi_lokasi.py`.
@@ -211,7 +208,7 @@ Natuna) ikut teruji setiap kali data berubah. Keduanya jalan di CI pada setiap p
 - Klasemen lapisan menghitung titik yang ada di berkas lapisan, bukan angka resmi: markas TNI per provinsi ikut
   menghitung Kodim dan Yonif, pangkalan asing bergantung pada Wikidata yang belum diverifikasi penuh, dan kapal selam
   memakai jumlah kapal per pangkalan dari halaman publik.
-- Data live dan salinan bawaan bisa berbeda. Snapshot kapal AIS, katalog satelit, dan SIPRI diperbarui ke cabang
+- Data live dan salinan bawaan bisa berbeda. Katalog satelit dan SIPRI diperbarui ke cabang
   `data`, sementara situs membawa salinan saat dibangun. Panel data (`D`), bagian **Apa yang berubah**, menampilkan
   angka bawaan, angka live, selisihnya, dan tanggal kedua versi, lalu bisa diunduh sebagai CSV.
 - Kamus data di panel data dibuat dari tabel yang sedang ditampilkan (anggaran, kawasan, alutsista), bukan dari sumber
@@ -220,7 +217,7 @@ Natuna) ikut teruji setiap kali data berubah. Keduanya jalan di CI pada setiap p
 - Jawaban asisten dibuat model bahasa dan bisa keliru. Jarak dan jumlah dihitung server dari data peta ini, tapi
   penjelasannya tetap ringkasan, bukan intelijen.
 - Hanya pesawat militer yang memancarkan ADS-B yang terlihat; banyak jet tempur terbang gelap.
-- Cakupan AIS tipis di luar Singapura/Batam; kapal perang sering mematikan AIS.
+- Cakupan AIS hanya sekitar stasiun penerima yang aktif (Singapura/Batam dan Surabaya); kapal perang sering mematikan AIS.
 - Sembilan garis putus digambar ilustratif; radius tempur hanya jarak geometris dari angka publik.
 - Label "pangkalan asing di kawasan" netral; sebagian besar milik negara mitra.
 
@@ -228,7 +225,7 @@ Natuna) ikut teruji setiap kali data berubah. Keduanya jalan di CI pada setiap p
 
 Ide yang belum dikerjain, urutannya bukan janji:
 
-- **Weekly ship history:** slider "siapa yang lewat Selat Malaka minggu ini" dari snapshot AIS harian.
+- **Weekly ship history:** slider "siapa yang lewat Selat Malaka minggu ini" dari rekaman AIS harian.
 - **Nightlights (VIIRS):** lapisan cahaya malam untuk melihat aktivitas pelabuhan dan pangkalan dari orbit.
 - **Asisten yang bisa menjalankan War Room** ("tunjukin kabel putus") dan menyalakan lapisan sendiri.
 - **Link share per objek:** buka tautan langsung ke satu satelit, markas, atau kapal.
@@ -250,7 +247,7 @@ Yang paling penting tetap sumber aslinya. Sebutkan juga:
 
 - [adsb.lol API v2 (military aircraft)](https://api.adsb.lol/docs), adsb.lol. Lisensi: ODbL
 - [airplanes.live REST API](https://airplanes.live/api-guide/), airplanes.live
-- [aisstream.io WebSocket API](https://aisstream.io/documentation), aisstream.io
+- [Open Waters AIS API](https://openwaters.io/api/ais/), Open Water Software
 - [CelesTrak GP element sets](https://celestrak.org/NORAD/elements/), CelesTrak. Lisensi: Bebas dengan atribusi CelesTrak
 - [General Catalog of Artificial Space Objects (GCAT)](https://planet4589.org/space/gcat/), Jonathan C. McDowell. Lisensi: CC BY 4.0
 - [SIPRI Arms Transfers Database](https://www.sipri.org/databases/armstransfers), Stockholm International Peace Research Institute
